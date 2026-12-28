@@ -14,10 +14,12 @@ export interface GarmentDef {
   pattern?: Pattern;
   /** false hides the fabric picker (metal, stones, tights...). */
   patternable?: boolean;
+  /** Said beside the piece when something else has to be worn for it to show. */
+  needs?: string;
 }
 
 export const CATEGORIES = [
-  "dresses", "tops", "bottoms", "outerwear", "shoes", "jewelry", "bags", "accessories", "fantasy",
+  "dresses", "tops", "bottoms", "outerwear", "shoes", "jewelry", "bags", "accessories", "glasses", "piercings", "fantasy",
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 

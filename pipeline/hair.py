@@ -333,12 +333,13 @@ class Style:
     def __init__(self):
         self.parts = []
 
-    def add(self, part, sway=None, w=None):
-        self.parts.append((part, sway, w))
+    def add(self, part, sway=None, w=None, depth=None):
+        """depth: centreline z per vertex, for hair that crosses the shoulder in one piece."""
+        self.parts.append((part, sway, w, depth))
 
     def write(self, path, name, extras=None, acc=()):
-        P, T, U, S, W, R, G, o = [], [], [], [], [], [], [], 0
-        for i, (q, sw, w) in enumerate(self.parts):
+        P, T, U, S, W, R, G, Z, o = [], [], [], [], [], [], [], [], 0
+        for i, (q, sw, w, depth) in enumerate(self.parts):
             p, t = q[0], q[1]
             P.append(p); T.append(t + o); o += len(p)
             U.append(q[2] if len(q) > 2 else np.zeros((len(p), 2)))
@@ -350,6 +351,7 @@ class Style:
             W.append(w)
             R.append(np.full(len(p), q[3] if len(q) > 3 else 1.0))
             G.append(flow(p, t, U[-1]))
+            Z.append(np.full(len(p), np.nan) if depth is None else depth)
         p = np.concatenate(P)
         t = np.concatenate(T)
         cat = np.concatenate
@@ -357,6 +359,12 @@ class Style:
         bk = p[:, 2] < 0.02
         z = np.where(bk, -p[:, 2] - drape(p[:, 0], p[:, 1], True), p[:, 2] - drape(p[:, 0], p[:, 1], False))
         rest = np.clip(z, 0.004, 0.045) * np.where(bk, -1, 1)
+        # A braid must not be torn between front and back: it takes its side from its centreline, and
+        # the push fades out (below 4 mm, see collider.ts) while it lies over the shoulder.
+        zc = cat(Z); one = ~np.isnan(zc); zc = np.nan_to_num(zc)
+        mag = np.clip(np.where(zc < 0.02, -p[:, 2] - drape(p[:, 0], p[:, 1], True), p[:, 2] - drape(p[:, 0], p[:, 1], False)), 0.004, 0.045)
+        fade = np.where(zc < 0.02, smooth(-0.015, -0.055, zc), smooth(0.080, 0.135, zc))
+        rest = np.where(one, np.where(zc < 0.02, -1, 1) * np.where(fade < 0.5, 0.008 * fade, 0.004 + (mag - 0.004) * (2 * fade - 1)), rest)
         m = Mesh("hair", p, t, cat(W), uv=cat(U), material="hair", morphs={"district": district(p)},
                  attrs={"sway": cat(S), "lock": cat(R), "flow": cat(G), "rest": rest, "cov": np.stack([p[:, 1], np.full(len(p), -0.25)], 1)}, extras={"zone": 0})
         return write_glb(path, [m, *acc], {"id": name, **(extras or {})})
@@ -473,7 +481,7 @@ def build(out):
     d = np.array([0.35, -0.35, -0.87]); gathered(s, d, off=0.012, lift=0.010)
     k = np.linspace(0, 1, 90)
     a0 = scalp(np.arctan2(d[0], d[2]), np.arcsin(d[1] / np.linalg.norm(d)), 0.01)
-    path = np.array([a0, a0 + [0.03, -0.05, 0.0], [0.108, 1.475, -0.005], [0.122, 1.41, 0.085], [0.108, 1.32, 0.150], [0.095, 1.22, 0.165], [0.090, 1.10, 0.140]])
+    path = np.array([a0, a0 + [0.03, -0.05, 0.0], [0.104, 1.488, -0.002], [0.116, 1.425, 0.092], [0.108, 1.32, 0.150], [0.095, 1.22, 0.165], [0.090, 1.10, 0.140]])
     from scipy.interpolate import CubicSpline
     cs = CubicSpline(np.linspace(0, 1, len(path)), path)(k)
     from geom import frames
@@ -483,7 +491,7 @@ def build(out):
         e = 1 - 0.45 * k
         q = cs + n * (np.sin(2 * th) * 0.0062 * e)[:, None] + b * (np.sin(th) * 0.0155 * e)[:, None]
         r = 0.0135 * e * (0.6 + 0.4 * smooth(0, 0.1, k))
-        s.add(strands(tube(q, r, 9, flat=0.8), 0.0135), np.repeat(k, 9) ** 2 * 0.8)
+        s.add(strands(tube(q, r, 9, flat=0.8), 0.0135), np.repeat(k, 9) ** 2 * 0.8, depth=np.repeat(cs[:, 2], 9))
     q = cs[-1] + np.stack([0 * k[:20], -np.linspace(0, 0.07, 20), 0 * k[:20]], 1)
     for j in range(5):
         s.add(lock(q + np.array([np.cos(j * 1.25), 0, np.sin(j * 1.25)]) * np.linspace(0.002, 0.007, 20)[:, None], 0.007, thick=0.6), 0.9)

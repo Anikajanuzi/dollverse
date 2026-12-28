@@ -31,6 +31,8 @@ const P: Record<string, React.ReactNode> = {
   jewelry: <><path className="l" d="M5 5c1 11 5 14 11 14S26 16 27 5" /><path className="b" d="m16 17 5 5-5 7-5-7z" /></>,
   bags: <><path className="l" d="M10 13c0-10 12-10 12 0" /><path className="a" d="M5 13h22l-2 15H7z" /><circle className="b" cx="16" cy="18" r="2" /></>,
   accessories: <><path className="a" d="M16 16C10 8 4 8 4 11v10c0 3 6 3 12-5zM16 16c6-8 12-8 12-5v10c0 3-6 3-12-5z" /><circle className="b" cx="16" cy="16" r="3" /></>,
+  glasses: <><path className="l" d="M2 13 5 9M30 13l-3-4M13 16c1-2 5-2 6 0" /><rect className="a" x="2" y="12" width="11.500" height="9" rx="3" /><rect className="a" x="18.500" y="12" width="11.500" height="9" rx="3" /></>,
+  piercings: <><path className="l" d="M12 11a8 8 0 1 0 8 0" /><circle className="b" cx="16" cy="9" r="4.500" /></>,
   fantasy: <><path className="a" d="M15 17C10 4 2 3 3 11c0 5 6 6 12 6zM17 17C22 4 30 3 29 11c0 5-6 6-12 6z" /><path className="b" d="M15 18c-6 0-9 4-7 8s7-1 7-8zM17 18c6 0 9 4 7 8s-7-1-7-8z" /></>,
 };
 export function Icon({ name, size = 26 }: { name: string; size?: number }) { return <svg className="icon" viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">{P[name]}</svg>; }

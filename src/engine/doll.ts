@@ -11,6 +11,9 @@ interface Worn { id: string; slot: Slot; model: Model; group: THREE.Group; fabri
 
 const VARIANT = new Set(["satin", "cotton", "knit", "velvet", "wool", "vinyl", "leather", "brocade", "sequin", "denim"]);
 
+/** Too small, or too high, for hair to rest on. */
+const SMALL = new Set<Slot>(["face", "helix", "nose", "septum", "brow", "lip", "navel"]);
+
 /** Some pieces could not be loaded; everything else is on. */
 export class MissingPieces extends Error { constructor(readonly ids: string[]) { super(`could not load ${ids.join(", ")}`); } }
 
@@ -194,6 +197,7 @@ export class Doll {
     this.animator.clear = Math.max(0, ...all.map((w) => w.model.meta.arms ?? 0));
     this.bodySkin.u.uMidriff.value = this.worn.has("top") && this.worn.has("bottom") ? 1 : 0;
     this.bodySkin.u.uStrap.value = this.worn.has("dress") || this.worn.has("top") ? 0 : 1;
+    const navel = this.worn.get("navel"); if (navel) navel.group.visible = this.worn.has("top") && this.worn.has("bottom"); // otherwise it would sit on the slip
     this.animator.carry = !!this.worn.get("bag"); this.animator.grip = !!this.worn.get("held");
     if (this.hair) for (const t of this.hair.ties) t.color.set(this.tieColor());
     this.fitHat();
@@ -213,7 +217,7 @@ export class Doll {
     an.update(dt);
     this.root.position.set(an.root.x, an.root.y, an.root.z); this.root.rotation.y = an.outYaw;
     this.root.updateMatrixWorld(true);
-    this.collider.update(this.root, [this.bodyGeo, ...[...this.worn.values()].filter((w) => w.slot !== "fantasy" && w.slot !== "held" && w.slot !== "bag").flatMap((w) => w.fabrics.map((f) => f.part.geometry))]);
+    this.collider.update(this.root, [this.bodyGeo, ...[...this.worn.values()].filter((w) => w.slot !== "fantasy" && w.slot !== "held" && w.slot !== "bag" && !SMALL.has(w.slot)).flatMap((w) => w.fabrics.map((f) => f.part.geometry))]);
     for (const k of new Set([...Object.keys(this.style), ...Object.keys(this.styleTarget)])) {
       const v = this.style[k] ?? 0, g = this.styleTarget[k] ?? 0; this.style[k] = Math.abs(g - v) < 1e-3 ? g : v + (g - v) * (1 - Math.exp(-dt * 5));
     }

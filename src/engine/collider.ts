@@ -97,6 +97,6 @@ export const HULL_MAIN = /* glsl */ `{
     vec2 C = texture2D(uHull, vec2((q.x + ${X0}) / ${2 * X0}, (max(q.y, ${Y0}) - ${Y0}) / ${(Y1 - Y0).toFixed(4)})).rg;
     float k = smoothstep(${Y1}, ${Y1 - 0.05}, q.y), side = sign(_rest);
     float need = (side > 0. ? C.r : C.g) * k + abs(_rest);
-    if (k > 0. && side * q.z < need) { q.z = side * mix(side * q.z, need, k); transformed = (uFromRest * vec4(q, 1.)).xyz; }
+    if (k > 0. && side * q.z < need) { q.z = side * mix(side * q.z, need, k * min(1., abs(_rest) / .004)); transformed = (uFromRest * vec4(q, 1.)).xyz; }
   }
 }`;

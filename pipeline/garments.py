@@ -1155,3 +1155,6 @@ def build(out, only=None):
             fin.append(j)
         sizes[name] = write_glb(f"{out}/{name}.glb", fin, {"id": name, **ex})
     return sizes
+
+
+import jewels  # noqa: E402,F401  registers eyewear and piercings

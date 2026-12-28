@@ -2,6 +2,7 @@
 
 export const SLOTS = [
   "dress", "top", "bottom", "outer", "legs", "shoes", "neck", "ears", "hands", "bag", "head", "face", "fantasy", "held",
+  "helix", "nose", "septum", "brow", "lip", "navel",
 ] as const;
 export type Slot = (typeof SLOTS)[number];
 

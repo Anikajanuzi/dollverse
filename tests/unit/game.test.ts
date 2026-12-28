@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import { emptySave } from "@/persistence/save";
+import type { Outfit } from "@/core/types";
 import { useGame } from "@/state/game";
-import { UNIVERSES } from "@/universes/registry";
+import { collection, garment, UNIVERSES, wardrobeOf } from "@/universes/registry";
+import { everywhereGarments } from "@/wardrobe/everywhere";
+import { defaultItem, wear } from "@/wardrobe/rules";
 import { POSES, EXPRESSIONS } from "@/engine/poses";
 
 const g = () => useGame.getState();
@@ -44,5 +47,15 @@ describe("every universe is complete", () => {
     const locked = new Set(u.collections.filter((c) => c.unlock).map((c) => c.id));
     for (const s of u.starters) { expect(EXPRESSIONS[s.expression]).toBeDefined(); for (const w of Object.values(s.outfit)) { const d = u.garments.find((x) => x.id === w!.id); expect(d, w!.id).toBeDefined(); expect(locked.has(d!.collection), w!.id).toBe(false); } }
     expect(existsSync(`public/assets/sets/${u.set.file}.glb`)).toBe(true);
+  });
+});
+
+describe("glasses and piercings", () => {
+  it("hang in every world and are worn together", () => {
+    const all = everywhereGarments, slots = new Set(all.map((g) => g.slot));
+    for (const u of UNIVERSES) for (const g of all) expect(wardrobeOf(u)).toContain(g);
+    let o: Outfit = {}; for (const s of slots) { const g = all.find((x) => x.slot === s)!; o = wear(o, g, defaultItem(g)); }
+    expect(Object.keys(o)).toHaveLength(slots.size);
+    for (const g of all) { expect(garment(g.id)).toBe(g); expect(collection(g.collection)).toBeTruthy(); expect(existsSync(`public/assets/garments/${g.id}.glb`) && existsSync(`public/assets/ui/${g.id}.webp`)).toBe(true); }
   });
 });

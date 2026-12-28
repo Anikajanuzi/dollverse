@@ -113,6 +113,7 @@ const KINDS: Record<string, Kind> = {
   stocking: { id: 17, rough: 0.6, opacity: 0.72, sheen: 0.3 },
   wing: { id: 18, rough: 0.18, coat: 1, irid: 1, opacity: 0.5, env: 1.6 },
   glow: { id: 19, rough: 0.4, emissive: 1.9 },
+  clear: { id: 21, rough: 0.03, coat: 1, opacity: 0.12, env: 2.2 },
   lens: { id: 20, rough: 0.05, coat: 1, opacity: 0.58, env: 1.8 },
 };
 
@@ -242,6 +243,10 @@ fab = vec4(0.); fabGlow = vec3(0.);
   if (uKind == 18) { float r = vUv2.y; vec3 ir = .5 + .5 * cos(6.2831 * (r * .9 + vUv2.x * 2. + dot(normalize(vViewPosition), vec3(.5,.3,.4)) + vec3(0.,.33,.67))); c = mix(c, ir, .38); a = .30 + .45 * pow(r, 3.); 
     float vein = abs(fract(vUv2.x * 22. + sin(r * 7.) * .25) - .5); a += .22 * smoothstep(.07,.0,vein) * r; fabGlow += c * .22 + twinkle(vRest.xy, .024, .35) * vec3(1.,.95,.85) * 1.4; a = min(a + twinkle(vRest.xy, .024, .35), 1.); }
   if (uKind == 19) fabGlow += c * uGlow * (.85 + .15 * sin(uTime * 3.));
+  if (uKind == 21) { // clear lens: almost nothing face on, a sheen at the edge, one soft diagonal glint
+    float ndv = abs(dot(normalize(vViewPosition), normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)))));
+    float tint = 1. - min(c.r, min(c.g, c.b)); float s = (vRest.x + vRest.y * .8) * 26. + vViewPosition.x * 6.; float g = smoothstep(.80, .97, sin(s * 2.4)) * .10;
+    a = .035 + .42 * tint + .45 * pow(1. - ndv, 3.) + g; fabGlow += vec3(g * .8); }
   if (uKind == 20) { c = mix(c, c * .5 + .2, smoothstep(1.60, 1.63, vRest.y)); }
   if (uPattern == 1) { fabGlow += (twinkle(p, .0085, .42) + twinkle(p + 3.3, .016, .3)) * mix(vec3(1.), base, .35) * 1.15; c = mix(c, vec3(1.), .04); }
   if (uPattern == 9) fabGlow += twinkle(p, .012, .32) * vec3(1.) + c * .10;

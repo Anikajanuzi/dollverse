@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sound } from "@/audio/sound";
 import { useDoll, useGame, type Panel } from "@/state/game";
-import { universe } from "@/universes/registry";
+import { universe, wardrobeOf } from "@/universes/registry";
 import type { Director, Frame } from "@/view/director";
 import { World, type Trouble } from "@/view/World";
 import { art, Dialog, Form, Gloss, Round } from "./bits";
@@ -30,7 +30,7 @@ export function DressingRoom({ onLeave, onAccount, onSettings }: { onLeave: () =
   const photo = () => { const d = director.current; if (!d) return; sound.play("shutter"); setSnap(d.photograph(900, 1080)); setFlash(true); setTimeout(() => setFlash(false), 450); };
   const onReady = useCallback(() => setReady(true), []), onError = useCallback((t: Trouble) => setError(t), []);
   const restart = (low = false) => { if (low) setSettings({ quality: "low" }); setError(null); setReady(false); setProgress(0); setAttempt((n) => n + 1); };
-  useEffect(() => { for (const s of world.garments) new Image().src = art(s.id); for (const h of world.hairStyles) new Image().src = art(`hair-${h}`); }, [world]);
+  useEffect(() => { for (const s of wardrobeOf(world)) new Image().src = art(s.id); for (const h of world.hairStyles) new Image().src = art(`hair-${h}`); }, [world]);
 
   return (
     <main className="room" data-panel={!!panel} data-world={world.id} style={world.theme as React.CSSProperties}>
@@ -45,7 +45,7 @@ export function DressingRoom({ onLeave, onAccount, onSettings }: { onLeave: () =
       {panel && doll && (
         <aside className="frame panel" aria-label={DOCK.find((d) => d.id === panel)!.name}><div className="inner">
           <header><h2>{DOCK.find((d) => d.id === panel)!.name}</h2><Round icon="close" label="Close" onClick={() => open(null)} /></header>
-          {panel === "wardrobe" && <Wardrobe world={world} />}{panel === "creator" && <Creator world={world} director={director} />}{panel === "poses" && <Poses world={world} director={director} onPhoto={photo} />}
+          {panel === "wardrobe" && <Wardrobe world={world} director={director} />}{panel === "creator" && <Creator world={world} director={director} />}{panel === "poses" && <Poses world={world} director={director} onPhoto={photo} />}
           {panel === "outfits" && <Outfits world={world} onSave={() => setNaming(director.current?.photograph(300, 400, true) ?? "")} />}{panel === "gallery" && <Gallery onPhoto={photo} />}
         </div></aside>
       )}

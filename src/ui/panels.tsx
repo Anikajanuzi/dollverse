@@ -5,7 +5,7 @@ import { BROWS, EYES, FACE_SLIDERS, HAIR_NAMES, HAIRS, LIPS, SHADOWS, SHAPES, SK
 import type { Pattern } from "@/core/types";
 import { EXPRESSIONS, POSES } from "@/engine/poses";
 import { useDoll, useGame, useOutfit } from "@/state/game";
-import { garment, homeOf, UNIVERSES } from "@/universes/registry";
+import { collection, garment, homeOf, wardrobeOf } from "@/universes/registry";
 import type { Universe } from "@/universes/types";
 import type { DirectorRef } from "@/view/World";
 import { CATEGORIES, type Category } from "@/wardrobe/types";
@@ -19,30 +19,31 @@ const PATTERNS: { id: Pattern; name: string }[] = [
   { id: "plain", name: "Plain" }, { id: "plaid", name: "Plaid" }, { id: "stripes", name: "Stripes" }, { id: "dots", name: "Dots" }, { id: "hearts", name: "Hearts" }, { id: "stars", name: "Stars" },
   { id: "floral", name: "Floral" }, { id: "sparkle", name: "Glitter" }, { id: "iridescent", name: "Pearl" }, { id: "galaxy", name: "Galaxy" },
 ];
-const TITLE: Record<Category, string> = { dresses: "Dresses", tops: "Tops", bottoms: "Bottoms", outerwear: "Outerwear", shoes: "Shoes", jewelry: "Jewelry", bags: "Bags", accessories: "Accessories", fantasy: "Magic" };
+const TITLE: Record<Category, string> = { dresses: "Dresses", tops: "Tops", bottoms: "Bottoms", outerwear: "Outerwear", shoes: "Shoes", jewelry: "Jewelry", bags: "Bags", accessories: "Accessories", glasses: "Glasses", piercings: "Piercings", fantasy: "Magic" };
 
-export function Wardrobe({ world }: { world: Universe }) {
+export function Wardrobe({ world, director }: { world: Universe; director: DirectorRef }) {
   const outfit = useOutfit(), progress = useGame((g) => g.save.progress), { toggleItem, takeOff, dye, setPattern } = useGame.getState();
   const [cat, setCat] = useState<Category>("dresses"), [all, setAll] = useState(false), [focus, setFocus] = useState<string | null>(null);
-  const items = useMemo(() => (all ? UNIVERSES.flatMap((u) => u.garments) : world.garments).filter((g) => g.category === cat), [all, world, cat]);
-  const shut = (id: string) => { const g = garment(id)!, home = homeOf(id)!, c = home.collections.find((q) => q.id === g.collection); return c?.unlock && !progress[home.id]?.unlocked.includes(c.id) ? c : null; };
+  const items = useMemo(() => wardrobeOf(all ? null : world).filter((g) => g.category === cat), [all, world, cat]);
+  const shut = (id: string) => { const g = garment(id)!, home = homeOf(id), c = home?.collections.find((q) => q.id === g.collection); return c?.unlock && !progress[home!.id]?.unlocked.includes(c.id) ? c : null; };
   const worn = Object.entries(outfit).map(([slot, w]) => ({ slot, w: w!, d: garment(w!.id)! })).filter((x) => x.d);
   const now = worn.find((x) => x.d.id === focus) ?? worn.find((x) => x.d.category === cat);
-  const sets = [...new Set(items.map((g) => g.collection))].map((id) => UNIVERSES.flatMap((u) => u.collections).find((c) => c.id === id)!);
+  const sets = [...new Set(items.map((g) => g.collection))].map(collection);
   return (
     <>
-      <Tabs label="Wardrobe drawers" items={CATEGORIES.map((c) => ({ id: c, name: TITLE[c], icon: c }))} value={cat} onPick={(c) => { setCat(c); setFocus(null); }} />
+      <Tabs label="Wardrobe drawers" items={CATEGORIES.map((c) => ({ id: c, name: TITLE[c], icon: c }))} value={cat} onPick={(c) => { const small = (k: Category) => k === "glasses" || k === "piercings", d = director.current; if (d && small(c)) d.zoom = 0.9; else if (d && small(cat)) d.zoom = 0; setCat(c); setFocus(null); }} />
       <div className="scroll">
         <div className="switch"><button type="button" aria-pressed={!all} onClick={() => setAll(false)}>This world</button><button type="button" aria-pressed={all} onClick={() => setAll(true)}>All worlds</button></div>
         {sets.map((c) => { const pieces = items.filter((g) => g.collection === c.id), locked = shut(pieces[0].id); return (
           <section key={c.id} className="collection"><h3>{c.name}</h3><p>{locked ? locked.unlock!.hint : c.story}</p>
             <ul className="rail">{pieces.map((g) => { const on = outfit[g.slot]?.id === g.id; return (
-              <li key={g.id}><button type="button" className="piece" aria-pressed={on} disabled={!!locked} title={g.blurb} onClick={() => { if (!on) sound.play("dress"); else sound.play("undo"); toggleItem(g.id); setFocus(on ? null : g.id); }}>
+              <li key={g.id}><button type="button" className="piece" aria-pressed={on} disabled={!!locked} title={g.blurb} onClick={() => { if (!on) sound.play("dress"); else sound.play("undo"); if (director.current && g.slot === "navel") director.current.zoom = 0; toggleItem(g.id); setFocus(on ? null : g.id); }}>
                 <img src={art(g.id)} alt="" /><span>{g.name}</span>{locked && <Icon name="lock" size={24} />}</button></li>); })}</ul>
           </section>); })}
         {now && (
           <section className="tailor" aria-label={`Change ${now.d.name}`}>
             <header><h3>{now.d.name}</h3><Gloss tone="small" onClick={() => { takeOff(now.d.slot); setFocus(null); }}>Take off</Gloss></header>
+            {now.d.needs && !(outfit.top && outfit.bottom) && <p role="note">{now.d.needs}</p>}
             {now.d.zones.map((z, i) => <Swatches key={z} label={z} colors={DYES} value={now.w.colors[i] ?? "#ffffff"} onPick={(c) => dye(now.d.slot, i, c)} />)}
             {now.d.patternable !== false && <div className="fabrics" role="group" aria-label="Fabric">{PATTERNS.map((p) => <button type="button" key={p.id} aria-pressed={now.w.pattern === p.id} onClick={() => { sound.play("sparkle"); setPattern(now.d.slot, p.id); }}>{p.name}</button>)}</div>}
           </section>
