@@ -1,0 +1,142 @@
+import * as THREE from "three";
+import type { Character, Outfit } from "@/core/types";
+import { Doll } from "@/engine/doll";
+import { Post } from "@/engine/post";
+import { Stage } from "@/engine/stage";
+import type { Universe } from "@/universes/types";
+
+const HEAD = 1.58, BODY = 0.88;
+/** The part of the screen the doll may use, as fractions, so panels never cover her. */
+export interface Frame { left: number; right: number; top: number; bottom: number }
+
+/** Runs one dressing room: set, doll, camera, film grade. Plain Three.js; React only mounts it. */
+export class Director {
+  doll?: Doll;
+  frame: Frame = { left: 0, right: 0, top: 0, bottom: 0 };
+  onSettled?: () => void;
+  /** 0 shows the whole outfit, 1 is a close-up of the face. */
+  zoom = 0;
+  private zoomNow = 0;
+  private lift = 0;
+  private liftNow = 0;
+  private pan = new THREE.Vector4();
+  private pointer = new THREE.Vector2();
+  private stage: Stage;
+  private post = new Post();
+  private time = 0;
+  private slow = 0;
+  private seen = 0;
+  private ratio = 1;
+  private size = { w: 0, h: 0, ratio: 0 };
+  private wornKey = "";
+  private lookKey: unknown = null;
+  private character?: string;
+  private dead = false;
+  /** Seconds the camera takes to glide in when a world opens. */
+  private arrival = 0;
+  low: boolean;
+
+  constructor(private r: THREE.WebGLRenderer, private scene: THREE.Scene, private cam: THREE.PerspectiveCamera, private world: Universe, quality: "auto" | "high" | "low", private calm: boolean) {
+    this.low = quality === "low"; this.auto = quality === "auto";
+    this.ratio = Math.min(devicePixelRatio || 1, this.low ? 1 : 2);
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping;
+    this.stage = new Stage(world.set.file, world.set.floor, this.low); world.set.dress?.(this.stage);
+    scene.background = null; scene.add(this.stage.root);
+    this.arrival = calm ? 1 : 0;
+  }
+  private auto: boolean;
+
+  async load(report: (done: number) => void) {
+    let n = 0; const tick = <T,>(p: Promise<T>) => p.then((v) => { report(++n / 2); return v; });
+    const [doll] = await Promise.all([tick(Doll.create()), tick(this.stage.loaded)]);
+    if (this.dead) { doll.dispose(); return; }
+    doll.revealColor.set(this.world.reveal); doll.setSlip(this.world.slip); doll.setStyle(this.world.artStyle, true);
+    doll.root.visible = false; this.doll = doll; this.scene.add(doll.root);
+  }
+
+  setBackdrop(id: string | undefined) {
+    const b = this.world.backdrops.find((q) => q.id === id) ?? this.world.backdrops[0];
+    this.stage.setMood(b.mood); this.stage.applyEnvironment(this.r, this.scene); this.post.set(b.grade);
+  }
+
+  async show(c: Character | undefined, outfit: Outfit) {
+    const d = this.doll; if (!d) return;
+    if (!c) { d.root.visible = false; this.character = undefined; return; }
+    const fresh = this.character !== c.id;
+    if (this.lookKey !== c.look) { d.setLook(c.look); this.lookKey = c.look; }
+    d.animator.pose = c.pose; d.animator.expression = c.expression;
+    const ids = Object.entries(outfit).map(([k, v]) => `${k}:${v!.id}`).sort().join(), changed = ids !== this.wornKey;
+    const gained = ids.split(",").some((x) => x && !this.wornKey.includes(x));
+    this.wornKey = ids; this.character = c.id;
+    if (fresh) d.animator.yaw = 0;
+    await d.setOutfit(outfit, !fresh);
+    if (this.dead || this.character !== c.id) return;
+    if (fresh) { d.root.visible = true; if (!this.calm) d.animator.perform("twirl"); this.onSettled?.(); }
+    else if (changed && gained) { d.animator.smileAt("happy", 1.8); if (!this.calm && this.zoomNow < 0.35 && d.animator.performing === "none") d.animator.perform("twirl"); }
+  }
+
+  /** Free-running input: called straight from pointer events. */
+  turn(dx: number) { if (this.doll) this.doll.animator.yaw += dx; }
+  fling(v: number) { if (this.doll) this.doll.animator.spin = THREE.MathUtils.clamp(v, -8, 8); }
+  raise(dy: number) { this.lift = THREE.MathUtils.clamp(this.lift + dy, -1, 1); }
+  zoomBy(d: number) { this.zoom = THREE.MathUtils.clamp(this.zoom + d, 0, 1); if (this.zoom === 0) this.lift = 0; }
+  look(x: number, y: number) { this.pointer.set(x, y); }
+  resetView() { this.zoom = 0; this.lift = 0; const a = this.doll?.animator; if (a) { a.spin = 0; a.yaw = 0; } }
+
+  private aim(w: number, h: number, dt: number) {
+    const k = 1 - Math.exp(-dt * 5), f = this.frame;
+    this.arrival = Math.min(1, this.arrival + dt / 2.6); const glide = 1 - Math.pow(1 - this.arrival, 3);
+    this.zoomNow += (this.zoom - this.zoomNow) * k; this.liftNow += (this.lift - this.liftNow) * k;
+    this.pan.lerp(new THREE.Vector4(f.left, f.right, f.top, f.bottom), dt > 0.5 ? 1 : k);
+    const p = this.pan, fw = Math.max(0.2, 1 - p.x - p.y), fh = Math.max(0.2, 1 - p.z - p.w);
+    const z = this.zoomNow, fov = THREE.MathUtils.lerp(27, 24, z);
+    // how much must fit into the free area, in metres
+    const tall = THREE.MathUtils.lerp(2.12, 0.42, z), wide = THREE.MathUtils.lerp(1.25, 0.40, z);
+    const visible = Math.max(tall / fh, wide / fw / (w / h));
+    const dist = visible / 2 / Math.tan((fov * Math.PI) / 360) * (1 + 0.35 * (1 - glide));
+    const y = THREE.MathUtils.lerp(BODY, HEAD, z) + this.liftNow * THREE.MathUtils.lerp(0.0, 0.62, Math.min(1, z * 2)) * (this.liftNow < 0 ? 1.4 : 0.25);
+    const d = this.doll?.root.position; const x = d ? d.x * 0.6 : 0;
+    this.cam.fov = fov; this.cam.aspect = w / h; this.cam.near = 0.05; this.cam.far = 60;
+    this.cam.position.set(x, y + THREE.MathUtils.lerp(0.22, 0.04, z) + 0.5 * (1 - glide), dist); this.cam.lookAt(x, y, 0);
+    this.cam.setViewOffset(w, h, ((p.y - p.x) / 2) * w, ((p.w - p.z) / 2) * h, w, h);
+    this.cam.updateProjectionMatrix();
+  }
+
+  private gaze() {
+    const a = this.doll?.animator; if (!a) return;
+    const yaw = Math.atan2(Math.sin(a.outYaw), Math.cos(a.outYaw)), seen = Math.max(0, 1 - Math.max(0, Math.abs(yaw) - 1.0) / 0.7);
+    a.look.set((this.pointer.x * 0.5 - yaw * 1.1) * seen, this.pointer.y * 0.4 * seen);
+  }
+
+  frameTick(dt: number, w: number, h: number) {
+    this.time += Math.min(dt, 0.1);
+    if (this.auto) this.adapt(dt);
+    const s = this.size;
+    if (s.w !== w || s.h !== h || s.ratio !== this.ratio) { this.size = { w, h, ratio: this.ratio }; this.r.setPixelRatio(this.ratio); this.r.setSize(w, h, false); this.post.setSize(w, h, this.ratio, this.low ? 0 : 4); }
+    this.gaze(); this.doll?.update(Math.min(dt, 0.1)); this.aim(w, h, dt);
+    this.stage.update(this.time, h * this.ratio); this.stage.reflect(this.r, this.scene, this.cam);
+    this.post.render(this.r, this.scene, this.cam, this.time);
+  }
+
+  /** Lowers the resolution, then the mirror floor, when frames take too long. */
+  private adapt(dt: number) {
+    if (++this.seen < 40 || dt > 0.6) return;
+    this.slow = this.slow * 0.96 + (dt > 1 / 34 ? 0.04 : 0);
+    if (this.slow < 0.62) return;
+    this.slow = 0; this.seen = 0;
+    if (this.ratio > 1) this.ratio = Math.max(1, this.ratio - 0.5); else if (this.stage.mirrored) this.stage.mirrored = false; else if (this.ratio > 0.7) this.ratio = 0.7;
+  }
+
+  /** Takes a real photograph of the scene, without panels, at a fixed size. */
+  photograph(w: number, h: number, close = false, quality = 0.86): string {
+    const keep = { frame: { ...this.frame }, zoom: this.zoomNow, pan: this.pan.clone(), lift: this.liftNow, arrival: this.arrival };
+    this.pan.set(0, 0, 0.02, 0.02); this.frame = { left: 0, right: 0, top: 0.02, bottom: 0.02 }; this.arrival = 1; if (close) { this.zoomNow = 0; this.liftNow = 0; }
+    this.r.setPixelRatio(1); this.r.setSize(w, h, false); this.post.setSize(w, h, 1, 4);
+    this.aim(w, h, 0); this.stage.update(this.time, h); this.stage.reflect(this.r, this.scene, this.cam); this.post.render(this.r, this.scene, this.cam, this.time);
+    const url = this.r.domElement.toDataURL("image/jpeg", quality);
+    this.frame = keep.frame; this.zoomNow = keep.zoom; this.pan.copy(keep.pan); this.liftNow = keep.lift; this.arrival = keep.arrival; this.size.w = 0;
+    return url;
+  }
+
+  dispose() { this.dead = true; this.doll?.root.removeFromParent(); this.doll?.dispose(); this.stage.root.removeFromParent(); this.stage.dispose(); this.post.dispose(); this.scene.environment = null; }
+}

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { BASE } from "./assets";
 
@@ -50,7 +51,7 @@ export class Stage {
   }
 
   private async load(set: string) {
-    const g = await new GLTFLoader().loadAsync(`${BASE}/sets/${set}.glb`);
+    const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${BASE}/sets/${set}.glb`);
     this.range = (g.scene.userData.range as number) ?? 1;
     for (const o of [...g.scene.children]) {
       const m = o as THREE.Mesh, k = m.name as keyof Stage["mats"];
@@ -76,6 +77,8 @@ export class Stage {
     this.envLevel = m.env;
   }
   envLevel = 0.3;
+  /** Switched off on devices that cannot keep up. */
+  mirrored = true;
 
   /** Reflections for metal, eyes and satin. */
   applyEnvironment(r: THREE.WebGLRenderer, scene: THREE.Scene) {
@@ -165,7 +168,7 @@ export class Stage {
         void main(){ s = seed; vec3 p = position; float t = uTime * (.12 + .2 * seed);
           if (uKind == 0 || uKind == 4) { p += vec3(sin(t * 2.1 + seed * 40.), sin(t * 1.7 + seed * 23.), cos(t * 1.9 + seed * 31.)) * .35; }
           else { float dir = uKind == 5 ? 1. : -1.; p.y = mod(p.y + dir * uTime * (.10 + .16 * seed), 3.7); p.x += sin(uTime * .7 + seed * 30.) * .2; }
-          tw = .45 + .55 * sin(uTime * (1.2 + 2. * seed) + seed * 50.); vec4 q = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * q; gl_PointSize = (uKind == 2 || uKind == 3 ? .045 : .034) * (.5 + seed) * uPx / -q.z; }`,
+          tw = .45 + .55 * sin(uTime * (1.2 + 2. * seed) + seed * 50.); vec4 q = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * q; gl_PointSize = min((uKind == 2 || uKind == 3 ? .045 : .034) * (.5 + seed) * uPx / max(-q.z, .1), uPx * .022); }`,
       fragmentShader: /* glsl */ `varying float s, tw; uniform vec3 uColor; uniform float uTime; uniform int uKind;
         void main(){ vec2 q = gl_PointCoord - .5; float r = length(q) * 2.; float a;
           if (uKind == 0 || uKind == 4) a = (exp(-r * r * 7.) + .8 * smoothstep(.22, .0, r)) * tw;
@@ -181,7 +184,7 @@ export class Stage {
 
   /** Renders the reflection for the polished floor. Call before the main render. */
   reflect(r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
-    const f = this.floor.material.uniforms; if (!this.mirror) { f.uHas.value = 0; return; }
+    const f = this.floor.material.uniforms; if (!this.mirror || !this.mirrored) { f.uHas.value = 0; return; }
     const { rt, cam: c } = this.mirror;
     cam.updateMatrixWorld();
     c.copy(cam, false);

@@ -20,4 +20,24 @@ export const MOODS: Record<string, { name: string; mood: Mood; grade: Grade }> =
     },
     grade: { exposure: 1.0, bloom: 0.22, lift: "#2a1244", warmth: 0.35, vignette: 0.42 },
   },
+  rosedawn: {
+    name: "Rose dawn",
+    mood: {
+      sky: ["#6f78d8", "#f3a6c8", "#ffe0b0"], stars: 0.1, moon: 0,
+      key: { color: "#ffe9d0", intensity: 3.1, position: [-2.7, 3.2, 2.9] }, fill: { color: "#ffc2d8", intensity: 0.55, position: [3, 1.6, 3] },
+      rim: { color: "#ffd2a0", intensity: 2.6, position: [2.2, 2.6, -2.8] }, rim2: { color: "#ffb0c8", intensity: 1.4, position: [-2.6, 1.8, -2.2] }, hemi: { sky: "#ffd6e6", ground: "#b8788a", intensity: 0.7 },
+      setTint: "#fff0e4", setLevel: 1.95, far: "#ffc9cf", glow: "#ffd9a0", shafts: "#ffc890", shaftLevel: 0.11, particles: "petals", particleColor: "#ffb6d2", env: 0.26,
+    },
+    grade: { exposure: 1.0, bloom: 0.24, lift: "#3a1838", warmth: 0.55, vignette: 0.32 },
+  },
+  frost: {
+    name: "First snow",
+    mood: {
+      sky: ["#1c2f6e", "#6f9ad8", "#dff0ff"], stars: 0.6, moon: 1,
+      key: { color: "#fff0e2", intensity: 2.8, position: [-2.7, 3.2, 2.9] }, fill: { color: "#a8c8ff", intensity: 0.5, position: [3, 1.6, 3] },
+      rim: { color: "#c8e4ff", intensity: 2.8, position: [2.2, 2.6, -2.8] }, rim2: { color: "#a8b8ff", intensity: 1.5, position: [-2.6, 1.8, -2.2] }, hemi: { sky: "#c4d8ff", ground: "#5a6a9a", intensity: 0.6 },
+      setTint: "#d4e2ff", setLevel: 1.75, far: "#b8d0f8", glow: "#ffcf90", shafts: "#a8d0ff", shaftLevel: 0.09, particles: "snow", particleColor: "#ffffff", env: 0.24,
+    },
+    grade: { exposure: 1.0, bloom: 0.22, lift: "#10204a", warmth: 0.1, vignette: 0.38 },
+  },
 };

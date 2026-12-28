@@ -1,1 +1,2 @@
-export default function P(){return null}
+import Game from "@/ui/Game";
+export default function Page() { return <Game />; }

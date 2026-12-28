@@ -7,7 +7,7 @@ import type { Outfit } from "@/core/types";
 import { Doll } from "@/engine/doll";
 import { Post } from "@/engine/post";
 import { Stage } from "@/engine/stage";
-import * as enchanted from "@/universes/enchanted/stage";
+import { universe } from "@/universes/registry";
 
 export interface Shot { look?: LookPatch; outfit?: Outfit; pose?: string; expression?: string; style?: Record<string, number>; yaw?: number; at?: [number, number, number]; dist?: number; fov?: number; w: number; h: number; hideDoll?: boolean; bg?: string | null; settle?: number; look2?: [number, number]; set?: string; mood?: string; cam?: [number, number, number] }
 
@@ -30,7 +30,7 @@ export default function Lab() {
       const cam = new THREE.PerspectiveCamera(26, 1, 0.05, 50);
       const doll = await Doll.create(); if (dead) return;
       scene.add(doll.root);
-      let stage: Stage | null = null; const post = new Post(); let clock = 12;
+      let stage: Stage | null = null, stageOf = ""; const post = new Post(); let clock = 12;
       const api = {
         async shot(s: Shot) {
           r.setSize(s.w, s.h, false); r.domElement.style.width = s.w + "px"; r.domElement.style.height = s.h + "px";
@@ -45,11 +45,12 @@ export default function Lab() {
           doll.root.children.forEach((c) => { c.visible = !s.hideDoll || worn.has(c.name) || c.type === "Bone"; });
           if (s.cam) { cam.position.set(...s.cam); cam.lookAt(...at); }
           if (s.set) {
-            if (!stage) { stage = new Stage(enchanted.SET, enchanted.FLOOR); enchanted.dress(stage); scene.add(stage.root); }
-            const m = enchanted.MOODS[s.mood ?? "starlit"]; stage.setMood(m.mood); await stage.loaded; await Promise.resolve(); stage.root.visible = true; for (const l of [key, rim, rim2, fill]) l.visible = false;
+            const un = universe(s.set);
+            if (!stage || stageOf !== un.id) { stage?.root.removeFromParent(); stage = new Stage(un.set.file, un.set.floor); un.set.dress?.(stage); scene.add(stage.root); stageOf = un.id; }
+            const m = un.backdrops.find((q) => q.id === s.mood) ?? un.backdrops[0]; stage.setMood(m.mood); await stage.loaded; await Promise.resolve(); stage.root.visible = true; for (const l of [key, rim, rim2, fill]) l.visible = false;
             stage.applyEnvironment(r, scene); stage.update(clock, s.h); post.set(m.grade); post.setSize(s.w, s.h, 1); scene.background = null;
             r.shadowMap.needsUpdate = true; stage.reflect(r, scene, cam); post.render(r, scene, cam, clock); clock += 1;
-          } else r.render(scene, cam);
+          } else { if (stage) stage.root.visible = false; for (const l of [key, rim, rim2, fill]) l.visible = true; r.render(scene, cam); }
           return r.domElement.toDataURL("image/webp", 0.9);
         },
       };
