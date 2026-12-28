@@ -145,6 +145,22 @@ class Shell:
         self.base, self.thick = base, thick
         self.sway = np.zeros(len(p))
 
+    def drape(self, extra=0.0, refine=1, hold=1.0, solids=None, soft=3, **kw):
+        """Let the cut cloth fall on the doll. extra > 0 is gathered or loose, < 0 is taut."""
+        import cloth
+        k = self.A.shape[1]
+        A, self.T = cloth.subdivide(np.c_[self.A, self.p, self.sway], self.T, refine)
+        self.A, self.p, self.sway = A[:, :k], A[:, k:k + 3], A[:, k + 3]
+        nb = len(BONE_NAMES)
+        self.w, self.arm = A[:, 6:6 + nb], A[:, 6 + nb + 1]
+        self.m = {q: A[:, 8 + nb + 3 * i:11 + nb + 3 * i] for i, q in enumerate(SM)}
+        self.base = A[:, :3]
+        rim = np.zeros(len(A))
+        rim[edges_of(self.T)[1].ravel()] = hold
+        q = cloth.simulate(self.p, self.T, rim, solids or [(V, BODY_T)], extra=extra, **kw)
+        self.p = cloth.soften(q, self.T, soft, rim > 0)
+        return self
+
     def mesh(self, name, kind, zone=0, hem=True, extras=None):
         p, T, w, arm, sw = self.p, self.T, self.w, self.arm, self.sway
         n = normals(p, T)
@@ -328,7 +344,7 @@ def hull_ring(y, n=96, zc=0.0, clear=0.0):
 
 
 def skirt(name, kind, y0, y1, flare, zone=0, rows=26, n=144, folds=16, fold=0.012, zc=0.0, clear=0.007, power=1.0, legs=0.5,
-          wave=0.0, seed=0, sway=1.0, extras=None, hem=0.0, top=0.0, lift=None, ragged=0.0, scallop=0):
+          wave=0.0, seed=0, sway=1.0, extras=None, hem=0.0, top=0.0, lift=None, ragged=0.0, scallop=0, drape=None):
     """Gathered skirt lofted from the real waist and hip sections. flare = extra radius at
     the hem; lift(a, t) can raise the hem locally."""
     ang = np.linspace(0, 2 * np.pi, n + 1)
@@ -364,6 +380,8 @@ def skirt(name, kind, y0, y1, flare, zone=0, rows=26, n=144, folds=16, fold=0.01
     p = np.stack(P, 1).reshape(-1, 3)
     uv, w, s = np.stack(UV, 1).reshape(-1, 2), np.stack(W, 1).reshape(-1, len(BONE_NAMES)), np.stack(S, 1).reshape(-1)
     T = grid_tris(n + 1, rows)[:, ::-1]
+    if drape is not None:
+        p = _fall(p, n, rows, T, y0, y1, flare, power, clear, zc, **drape)
     nr = normals(p, T).reshape(n + 1, rows, 3)
     nr[0] = nr[-1] = (nr[0] + nr[-1])
     nr /= np.maximum(np.linalg.norm(nr, axis=2, keepdims=True), 1e-9)
@@ -372,6 +390,24 @@ def skirt(name, kind, y0, y1, flare, zone=0, rows=26, n=144, folds=16, fold=0.01
              morphs=_skirt_morphs(p, y0, zc), extras=e)
     m.grid = (n + 1, rows)
     return m
+
+
+def _fall(p, n, rows, T, y0, y1, flare, power, clear, zc, under=0.86, over=None, extra=0.03, bend=1.0, frames=26, soft=2):
+    """Simulate a gathered skirt falling over a petticoat (or over the skirt below it)."""
+    import cloth
+    idx = np.arange((n + 1) * rows)
+    idx[n * rows:] = np.arange(rows)  # weld the back seam
+    keep = np.arange(n * rows)
+    pin = np.zeros(n * rows)
+    pin[np.arange(n) * rows] = pin[np.arange(n) * rows + 1] = 1
+    if over is not None:
+        solid = (over.p, over.t)
+    else:
+        q = skirt("petticoat", "", y0 - 0.008, y1, flare * under, rows=16, n=64, folds=1, fold=0.0, power=power, zc=zc, clear=max(clear - 0.004, 0.002))
+        solid = (q.p, q.t)
+    out = cloth.simulate(p[keep], idx[T], pin, [solid], extra=extra, frames=frames, stiff=10, bend=bend, self_hit=True, quality=5)
+    out = cloth.soften(out, idx[T], soft)
+    return np.concatenate([out, out[:rows]])
 
 
 def _skirt_morphs(p, y0, zc):

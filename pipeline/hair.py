@@ -5,9 +5,9 @@ from scipy.ndimage import gaussian_filter
 
 from geom import (_AX, bone_mix, finish, grid_tris, hull_ring, merge, normals, ray, smooth, sphere, tube)
 from gltfio import Mesh, write_glb
-from mhbase import BI, BONE_NAMES, HEAD_J, V, VM, district
+from mhbase import BI, BONE_NAMES, COV, HEAD_J, V, VM, district
 
-C = np.array([0, 1.635, 0.035])  # scalp centre
+C = np.array([0, HEAD_J[1] + 0.054, 0.035])  # scalp centre
 NP, NE = 72, 40
 _ph = np.linspace(0, 2 * np.pi, NP, endpoint=False)
 _el = np.linspace(-0.9, np.pi / 2, NE)
@@ -20,7 +20,7 @@ def direction(ph, el):
 def _scalp_table():
     from scipy.spatial import cKDTree
     head = V[VM["body"]]
-    head = head[(head[:, 1] > 1.52) & (np.abs(head[:, 0]) < 0.0905)]  # drop the ears
+    head = head[(head[:, 1] > HEAD_J[1] - 0.06) & (np.abs(head[:, 0]) < 0.0905)]  # drop the ears
     d = head - C
     r = np.linalg.norm(d, axis=1)
     tr = cKDTree(d / r[:, None])
@@ -45,119 +45,268 @@ def scalp(ph, el, off=0.0):
     return C + direction(ph, el) * (r + off)[..., None]
 
 
+HAIR_Y = 1.704  # where the hairline crosses the middle of the forehead
+_front = 0.45
+
+
 def hairline(ph):
     """Elevation of the hairline by azimuth (radians)."""
     a = np.abs((np.asarray(ph) + np.pi) % (2 * np.pi) - np.pi)
-    return np.interp(np.degrees(a), [0, 25, 50, 68, 85, 100, 120, 150, 180], [0.78, 0.76, 0.66, 0.36, 0.05, -0.10, -0.45, -0.72, -0.78])
+    return np.interp(np.degrees(a), [0, 25, 50, 68, 85, 100, 120, 150, 180], [_front, 0.43, 0.34, 0.22, 0.05, -0.14, -0.45, -0.68, -0.72])
 
 
-def cap(off=0.006, lift=0.0, seed=1):
-    """Close-fitting under-layer so no scalp shows between locks."""
-    nu, nv = 96, 22
+def cap(off=0.0006):
+    """Close-fitting under-layer so no scalp shows."""
+    nu, nv = 72, 18
     ph = np.linspace(0, 2 * np.pi, nu, endpoint=False)
     t = np.linspace(0, 1, nv)
     PH, TT = np.meshgrid(ph, t, indexing="ij")
-    e0 = hairline(PH) + 0.03
-    el = np.pi / 2 - (np.pi / 2 - e0) * TT
-    o = off * (1 - smooth(0.9, 1.0, TT)) + lift * np.sin(np.clip(TT * 1.05, 0, 1) * np.pi) - 0.001
-    p = scalp(PH, el, o).reshape(-1, 3)
-    uv = np.stack([np.abs((PH * 14 / np.pi) % 2 - 1), TT], -1).reshape(-1, 2)
+    el = np.pi / 2 - (np.pi / 2 - hairline(PH) - 0.05) * TT
+    p = scalp(PH, el, off * (1 - smooth(0.85, 1.0, TT))).reshape(-1, 3)
+    uv = np.stack([PH * 9, TT * 0.7], -1).reshape(-1, 2)
     return p, grid_tris(nu, nv, True)[:, ::-1], uv
+
+
+def noise1(x, seed=0):
+    """Smooth 1-D value noise in -1..1."""
+    x = np.asarray(x, float)
+    i = np.floor(x).astype(int)
+    r = np.random.default_rng(seed).uniform(-1, 1, 512)
+    f = x - i
+    f = f * f * (3 - 2 * f)
+    return r[i % 512] * (1 - f) + r[(i + 1) % 512] * f
+
+
+def arcs(a, b, t):
+    """Great-circle paths between two sets of directions -> (lines, samples, 3)."""
+    a = a / np.linalg.norm(a, axis=1, keepdims=True)
+    b = b / np.linalg.norm(b, axis=1, keepdims=True)
+    om = np.arccos(np.clip((a * b).sum(1), -0.9999, 0.9999))[:, None, None]
+    t = t[None, :, None]
+    return (np.sin((1 - t) * om) * a[:, None] + np.sin(t * om) * b[:, None]) / np.sin(om)
+
+
+def on_scalp(d, off):
+    return scalp(np.arctan2(d[..., 0], d[..., 2]), np.arcsin(np.clip(d[..., 1], -1, 1)), off)
+
+
+X0, Y0, Y1, NX, NY = 0.25, 0.80, 1.56, 50, 44
+
+
+def _drape():
+    """How far the bare torso reaches backwards and forwards at each (x, y): hair falls
+    straight down and rests on that surface. The game repeats this live with clothes on."""
+    p = V[VM["body"]]
+    p = p[(p[:, 1] > Y0 - 0.03) & (p[:, 1] < Y1 + 0.02) & (COV[VM["body"], 1] < 0.62)]
+    T = np.zeros((2, NY, NX))
+    u, v = (p[:, 0] + X0) / (2 * X0) * NX - 0.5, (p[:, 1] - Y0) / (Y1 - Y0) * NY - 0.5
+    for a in (0, 1):
+        for b in (0, 1):
+            i, j = np.floor(u).astype(int) + a, np.floor(v).astype(int) + b
+            ok = (i >= 0) & (i < NX) & (j >= 0) & (j < NY)
+            np.maximum.at(T[0], (j[ok], i[ok]), p[ok, 2])
+            np.maximum.at(T[1], (j[ok], i[ok]), -p[ok, 2])
+    dy, dx = (Y1 - Y0) / NY, 2 * X0 / NX
+    for j in range(NY - 2, -1, -1):
+        T[:, j] = np.maximum(T[:, j], T[:, j + 1] - 0.7 * dy)
+    for j in range(1, NY):
+        T[:, j] = np.maximum(T[:, j], T[:, j - 1] - 0.9 * dy)
+    for i in range(1, NX):
+        T[..., i] = np.maximum(T[..., i], T[..., i - 1] - 0.9 * dx)
+    for i in range(NX - 2, -1, -1):
+        T[..., i] = np.maximum(T[..., i], T[..., i + 1] - 0.9 * dx)
+    return T
+
+
+DRAPE = _drape()
+
+
+def drape(x, y, back=True):
+    """Distance the torso reaches at (x, y), backwards or forwards (always positive-out)."""
+    from scipy.ndimage import map_coordinates
+    x, y = np.broadcast_arrays(x, y)
+    g = [np.clip((y - Y0) / (Y1 - Y0) * NY - 0.5, 0, NY - 1), np.clip((x + X0) / (2 * X0) * NX - 0.5, 0, NX - 1)]
+    return map_coordinates(DRAPE[int(back)], g, order=1) * (1 - smooth(Y1 - 0.05, Y1, y))
+
+
+def sheet(L, v0=0.0, v1=1.0, flip=False, wrap=False, shade=1.0):
+    """Surface through neighbouring strand lines (lines, samples, 3). u counts centimetres
+    across the strands, v runs root to tip, so the shader can draw fine hair along it."""
+    n, m = L.shape[:2]
+    k = int(np.argmax(np.linalg.norm(np.diff(L, axis=0), axis=2).sum(0)))
+    u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L[:, k], axis=0), axis=1))] * 100
+    uv = np.stack([np.repeat(u, m), np.tile(np.linspace(v0, v1, m), n)], 1)
+    t = grid_tris(n, m, wrap)
+    return L.reshape(-1, 3), t[:, ::-1] if flip else t, uv, shade
+
+
+def comb(side, length, n=60, off=0.012, layer=0, seed=1, az=(118, 181), q0=0.0, q1=1.0, wave=0.0, wl=0.17, lift=0.010, lvar=0.03, end_in=0.0,
+         spread=0.35, clump=0.0022, leave=(-0.10, -0.42), taper_out=0.0, crown=2.55, back=True, depth=0.010, forward=0.0):
+    """Loose hair on one side: combed from the centre parting over the crown, then falling
+    straight down and resting on the back (or the chest) as one soft mass.
+    q0..q1: which stretch of the parting, 0 forehead .. 1 back of the crown."""
+    k, m = 22, 40
+    q = np.linspace(0, 1, n)
+    e = _front - 0.01 * layer + (crown - _front) * (q0 + (q1 - q0) * q)
+    a = np.stack([np.full(n, 0.012 * side), np.sin(e), np.cos(e)], 1)
+    A = np.radians(az[0] + (az[1] - az[0]) * q ** 0.9) * side
+    t = np.linspace(0, 1, k)
+    d = arcs(a, direction(A, leave[0] + (leave[1] - leave[0]) * smooth(0, 1, q)), t)
+    grooves = noise1(q * n * 0.21, seed) + 0.6 * noise1(q * n * 0.55, seed + 1)
+    rise = lift * np.sin(t * np.pi) ** 0.7 * smooth(0.0, 0.14, q)[:, None] + min(lift, 0.006) * np.sin(np.clip(t * 1.6, 0, 1) * np.pi)
+    edge = smooth(-0.01, 0.05, q)[:, None]  # the front edge rolls down on to the skin
+    c = on_scalp(d, 0.0015 + (off * smooth(0, 0.12, t) + rise) * (0.35 + 0.65 * edge) + clump * grooves[:, None] * smooth(0.05, 0.5, t))
+    end = c[:, -1]
+    s = np.linspace(0, 1, m + 1)[1:]
+    ln = length * (1 - lvar * (0.5 + 0.5 * noise1(q * n * 0.4, seed + 2)) - 0.035 * layer) * (1 - taper_out * (1 - q) ** 1.5)
+    fall = s[None] * ln[:, None]
+    y = end[:, 1:2] - fall
+    g = smooth(0.0, 0.16, fall)
+    ph = 2 * np.pi * fall / wl + 2.4 * noise1(q * 4.3, seed + 3)[:, None] + 0.6 * layer
+    x = end[:, :1] * (1 + spread * smooth(0.04, 0.34, fall)) + side * (0.004 * layer) + wave * g * np.sin(ph)
+    if back:
+        x = x + side * 0.010 * smooth(0.10, 0.3, fall) * (1 - q)[:, None]
+    sg = -1 if back else 1
+    out = sg * end[:, 2:] - 0.010 * smooth(0, 0.12, fall) * back + forward * smooth(0, 0.14, fall)
+    rest = depth + 0.0045 * (2 - layer) + (clump * 1.5 * grooves)[:, None] + wave * 0.8 * g * (np.cos(ph) + 0.7)
+    body = drape(x, y, back)
+    z = np.where(y < Y1, np.maximum(out + clump * grooves[:, None], body + rest), out + clump * grooves[:, None])
+    for i in range(m - 2, -1, -1):
+        z[:, i] = np.maximum(z[:, i], z[:, i + 1] - 1.0 * (fall[:, i + 1] - fall[:, i]))
+    z = gaussian_filter(z, (0.8, 1.2), mode="nearest")
+    if end_in:
+        x = x - side * end_in * smooth(0.45, 1, s)
+        z = z - end_in * smooth(0.45, 1, s) * np.abs(np.cos(A))[:, None]
+    L = np.concatenate([c, np.stack([x, y, sg * z], -1)], 1)
+    for _ in range(4):
+        L[:, k - 6:k + 6] = (L[:, k - 7:k + 5] + 2 * L[:, k - 6:k + 6] + L[:, k - 5:k + 7]) / 4
+    return sheet(L, flip=side > 0, shade=1 - 0.28 * layer)
+
+
+def loose(st, length, layers=2, top=0.012, seed=1, **kw):
+    st.add(cap())
+    for side in (1, -1):
+        for j in range(layers):
+            st.add(comb(side, length, layer=j, off=top * (1 - 0.45 * j), seed=seed + 10 * j + (side > 0), **kw))
+
+
+def swept_back(st, side, tgt, off=0.013, n=52, clump=0.0018, seed=5, e1=2.2, lift=0.008, v1=0.62):
+    """Front hair combed from the parting, over the ear, and round to a clasp behind."""
+    q = np.linspace(0, 1, n)
+    e = _front + (e1 - _front) * q
+    a = np.stack([np.full(n, 0.004 * side), np.sin(e), np.cos(e)], 1)
+    w = direction(np.radians(88 + 72 * q ** 0.8) * side, -0.03 + 0.48 * q)
+    k = 18
+    t = np.linspace(0, 1, k)
+    d = np.concatenate([arcs(a, w, t), arcs(w, np.tile(tgt / np.linalg.norm(tgt), (n, 1)), t)[:, 1:]], 1)
+    for _ in range(12):
+        d[:, 1:-1] = (d[:, :-2] + 2 * d[:, 1:-1] + d[:, 2:]) / 4
+    d /= np.linalg.norm(d, axis=2, keepdims=True)
+    T = np.linspace(0, 1, d.shape[1])
+    g = noise1(q * n * 0.23, seed) + 0.5 * noise1(q * n * 0.6, seed + 1)
+    edge = smooth(-0.02, 0.07, q)[:, None]
+    o = 0.0012 + (off * smooth(0, 0.10, T) + lift * np.sin(T * np.pi)) * (0.25 + 0.75 * edge) * (1 - 0.75 * smooth(0.62, 1, T)) + clump * g[:, None] * smooth(0.04, 0.3, T) * (1 - smooth(0.9, 1, T))
+    L = on_scalp(d, o)
+    hem = on_scalp(d[:1], np.zeros_like(o[:1]))  # tuck the lower edge against the head
+    hem[..., 1] += 0.004
+    st.add(sheet(np.concatenate([hem, L]), v1=v1, flip=side > 0))
+
+
+def gathered(st, tgt, off=0.010, lift=0.006, n=110, clump=0.0014, seed=2):
+    """All hair combed smoothly from the hairline to one point."""
+    st.add(cap())
+    ph = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    t = np.linspace(0, 1, 26)
+    d = arcs(direction(ph, hairline(ph)), np.tile(tgt / np.linalg.norm(tgt), (n, 1)), t)
+    g = noise1(np.arange(n) * 0.31, seed) + 0.5 * noise1(np.arange(n) * 0.8, seed + 1)
+    g *= np.minimum(1, np.minimum(np.arange(n), n - np.arange(n)) / 6)
+    o = 0.0012 + off * smooth(0, 0.22, t) + lift * np.sin(t * np.pi) + clump * g[:, None] * smooth(0.04, 0.4, t)
+    L = on_scalp(d, o)
+    st.add(sheet(np.concatenate([L, L[:1]]), v1=0.7, flip=True))
+
+
+def split_gather(st, tgt, off=0.010, lift=0.006, clump=0.0014, seed=2):
+    """One side of a centre parting combed to a point (pigtails, space buns)."""
+    side = np.sign(tgt[0])
+    e = np.linspace(_front, np.pi + 0.68, 46)
+    A = np.stack([np.full(46, 0.006 * side), np.sin(e), np.cos(e)], 1)
+    az = np.radians(np.linspace(178, 1, 46)) * side
+    B = direction(az, hairline(az))
+    a = np.concatenate([A, B])
+    n = len(a)
+    t = np.linspace(0, 1, 22)
+    d = arcs(a, np.tile(tgt / np.linalg.norm(tgt), (n, 1)), t)
+    g = noise1(np.arange(n) * 0.31, seed) + 0.5 * noise1(np.arange(n) * 0.8, seed + 1)
+    o = 0.0012 + off * smooth(0, 0.22, t) + lift * np.sin(t * np.pi) + clump * g[:, None] * smooth(0.04, 0.4, t)
+    st.add(sheet(on_scalp(d, o), v1=0.7, flip=side > 0))
+
+
+def mass(c, r0, r1, n=44, clump=0.10, seed=4, tip=0.25, up=(0, 0, 1.0), flat=1.0, lvar=0.12, wave=0.0, wl=0.13, curl_phase=0.0):
+    """A free-hanging bundle (ponytail, pigtail): strands around a centre curve."""
+    from geom import frames
+    m = len(c)
+    t, N, B = frames(c)
+    s = np.linspace(0, 1, m)
+    a = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    g = 1 + clump * (noise1(np.arange(n) * 0.36, seed) + 0.6 * noise1(np.arange(n) * 0.9, seed + 1))
+    rad = (r0 + (r1 - r0) * smooth(0, 0.35, s)) * (1 - (1 - tip) * smooth(0.55, 1, s) ** 1.2)
+    k = 1 - lvar * (0.5 + 0.5 * noise1(np.arange(n) * 0.5, seed + 2))
+    L = np.zeros((n, m, 3))
+    ln = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]
+    w = wave * np.sin(2 * np.pi * ln / wl + curl_phase) * smooth(0.05, 0.3, s)
+    for i in range(n):
+        f = s * k[i] * (m - 1)
+        cc = np.stack([np.interp(f, np.arange(m), (c + N * w[:, None])[:, j]) for j in range(3)], 1)
+        L[i] = cc + (np.cos(a[i]) * N * flat + np.sin(a[i]) * B) * (rad * (g[i] ** smooth(0, 0.3, s)))[:, None]
+    L = np.concatenate([L, L[:1]])
+    return sheet(L, v0=0.05)
+
+
+def ringlet(c, R, pitch, w, phase=0.0, per=14, shade=1.0, dirn=1):
+    """A classic barrel curl: one flat ribbon of hair wound round its own axis."""
+    from geom import frames
+    ln = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]
+    n = int(max(ln[-1] / pitch * per, 24))
+    f = np.linspace(0, ln[-1], n)
+    q = np.stack([np.interp(f, ln, c[:, j]) for j in range(3)], 1)
+    t, N, B = frames(q)
+    s = f / ln[-1]
+    th = 2 * np.pi * f / pitch * dirn + phase
+    rad = R * smooth(0.0, 0.22, s) * (1 - 0.45 * smooth(0.6, 1, s))
+    o = np.cos(th)[:, None] * N + np.sin(th)[:, None] * B
+    hw = w * (0.08 + 0.92 * smooth(0, 0.22, s)) * (1 - 0.75 * smooth(0.8, 1, s))
+    K = np.linspace(-1, 1, 5)
+    L = np.stack([q + o * (rad * (1 + 0.10 * (1 - k * k)))[:, None] + t * (hw * k)[:, None] for k in K])
+    return sheet(L, v0=0.2, flip=dirn > 0, shade=shade)
+
+
+def fall_line(x0, x1, y0, length, extra=0.018, n=40, z0=0.075):
+    """Centre line for one ringlet: leaves the head and rests on the back."""
+    s = np.linspace(0, 1, n)
+    y = y0 - s * length
+    x = x0 + (x1 - x0) * smooth(0, 0.7, s)
+    z = np.maximum(z0 - 0.012 * s, drape(x, y) + extra)
+    for i in range(n - 2, -1, -1):
+        z[i] = max(z[i], z[i + 1] - 0.9 * (y[i] - y[i + 1]))
+    return np.stack([x, y, -gaussian_filter(z, 1.5, mode="nearest")], 1)
 
 
 def lock(c, w, thick=0.32, taper=0.68, root=0.75, out=None, sides=8):
     """One tapered lock. out: per-point outward direction, so the flat side lies on the head."""
     n = len(c)
     s = np.linspace(0, 1, n)
-    if n > 40:
-        sides = 6
     r = w * np.minimum(root + (1 - root) * s / 0.2, 1) * (1 - smooth(taper, 1.0, s) * 0.94)
     if out is None:
-        out = c - C
-        out = out * [1, 0.35, 1]
-    return tube(c, r, sides, flat=thick, up=out)
+        out = (c - C) * [1, 0.35, 1]
+    return strands(tube(c, r, sides, flat=thick, up=out), w)
 
 
-def body_clear(y, ph, extra=0.02):
-    if y > 1.47:
-        return 0.0
-    r = _RINGS[int(np.clip((y - 0.9) / 0.57 * 23, 0, 23))]
-    return r[int((ph % (2 * np.pi)) / (2 * np.pi) * 72) % 72] + extra
-
-
-def _rings():
-    out = []
-    for y in np.linspace(0.9, 1.47, 24):
-        out.append(hull_ring(y, 72, 0.0))
-    return np.array(out)
-
-
-_RINGS = _rings()
-
-
-def hanging(ph0, part, length, w, off, wave=0.0, curl=0.0, turns=5, spread=0.03, phase=0.0, end_in=0.0, n=34, top=1.38, drape=66, puff=0.0, face_len=None):
-    """A lock that leaves the parting, slides over the scalp and falls."""
-    sg = 1 if (ph0 % (2 * np.pi)) < np.pi else -1
-    a0 = np.abs((ph0 + np.pi) % (2 * np.pi) - np.pi)
-    a_end = max(a0, np.radians(drape))
-    k = 15
-    t = np.linspace(0, 1, k)
-    el_leave = np.interp(np.degrees(a_end), [60, 90, 130, 180], [0.12, 0.05, -0.1, -0.2])
-    el = top + (el_leave - top) * t ** 1.05
-    a = a0 + (a_end - a0) * smooth(0.12, 1.0, t)
-    ph = sg * a
-    # start on the parting line rather than at the crown
-    p = scalp(ph, el, off + puff * np.sin(t * np.pi) + 0.004 * t)
-    p[:, 0] += part * (1 - smooth(0, 0.6, t))
-    end = p[-1]
-    m = n - k
-    s = np.linspace(0, 1, m + 1)[1:]
-    y = end[1] - s * length
-    rad = np.hypot(end[0], end[2])
-    ang = np.arctan2(end[0], end[2])
-    q = np.zeros((m, 3))
-    r_prev = rad
-    for i in range(m):
-        r = rad + spread * smooth(0, 0.6, s[i]) + off * 0.6
-        # tuck around the neck, then rest on shoulders and back
-        r = max(r - 0.018 * np.sin(min(s[i] * length / 0.12, 1) * np.pi), body_clear(y[i], ang, 0.012 + off))
-        r = min(r, r_prev + 0.012)
-        r_prev = r
-        if end_in:
-            r -= end_in * smooth(0.55, 1, s[i])
-        q[i] = [np.sin(ang) * r, y[i], np.cos(ang) * r]
-    if curl:  # ringlets need finer sampling than straight locks
-        f = np.linspace(0, m - 1, 64)
-        q = np.stack([np.interp(f, np.arange(m), q[:, i]) for i in range(3)], 1)
-        s = np.interp(f, np.arange(m), s)
-        m, n = 64, 64 + k
-    c = np.concatenate([p, q])
-    c[1:-1] = (c[:-2] + 2 * c[1:-1] + c[2:]) / 4
-    c[1:-1] = (c[:-2] + 2 * c[1:-1] + c[2:]) / 4
-    g = np.r_[np.zeros(k), smooth(0, 0.35, s)]
-    th = np.r_[np.zeros(k), s * length] / 0.105 * 2 * np.pi / 2
-    tan = np.stack([np.cos(ang), 0, -np.sin(ang)])
-    rd = np.stack([np.sin(ang), 0, np.cos(ang)])
-    c += (np.sin(th + phase) * wave * g)[:, None] * tan + (np.cos(th + phase) * wave * 0.6 * g)[:, None] * rd
-    if curl:
-        th = np.r_[np.zeros(k), s] * turns * 2 * np.pi + phase
-        c += (np.sin(th) * curl * g)[:, None] * tan + ((np.cos(th) + 0.6) * curl * g)[:, None] * rd
-    return lock(c, w, out=np.stack([np.sin(ang) * np.ones(n), np.r_[np.linspace(1, 0.1, k), np.zeros(m)], np.cos(ang) * np.ones(n)], 1), thick=0.34 if not curl else 0.42)
-
-
-def swept(ph0, tgt, w, off, el0=None, n=18, bulge=0.006, start=None):
-    """A lock combed from the hairline to a gathering point (ponytail, bun)."""
-    a = scalp(ph0, hairline(ph0) if el0 is None else el0) - C if start is None else np.asarray(start, float)
-    a /= np.linalg.norm(a)
-    b = tgt / np.linalg.norm(tgt)
-    om = np.arccos(np.clip(a @ b, -1, 1))
-    t = np.linspace(0, 1, n)[:, None]
-    d = (np.sin((1 - t) * om) * a + np.sin(t * om) * b) / np.sin(om)
-    ph, el = np.arctan2(d[:, 0], d[:, 2]), np.arcsin(np.clip(d[:, 1], -1, 1))
-    c = scalp(ph, el, off * smooth(-0.15, 0.2, t[:, 0]) + bulge * np.sin(t[:, 0] * np.pi) + 0.004 * t[:, 0])
-    s = t[:, 0]
-    r = w * (0.8 + 0.2 * smooth(0, 0.25, s)) * (1 - 0.45 * smooth(0.6, 1, s))
-    return tube(c, r, 8, flat=0.36, up=c - C)
+def strands(q, w):
+    """Give a tube the centimetre-based strand coordinates used by the shader."""
+    uv = np.array(q[2], float)
+    uv[:, 0] = np.abs(uv[:, 0] * 2 - 1) * np.pi * w * 100
+    uv[:, 1] = uv[:, 1] * 0.8
+    return q[0], q[1], uv
 
 
 def flow(p, t, uv):
@@ -190,94 +339,53 @@ class Style:
                 c = 0.8 * smooth(1.50, 1.30, p[:, 1])
                 w = bone_mix(len(p), head=1 - c, chest=c)
             W.append(w)
-            R.append(np.full(len(p), (i * 0.618) % 1))
+            R.append(np.full(len(p), q[3] if len(q) > 3 else 1.0))
             G.append(flow(p, t, U[-1]))
         p = np.concatenate(P)
         t = np.concatenate(T)
         cat = np.concatenate
+        # signed depth each strand keeps from the torso when clothes push it: + front, - back
+        bk = p[:, 2] < 0.02
+        z = np.where(bk, -p[:, 2] - drape(p[:, 0], p[:, 1], True), p[:, 2] - drape(p[:, 0], p[:, 1], False))
+        rest = np.clip(z, 0.004, 0.045) * np.where(bk, -1, 1)
         m = Mesh("hair", p, t, cat(W), uv=cat(U), material="hair", morphs={"district": district(p)},
-                 attrs={"sway": cat(S), "lock": cat(R), "flow": cat(G), "cov": np.stack([p[:, 1], np.full(len(p), -0.25)], 1)}, extras={"zone": 0})
+                 attrs={"sway": cat(S), "lock": cat(R), "flow": cat(G), "rest": rest, "cov": np.stack([p[:, 1], np.full(len(p), -0.25)], 1)}, extras={"zone": 0})
         return write_glb(path, [m, *acc], {"id": name, **(extras or {})})
 
 
-def curtain(st, length, w=0.017, part=0.012, layers=2, count=30, seed=1, lvar=0.12, **kw):
-    rng = np.random.default_rng(seed)
-    st.add(cap(0.008))
-    for L in range(layers):
-        N = count
-        for i in range(N):
-            ph = (i + 0.5 * (L % 2) + rng.uniform(-0.15, 0.15)) / N * 2 * np.pi
-            a = abs((ph + np.pi) % (2 * np.pi) - np.pi)
-            sg = 1 if ph < np.pi else -1
-            ln = length * (1 - rng.uniform(0, lvar) - 0.10 * L)
-            st.add(hanging(ph, part * sg, ln, w * rng.uniform(0.85, 1.2) * (1.15 if a < 1.2 else 1), 0.006 + 0.007 * L + rng.uniform(0, 0.004), phase=rng.uniform(0, 1.2) + a, **kw))
-
-
-def pulled(st, tgt, count=34, w=0.0165, seed=2, off=0.007, bulge=0.005):
-    rng = np.random.default_rng(seed)
-    st.add(cap(0.007))
-    for i in range(count):
-        st.add(swept((i + rng.uniform(-0.2, 0.2)) / count * 2 * np.pi, tgt, w * rng.uniform(0.9, 1.15), off + rng.uniform(0, 0.0025), bulge=bulge))
-
-
-def from_parting(st, tgt, count=13, w=0.0175, off=0.008):
-    """Locks combed from the centre parting (front hairline over the crown to the nape)."""
-    for e in np.linspace(0.52, np.pi + 0.7, count):
-        st.add(swept(0, tgt, w, off, start=[0.004 * np.sign(tgt[0]), np.sin(e), np.cos(e)]))
-
-
-def knot(st, c, R, axis, count=13, w=0.013, seed=3, squash=0.8):
-    """Coiled bun of wrapped locks."""
-    rng = np.random.default_rng(seed)
+def knot(st, c, R, axis, seed=3, squash=0.8, turns=1.35, n=64, clump=0.05):
+    """Wound bun: strands spiral from the base to the centre."""
     z = axis / np.linalg.norm(axis)
     x = np.cross([0, 1.0, 0.01], z); x /= np.linalg.norm(x)
     y = np.cross(z, x)
-    p, t = sphere(np.zeros(3), R * 0.86, 20, 12)
-    p = p @ np.stack([x, y, z * squash]) + c
-    st.add((p, t, np.stack([np.zeros(len(p)), np.linspace(0, 1, len(p))], 1)), 0.0)
-    for i in range(count):
-        s = np.linspace(0, 1, 26)
-        lat = -0.5 + 1.75 * (i / count) + 0.2 * np.sin(s * 3)
-        a = i * 2.4 + s * (3.4 + rng.uniform(-0.4, 0.4))
-        lat = np.clip(lat, -0.5, 1.42)
-        q = np.stack([np.cos(lat) * np.cos(a), np.cos(lat) * np.sin(a), np.sin(lat) * squash], 1) * R
-        q = q @ np.stack([x, y, z])
-        r = w * np.sin(np.clip(s * 1.0, 0.02, 0.98) * np.pi) ** 0.5
-        st.add(tube(q + c, r, 8, flat=0.45, up=q), 0.0)
+    s = np.linspace(0, 1, 30)
+    lat = -0.75 + (np.pi / 2 + 0.72) * s
+    a = np.linspace(0, 2 * np.pi, n, endpoint=False)[:, None] + turns * 2 * np.pi * s ** 1.3
+    g = 1 + clump * (noise1(np.arange(n) * 0.25, seed) + 0.5 * noise1(np.arange(n) * 0.7, seed + 1))
+    g = g * np.minimum(1, 0.94 + np.minimum(np.arange(n), n - np.arange(n)) / 40)
+    r = R * (1 + (g[:, None] - 1) * np.cos(lat)) * (1 - 0.10 * np.exp(-((s - 0.62) / 0.05) ** 2))
+    L = c + (np.cos(lat) * r * np.cos(a))[..., None] * x + (np.cos(lat) * r * np.sin(a))[..., None] * y + (np.sin(lat) * r * squash)[..., None] * z
+    st.add(sheet(np.concatenate([L, L[:1]]), v0=0.1, v1=0.75), 0.0)
 
 
-def tail(st, c, d, length, count=20, w=0.016, wave=0.01, R=0.03, seed=4, curl=0.0, turns=5, rest=0.02):
-    """Ponytail: a fountain of locks from a point."""
+def tail(st, c, d, length, R=0.030, wave=0.010, wl=0.15, seed=4, rest=0.03, lean=0.0, tips=5):
+    """Ponytail: arcs up out of the tie, then falls and rests on the back."""
+    s = np.linspace(0, 1, 46)
+    q = c + d * (0.062 * np.sin(np.clip(s / 0.30, 0, 1) * np.pi / 2))[:, None]
+    q[:, 1] += 0.012 * np.sin(np.clip(s / 0.2, 0, 1) * np.pi) - length * np.maximum(s - 0.07, 0) ** 1.35 / 0.93 ** 1.35
+    bk = d[2] < -0.2
+    o = np.maximum(-q[:, 2] if bk else q[:, 2], np.where(q[:, 1] < Y1, drape(q[:, 0], q[:, 1], bk) + rest, -9))
+    q[:, 2] = gaussian_filter(o, 2.0, mode="nearest") * (-1 if bk else 1)
+    parts = [mass(q, 0.013, R, seed=seed, wave=wave, wl=wl, flat=1.0)]
     rng = np.random.default_rng(seed)
-    for i in range(count):
-        a = i * 2.399
-        rr = R * np.sqrt((i + 0.5) / count)
-        o = np.array([np.cos(a), 0.0, np.sin(a)])
-        n = 30
-        s = np.linspace(0, 1, n)
-        ln = length * rng.uniform(0.86, 1)
-        up = smooth(0, 0.22, s) * 1.0
-        q = c + d * (0.055 * np.sin(np.clip(s / 0.36, 0, 1) * np.pi / 2))[:, None] + o * (rr * (0.25 + 1.5 * smooth(0, 0.35, s)) * (1 - 0.45 * smooth(0.6, 1, s)))[:, None]
-        q[:, 1] -= ln * np.maximum(s - 0.1, 0) ** 1.25 / 0.9 ** 1.25
-        for j in range(n):  # rest on the back / shoulders
-            ang = np.arctan2(q[j, 0], q[j, 2])
-            need = body_clear(q[j, 1], ang, rest + 0.012 * (i % 3))
-            r = np.hypot(q[j, 0], q[j, 2])
-            if r < need:
-                q[j, [0, 2]] *= need / r
-        q[1:-1] = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4
-        th = s * ln / 0.11 * np.pi + rng.uniform(0, 1.0)
-        q[:, 0] += np.sin(th) * wave * up
-        q[:, 2] += np.cos(th) * wave * 0.5 * up
-        if curl:
-            th = s * turns * 2 * np.pi + rng.uniform(0, 6)
-            q[:, 0] += np.sin(th) * curl * up
-            q[:, 2] += np.cos(th) * curl * up
-        out = o * 1.0 + d * 0.3
-        p = lock(q, w * rng.uniform(0.85, 1.2), out=np.tile(out, (n, 1)), root=0.5, thick=0.45)
-        pp = p[0]
-        c2 = 0.55 * smooth(1.45, 1.2, pp[:, 1])
-        st.add(p, smooth(0.0, 1.0, np.repeat(s, 8)) * 1.3, bone_mix(len(pp), head=1 - c2, chest=c2))
+    for i in range(tips):  # a few loose strands break the outline
+        a = i * 2.4
+        w = np.array([np.cos(a), 0, np.sin(a)]) * R * 0.85
+        parts.append(mass(q + w * smooth(0.02, 0.4, s)[:, None] * (1 - 0.3 * s[:, None]), 0.005, 0.0085, n=14, seed=seed + 7 + i, wave=wave * 1.5, wl=wl * rng.uniform(0.8, 1.1), curl_phase=a))
+    for p in parts:
+        y = p[0][:, 1]
+        c2 = 0.55 * smooth(1.45, 1.2, y)
+        st.add(p, smooth(0.0, 1.0, p[2][:, 1]) * 1.3, bone_mix(len(y), head=1 - c2, chest=c2))
 
 
 def tie(c, d, r, R=0.019, kind="satin", zone=1):
@@ -292,16 +400,17 @@ def tie(c, d, r, R=0.019, kind="satin", zone=1):
     return Mesh("tie", p, t, "head", material=kind, morphs={"district": district(p)}, attrs={"sway": np.zeros(len(p)), "cov": np.stack([p[:, 1], np.full(len(p), -0.25)], 1)}, extras={"zone": zone, "tri": 1})
 
 
-def fringe(st, count=11, w=0.0135, y_end=1.652, seed=5, span=52):
-    """Soft bangs."""
-    rng = np.random.default_rng(seed)
-    for i in range(count):
-        u = (i + 0.5) / count * 2 - 1
-        ph = np.radians(u * span)
-        t = np.linspace(0, 1, 14)
-        el0, el1 = 1.0, np.arcsin((y_end - C[1] - 0.012 * abs(u) ** 2) / 0.115)
-        c = scalp(ph * (0.55 + 0.45 * t) + 0.12 * t, el0 + (el1 - el0) * t, 0.012 + 0.008 * np.sin(t * np.pi) + 0.003 * (i % 2))
-        st.add(lock(c, w * rng.uniform(0.9, 1.15), taper=0.7, thick=0.3), 0.0)
+def fringe(st, y_end=1.655, seed=5, span=54, sweep=0.16):
+    """Soft side-swept bangs, one feathered sheet."""
+    n = 46
+    u = np.linspace(-1, 1, n)
+    t = np.linspace(0, 1, 18)
+    y1 = y_end - 0.010 * np.abs(u) ** 2 + 0.003 * noise1(np.arange(n) * 0.4, seed)
+    el1 = np.arcsin(np.clip((y1 - C[1]) / 0.115, -1, 1))[:, None]
+    ph = np.radians(u * span)[:, None] * (0.45 + 0.55 * t) + sweep * t ** 2
+    g = noise1(np.arange(n) * 0.33, seed + 1)[:, None]
+    L = scalp(ph, 1.05 + (el1 - 1.05) * t, 0.014 + 0.010 * np.sin(t * np.pi) - 0.006 * t + 0.0016 * g * t)
+    st.add(sheet(L), 0.0)
 
 
 # ---------------------------------------------------------------- the collection
@@ -310,27 +419,49 @@ def build(out):
 
     def save(st, name, acc=(), **ex):
         sizes[name] = st.write(f"{out}/{name}.glb", name, ex, acc)
-    s = Style(); curtain(s, 0.50, w=0.0185, wave=0.013, count=30, spread=0.035, seed=11); save(s, "storybook-waves")
-    s = Style(); curtain(s, 0.62, w=0.0175, count=34, spread=0.012, seed=12, part=0.0, lvar=0.05); save(s, "sleek-long")
-    s = Style(); curtain(s, 0.13, w=0.018, count=30, spread=0.02, end_in=0.035, seed=13, lvar=0.08); fringe(s); save(s, "city-bob")
+    clasp = np.array([0, 0.42, -0.90])
 
-    s = Style()  # royal ringlets: crown pulled back, ringlets behind
-    curtain(s, 0.40, w=0.0175, count=30, curl=0.0125, turns=5.5, spread=0.035, seed=14, drape=100, lvar=0.2)
-    back = np.array([0, 0.55, -0.85])
-    for i, a in enumerate(np.linspace(-1.75, 1.75, 17)):
-        s.add(swept(a, back, 0.0165, 0.016, bulge=0.008))
+    s = Style()  # front swept back from a centre parting, long soft waves behind
+    loose(s, 0.54, top=0.003, lift=0.0, wave=0.010, wl=0.19, seed=11, lvar=0.08, layers=3, taper_out=0.18, spread=0.45)
+    for sd in (1, -1):
+        swept_back(s, sd, clasp + [0.06 * sd, 0, 0], seed=20 + sd)
+        for j in (0, 1):  # soft lengths brought forward over the shoulder
+            s.add(comb(sd, 0.40 - 0.04 * j, n=34, layer=j, seed=60 + sd + 4 * j, q0=0.36, q1=0.66, az=(98, 134), leave=(-0.16, -0.24), back=False, forward=0.035,
+                       off=0.004, lift=0.0, spread=0.42, wave=0.011, wl=0.18, clump=0.0025, lvar=0.12, depth=0.014))
+    save(s, "storybook-waves")
+
+    s = Style()  # poker-straight, part in front of the shoulders
+    loose(s, 0.62, seed=12, lvar=0.02, q0=0.22, az=(104, 181), spread=0.15, lift=0.012, clump=0.0012)
+    for sd in (1, -1):
+        for j in (0, 1):
+            s.add(comb(sd, 0.46, n=22, seed=50 + sd + 4 * j, layer=j, q0=0.0, q1=0.24, az=(76, 101), leave=(0.06, -0.02), back=False, forward=0.03, spread=-0.05, clump=0.001, lift=0.010, taper_out=0.0))
+    save(s, "sleek-long")
+
+    s = Style()
+    loose(s, 0.125, seed=13, lvar=0.04, az=(74, 181), leave=(0.0, -0.35), end_in=0.022, spread=0.10, lift=0.014); fringe(s); save(s, "city-bob")
+
+    s = Style()  # royal ringlets: crown swept back, barrel curls behind
+    s.add(cap())
+    rng = np.random.default_rng(14)
+    for sd in (1, -1):
+        swept_back(s, sd, clasp + [0.05 * sd, 0, 0], seed=30 + sd)
+        s.add(comb(sd, 0.17, off=0.004, lift=0.0, seed=33 + sd, lvar=0.45, spread=0.3, depth=0.022))
+        s.add(comb(sd, 0.30, layer=2, off=0.001, lift=0.0, seed=36 + sd, spread=0.3, wave=0.005))
+    for row, (cnt, y0, ln, z0, ex) in enumerate(((8, 1.60, 0.33, 0.070, 0.030), (9, 1.58, 0.37, 0.062, 0.020), (8, 1.56, 0.41, 0.050, 0.012))):
+        for u in np.linspace(-1, 1, cnt):
+            u = u + rng.uniform(-0.05, 0.05)
+            c = fall_line(0.072 * u, (0.125 - 0.008 * row) * u, y0, ln * rng.uniform(0.82, 1.05) * (1 - 0.12 * abs(u)), ex, z0=z0)
+            s.add(ringlet(c, rng.uniform(0.013, 0.0175), rng.uniform(0.040, 0.050), 0.0165, rng.uniform(0, 6), shade=1 - 0.2 * row, dirn=1 if u > 0 else -1))
     save(s, "royal-ringlets")
 
     d = np.array([0, 0.62, -0.78])
-    s = Style(); pulled(s, d); c = scalp(np.pi, np.arcsin(0.62), 0.028); knot(s, c, 0.042, d); save(s, "prima-bun", [tie(c - d * 0.02, d, 0.0055, 0.036)])
+    s = Style(); gathered(s, d); c = scalp(np.pi, np.arcsin(0.62), 0.030); knot(s, c, 0.040, d); save(s, "prima-bun", [tie(c - d * 0.022, d, 0.0055, 0.035)])
 
-    d = np.array([0, 0.86, -0.51])
-    s = Style(); pulled(s, d); c = scalp(np.pi, np.arcsin(0.86), 0.012); tail(s, c, d, 0.62, wave=0.012, count=24, R=0.036); save(s, "star-ponytail", [tie(c + d * 0.012, d, 0.007, 0.021)])
+    d = np.array([0, 0.80, -0.60])
+    s = Style(); gathered(s, d); c = scalp(np.pi, np.arcsin(0.80), 0.012); tail(s, c, d, 0.58, R=0.038, wave=0.012); save(s, "star-ponytail", [tie(c + d * 0.012, d, 0.007, 0.018)])
 
     s = Style()  # braid over the shoulder
-    d = np.array([0.35, -0.35, -0.87]); pulled(s, d, off=0.008, bulge=0.012)
-    for i in range(16):
-        s.add(swept((i + 0.5) / 16 * 2 * np.pi, d, 0.02, 0.010, el0=1.0, bulge=0.01))
+    d = np.array([0.35, -0.35, -0.87]); gathered(s, d, off=0.012, lift=0.010)
     k = np.linspace(0, 1, 90)
     a0 = scalp(np.arctan2(d[0], d[2]), np.arcsin(d[1] / np.linalg.norm(d)), 0.01)
     path = np.array([a0, a0 + [0.03, -0.05, 0.0], [0.108, 1.475, -0.005], [0.122, 1.41, 0.085], [0.108, 1.32, 0.150], [0.095, 1.22, 0.165], [0.090, 1.10, 0.140]])
@@ -343,7 +474,7 @@ def build(out):
         e = 1 - 0.45 * k
         q = cs + n * (np.sin(2 * th) * 0.0062 * e)[:, None] + b * (np.sin(th) * 0.0155 * e)[:, None]
         r = 0.0135 * e * (0.6 + 0.4 * smooth(0, 0.1, k))
-        s.add(tube(q, r, 9, flat=0.8), np.repeat(k, 9) ** 2 * 0.8)
+        s.add(strands(tube(q, r, 9, flat=0.8), 0.0135), np.repeat(k, 9) ** 2 * 0.8)
     q = cs[-1] + np.stack([0 * k[:20], -np.linspace(0, 0.07, 20), 0 * k[:20]], 1)
     for j in range(5):
         s.add(lock(q + np.array([np.cos(j * 1.25), 0, np.sin(j * 1.25)]) * np.linspace(0.002, 0.007, 20)[:, None], 0.007, thick=0.6), 0.9)
@@ -364,36 +495,29 @@ def build(out):
         x = np.cross(o, rng.normal(size=3)); x /= np.linalg.norm(x); y = np.cross(o, x)
         r = 0.0125 * (1 - 0.25 * th / th[-1])
         q = c + np.cos(th)[:, None] * x * r[:, None] + np.sin(th)[:, None] * y * r[:, None] + o * np.linspace(-0.012, 0.012, 18)[:, None]
-        s.add(tube(q, 0.0072 * np.sin(np.linspace(0.25, np.pi - 0.2, 18)) ** 0.5, 6), 0.12)
+        s.add(strands(tube(q, 0.0072 * np.sin(np.linspace(0.25, np.pi - 0.2, 18)) ** 0.5, 6), 0.007), 0.12)
     save(s, "cloud-coils")
 
     s = Style()  # space buns
     d1 = np.array([0.72, 0.68, -0.12]); d1 /= np.linalg.norm(d1)
-    s.add(cap(0.007))
-    rng = np.random.default_rng(8)
-    acc = []
+    s.add(cap()); acc = []
     for sg in (1, -1):
         dd = d1 * [sg, 1, 1]
-        for i in range(15):
-            a = (i + 0.5) / 15 * np.pi
-            s.add(swept(sg * a, dd, 0.0175, 0.007 + rng.uniform(0, 0.002)))
-        from_parting(s, dd)
+        split_gather(s, dd, seed=8 + sg)
         c = scalp(np.arctan2(dd[0], dd[2]), np.arcsin(dd[1]), 0.026)
-        knot(s, c, 0.037, dd, seed=9)
-        acc.append(tie(c - dd * 0.02, dd, 0.005, 0.031))
+        knot(s, c, 0.036, dd, seed=9)
+        acc.append(tie(c - dd * 0.02, dd, 0.005, 0.030))
     save(s, "space-buns", acc)
 
     s = Style()  # wavy pigtails
     d1 = np.array([0.93, 0.12, -0.34]); d1 /= np.linalg.norm(d1)
-    s.add(cap(0.007)); acc = []
+    s.add(cap()); acc = []
     for sg in (1, -1):
         dd = d1 * [sg, 1, 1]
-        for i in range(15):
-            s.add(swept(sg * (i + 0.5) / 15 * np.pi, dd, 0.0175, 0.007))
-        from_parting(s, dd)
+        split_gather(s, dd, seed=18 + sg)
         c = scalp(np.arctan2(dd[0], dd[2]), np.arcsin(dd[1]), 0.012)
-        tail(s, c, dd, 0.40, count=14, wave=0.013, R=0.028, seed=10, rest=0.03)
-        acc.append(tie(c + dd * 0.01, dd, 0.006, 0.018))
-    fringe(s, count=9, span=44)
+        tail(s, c, dd, 0.38, R=0.030, wave=0.012, wl=0.12, seed=10, rest=0.03)
+        acc.append(tie(c + dd * 0.01, dd, 0.006, 0.016))
+    fringe(s, span=46)
     save(s, "pop-pigtails", acc)
     return sizes

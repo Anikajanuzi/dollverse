@@ -83,18 +83,48 @@ def skirt_waist_trim(m, r=0.004, kind="satin", zone=2):
 
 
 # ---------------------------------------------------------------- shared builders
-def puff(lo, hi, vol, kind, zone=0, base=0.004, relax=10, cuff=True):
+def puff(lo, hi, vol, kind, zone=0, base=0.006, relax=10, cuff=True, extra=0.36, pressure=8.0, trim="satin"):
+    """Gathered sleeve: cut much wider than the arm, sewn in at both ends, filled with air."""
     out = []
+    lo = max(lo, 0.03)
     for s in (1, -1):
         def off(x, y, z, a):
             t = np.clip((a - lo) / (hi - lo), 0, 1)
-            ripple = 0.0035 * np.cos(np.arctan2(z - 0.02, y - 1.3) * 13) * np.sin(np.pi * t)
-            return base + vol * np.sin(np.pi * t ** 0.85) ** 0.75 + ripple
-        sh = Shell(lambda x, y, z, a: a - lo, lambda x, y, z, a: hi - a, side(s), offset=off, relax=relax)
+            return base + vol * np.sin(np.pi * t) ** 0.7
+        sh = Shell(lambda x, y, z, a: np.minimum(a - lo, s * x - 0.128), lambda x, y, z, a: hi - a, side(s), offset=off, relax=relax)
+        sh.drape(extra, refine=2, pressure=pressure, gravity=0.6, frames=26, bend=6.0, soft=5)
         out.append(sh.mesh("puff", kind, zone))
         if cuff:
-            out += [piping("cuff", l, 0.0035, "satin", 2) for l in sh.loops()]
+            out.append(piping("cuff", max(sh.loops(), key=lambda l: l["arm"].mean()), 0.0032, trim, 2))
     return out
+
+
+def braid(name, lp, r, kind="gold", zone=2, out=0.002):
+    """Metallic cord trim: two strands twisted round each other along a hem."""
+    from geom import _from_loop, smooth_loop
+    lp = smooth_loop(lp, 3)
+    P, N = lp["p"], lp["n"]
+    seg = np.linalg.norm(np.roll(P, -1, 0) - P, axis=1)
+    s = np.r_[0, np.cumsum(seg)]
+    turns = max(int(s[-1] / (r * 5.2)), 4)
+    M = turns * 8
+    u = np.linspace(0, s[-1], M, endpoint=False)
+    k = np.clip(np.searchsorted(s, u, side="right") - 1, 0, len(P) - 1)
+    f = ((u - s[k]) / np.maximum(seg[k], 1e-9))[:, None]
+    c = P[k] * (1 - f) + P[(k + 1) % len(P)] * f
+    n = N[k] * (1 - f) + N[(k + 1) % len(P)] * f
+    n /= np.linalg.norm(n, axis=1, keepdims=True)
+    b = np.cross(np.roll(c, -1, 0) - np.roll(c, 1, 0), n)
+    b /= np.maximum(np.linalg.norm(b, axis=1, keepdims=True), 1e-9)
+    ms = []
+    for ph in (0, np.pi):
+        th = u / s[-1] * turns * 2 * np.pi + ph
+        q = c + n * (out + r * 0.55 * np.cos(th))[:, None] + b * (r * 0.8 * np.sin(th))[:, None]
+        p, T, _ = tube(q, r * 0.85, 6, closed=True)
+        ms.append(_from_loop(name, lp, p, T, np.repeat(k, 6), kind, zone))
+    m = join(name, ms)
+    m.extras = dict(ms[0].extras)
+    return m
 
 
 def ring_points(y_of, n=72, off=0.004, zc=0.0, torso_only=True):
@@ -115,9 +145,9 @@ def ring_points(y_of, n=72, off=0.004, zc=0.0, torso_only=True):
 # ================================================================ ENCHANTED KINGDOM
 @garment("moonrise-ballgown")
 def _():
-    b = Shell(above(1.085, 0.045), sweetheart(1.305), no_arms(0.02), offset=0.0055, relax=14)
-    sk = skirt("skirt", "satin", 1.10, 0.03, 0.40, folds=14, fold=0.022, power=0.8, legs=0.35, rows=34, zone=0, clear=0.009)
-    over = skirt("overskirt", "tulle", 1.105, 0.22, 0.375, folds=18, fold=0.02, power=0.72, legs=0.35, rows=22, zone=1, clear=0.014, seed=4, scallop=18,
+    b = Shell(above(1.085, 0.045), sweetheart(1.305), no_arms(0.02), offset=0.0055, relax=14).drape(-0.03, gravity=0.2, frames=14, bend=2.0)
+    sk = skirt("skirt", "satin", 1.10, 0.03, 0.40, folds=11, fold=0.034, power=0.8, legs=0.35, rows=34, zone=0, clear=0.009, drape={"bend": 0.8})
+    over = skirt("overskirt", "tulle", 1.105, 0.22, 0.375, folds=15, fold=0.03, power=0.74, legs=0.35, rows=24, zone=1, clear=0.020, seed=4, drape={"over": sk, "bend": 0.3, "extra": 0.05},
                  lift=lambda a, t: 0.16 * t * np.cos(a) ** 8 * (np.cos(a) > 0))
     top = [l for l in b.loops() if l["p"][:, 1].mean() > 1.2][0]
     ms = [b.mesh("bodice", "brocade", 1), sk, over, piping("neck", top, 0.003, "gold", 2), beads("pearls", top, 0.0036, 0.013, "pearl", 2, out=0.004),
@@ -160,23 +190,23 @@ def _():
         k = smooth(-0.03, 0.04, z)
         top = 1.315 - 0.01 * np.cos(x * 30) + 0.05 * (1 - k)
         return np.maximum(top - y, np.minimum(np.abs(x) - 0.082, 1.47 - y))
-    b = Shell(above(1.155), square, arms_to(0.05), offset=0.0055, relax=12)
-    sk = skirt("skirt", "velvet", 1.175, 0.02, 0.20, folds=11, fold=0.017, power=0.95, legs=0.45, rows=36, zone=0, clear=0.009)
+    b = Shell(above(1.155), square, arms_to(0.10), offset=0.0055, relax=12).drape(-0.03, gravity=0.2, frames=14, bend=2.0)
+    sk = skirt("skirt", "velvet", 1.175, 0.02, 0.26, folds=10, fold=0.028, power=0.85, legs=0.45, rows=36, zone=0, clear=0.009, drape={"bend": 1.2})
     ms = [b.mesh("bodice", "velvet", 0), sk]
     lp = sorted(b.loops(), key=lambda l: -l["p"][:, 1].mean())
     neck = min([l for l in lp if l["arm"].mean() < 0 and l["p"][:, 1].mean() > 1.25] or lp, key=lambda l: np.abs(l["p"][:, 0]).mean())
-    ms += [piping("neck", neck, 0.0042, "gold", 2), ruffle("chemise", neck, 0.012, down=(0, 1, 0), kind="lace", zone=1, flare=-0.1, amp=0.002, freq=1.4)]
-    ms += [piping("belt", hem_ring(sk, 0), 0.007, "gold", 2), piping("hem", hem_ring(sk), 0.006, "gold", 2)]
-    ms += puff(0.0, 0.42, 0.034, "satin", 1)
+    ms += [braid("neck", neck, 0.0038), ruffle("chemise", neck, 0.009, down=(0, 1, 0), kind="lace", zone=1, flare=-0.25, amp=0.0012, freq=1.2)]
+    ms += [braid("belt", hem_ring(sk, 0), 0.0052), piping("hem", hem_ring(sk), 0.006, "gold", 2)]
+    ms += puff(0.0, 0.56, 0.050, "satin", 1, trim="gold", extra=0.24, pressure=10)
     for s in (1, -1):
-        sl = Shell(lambda x, y, z, a: a - 0.36, lambda x, y, z, a: 1.93 - a, side(s), offset=0.0045, relax=8)
+        sl = Shell(lambda x, y, z, a: a - 0.44, lambda x, y, z, a: 1.93 - a, side(s), offset=0.006, relax=8).drape(0.07, gravity=0.5, frames=18, bend=1.5)
         ms.append(sl.mesh("sleeve", "velvet", 0))
         ms.append(ruffle("cuff", min(sl.loops(), key=lambda l: -l["arm"].mean()), 0.028, down=lambda b_, n_: np.tile((J("handL" if s > 0 else "handR") - J("foreArmL" if s > 0 else "foreArmR")) / 0.21, (len(b_), 1)), kind="lace", zone=1, flare=0.5))
     # front panel
     ring = sk.grid
     n, r = ring
     P = sk.p.reshape(n, r, 3); W = sk.w.reshape(n, r, -1); S = sk.attrs["sway"].reshape(n, r)
-    half = lambda j: 4 + int(11 * j / (r - 1))
+    half = lambda j: 4 + 11 * j / (r - 1)
     M = 25
     pp, ww, ss, uu = [], [], [], []
     for j in range(r):
@@ -185,7 +215,7 @@ def _():
             a, b_ = int(np.floor(f)), f - np.floor(f)
             g = lambda A: A[a % (n - 1), j] * (1 - b_) + A[(a + 1) % (n - 1), j] * b_
             q = g(P); o = q * [1, 0, 1]; o = o / np.linalg.norm(o)
-            pp.append(q + o * 0.004); ww.append(g(W)); ss.append(g(S)); uu.append([q[0], q[1]])
+            pp.append(q + o * 0.0075); ww.append(g(W)); ss.append(g(S)); uu.append([q[0], q[1]])
     mo = carry(np.array(pp), k=24, torso=True, soft=0.05)
     ms.append(Mesh("panel", np.array(pp), grid_tris(r, M), np.array(ww), uv=np.array(uu), material="brocade",
                    attrs={"sway": np.array(ss), "cov": np.stack([np.array(pp)[:, 1], np.full(len(pp), -0.25)], 1)}, morphs=mo, extras={"zone": 1}))
@@ -194,7 +224,7 @@ def _():
 
 @garment("lace-corset")
 def _():
-    b = Shell(above(1.03, 0.05, 0.06), sweetheart(1.30), no_arms(0.0), offset=0.005, relax=14)
+    b = Shell(above(1.03, 0.05, 0.06), sweetheart(1.30), no_arms(0.0), offset=0.005, relax=14).drape(-0.03, gravity=0.2, frames=14, bend=3.0)
     ms = [b.mesh("corset", "brocade", 0)]
     for l in b.loops():
         up = l["p"][:, 1].mean() > 1.2
@@ -219,7 +249,7 @@ def _():
         k = z > 0.0
         v = 0.115 - np.abs(x) * 0.62
         return np.where(k, np.minimum(1.462 - v * 1.55 - y + np.maximum(np.abs(x) * 1.55 - 0.02, 0), 1.468 - y), 1.435 - y)
-    b = Shell(above(1.045), wrap, arms_to(1.9), offset=0.0045, relax=8)
+    b = Shell(above(1.045), wrap, arms_to(1.9), offset=0.006, relax=8).drape(0.06, gravity=0.6, frames=20, bend=1.5)
     ms = [b.mesh("wrap", "knit", 0)]
     ms += [piping("edge", l, 0.0026, "satin", 2) for l in b.loops()]
     p, n = ring_points(lambda a: 1.075 + 0.006 * np.cos(a), off=0.0075)
@@ -240,7 +270,7 @@ def _():
 def _():
     ms = []
     for i, (L, fl) in enumerate(((0.44, 0.19), (0.50, 0.175), (0.56, 0.155))):
-        ms.append(skirt(f"petal{i}", "tulle", 1.075 - 0.004 * i, L, fl, folds=15 + 2 * i, fold=0.016, rows=20, n=144, zone=0 if i < 2 else 1, power=0.75, seed=i, clear=0.013 - 0.003 * i, scallop=12, legs=0.5, extras={"sheer": 0.7}))
+        ms.append(skirt(f"petal{i}", "tulle", 1.075 - 0.004 * i, L, fl, folds=15 + 2 * i, fold=0.016, rows=22, n=144, zone=0 if i < 2 else 1, power=0.75, seed=i, clear=0.013 - 0.003 * i, legs=0.5, extras={"sheer": 0.7}, drape={"bend": 0.2, "extra": 0.06, "under": 0.8}))
     ms.append(skirt("lining", "satin", 1.07, 0.66, 0.085, folds=9, fold=0.006, rows=12, zone=0, clear=0.006, legs=0.6))
     ms.append(piping("waist", hem_ring(ms[0], 0), 0.008, "satin", 2))
     return ms, {"arms": 16, "hide": [torso(0.72, 1.04)]}
@@ -248,8 +278,8 @@ def _():
 
 @garment("starfall-skirt")
 def _():
-    sk = skirt("skirt", "satin", 1.085, 0.02, 0.27, folds=12, fold=0.02, power=0.85, rows=34, zone=0, clear=0.009, legs=0.4)
-    sh = skirt("veil", "tulle", 1.09, 0.05, 0.285, folds=12, fold=0.02, power=0.85, rows=24, zone=1, clear=0.013, legs=0.4, extras={"stars": 1})
+    sk = skirt("skirt", "satin", 1.085, 0.02, 0.30, folds=10, fold=0.032, power=0.82, rows=34, zone=0, clear=0.009, legs=0.4, drape={"bend": 0.8})
+    sh = skirt("veil", "tulle", 1.09, 0.05, 0.315, folds=13, fold=0.03, power=0.82, rows=26, zone=1, clear=0.018, legs=0.4, extras={"stars": 1}, drape={"over": sk, "bend": 0.2, "extra": 0.05})
     return [sk, sh, piping("waist", hem_ring(sk, 0), 0.009, "satin", 2), piping("hem", hem_ring(sk), 0.005, "gold", 2)], {"arms": 16, "hide": [torso(0.12, 1.05)]}
 
 
@@ -559,7 +589,7 @@ def crown_ring(el, n=96, off=0.02, a0=0.0, a1=2 * np.pi, tilt=0.18):
 
 @garment("swan-tiara")
 def _():
-    a, base = crown_ring(0.62, 80, 0.021, -1.45, 1.45, 0.12)
+    a, base = crown_ring(0.74, 80, 0.018, -1.35, 1.35, 0.10)
     up = base - (HEAD_C - [0, 0.03, 0]); up /= np.linalg.norm(up, axis=1, keepdims=True)
     h = 0.012 + 0.042 * np.exp(-(a / 0.42) ** 2) + 0.010 * np.cos(a * 11) ** 2 * (np.abs(a) < 1.3)
     lift = up * 0.35 + [0, 0.94, 0]

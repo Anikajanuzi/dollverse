@@ -9,6 +9,8 @@ import os
 
 import numpy as np
 
+from sculpt import EYE_AT, EYE_RAD, Sculpt
+
 MH = os.environ.get("MAKEHUMAN_DATA", os.path.expanduser("~/mh/makehuman/data"))
 
 
@@ -73,21 +75,7 @@ MACRO = (
     + target(_U + "averageweight")
     + 0.55 * target("macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions")
 )
-DOLL_FACE = (  # storybook princess: long smooth cheeks, slim straight nose, wide warm mouth
-    0.40 * target("nose/nose-scale-horiz-decr") + 0.10 * target("nose/nose-scale-vert-decr")
-    + 0.25 * target("nose/nose-scale-depth-decr") + 0.05 * target("nose/nose-point-up")
-    + 0.7 * target("nose/nose-width1-decr") + 0.4 * target("nose/nose-width2-decr") + 0.6 * target("nose/nose-point-width-decr")
-    + 0.15 * target("nose/nose-nostrils-width-decr") + 0.6 * target("nose/nose-hump-decr")
-    + 0.40 * target("mouth/mouth-scale-horiz-incr") + 0.30 * target("mouth/mouth-upperlip-volume-incr") + 0.40 * target("mouth/mouth-lowerlip-volume-incr")
-    + 0.35 * target("mouth/mouth-cupidsbow-incr") + 0.45 * target("mouth/mouth-angles-up") + 0.6 * target("mouth/mouth-philtrum-volume-decr")
-    + 0.25 * target("chin/chin-triangle") + 0.35 * target("chin/chin-width-decr") + 0.25 * target("chin/chin-prominent-incr")
-    + 0.35 * target("forehead/forehead-scale-vert-incr") + 0.45 * target("head/head-scale-vert-incr")
-    + 0.7 * target("head/head-oval") + 0.15 * target("head/head-age-decr")
-    + 0.55 * both("cheek/{}-cheek-bones-incr") + 0.35 * both("cheek/{}-cheek-volume-incr")
-    + 1.0 * both("eyes/{}-eye-bag-decr") + 0.5 * both("eyes/{}-eye-corner1-up")
-    + 0.5 * target("eyebrows/eyebrows-trans-backward") + 0.6 * target("forehead/forehead-nubian-decr")
-    + 0.55 * target("neck/neck-scale-horiz-decr") + 0.45 * target("neck/neck-scale-depth-decr") + 0.4 * target("neck/neck-scale-vert-incr")
-)
+DOLL_NECK = 0.95 * target("neck/neck-scale-horiz-decr") + 0.7 * target("neck/neck-scale-depth-decr")
 DOLL_BODY = (
     0.75 * target("armslegs/upperlegs-height-incr") + 0.75 * target("armslegs/lowerlegs-height-incr")
     + 0.45 * target("torso/torso-scale-horiz-decr") + 0.3 * target("torso/torso-scale-depth-decr")
@@ -97,13 +85,13 @@ DOLL_BODY = (
     + target("breast/nipple-size-decr") + target("breast/nipple-point-decr")
 )
 _EXPR = "expression/units/caucasian/"
-LID_OPEN = 0.0 * (target(_EXPR + "eye-left-opened-up") + target(_EXPR + "eye-right-opened-up"))
-RAW = BASE_V + MACRO + DOLL_FACE + DOLL_BODY + LID_OPEN
+RAW = BASE_V + MACRO + DOLL_NECK + DOLL_BODY
 VM = {g: np.unique(np.concatenate([FACES[i] for i in np.where(GROUPS == g)[0]])) for g in np.unique(GROUPS)}
 _EYE_C = {s: RAW[VM[f"helper-{s}-eye"]].mean(0) for s in "lr"}
 _EYE_R = np.ptp(RAW[VM["helper-l-eye"]][:, 1]) / 2
 _HEAD = joint(RAW, "head")
 _NECK = joint(RAW, "neck01")
+HEAD_SCALE = np.array([0.22, 0.21, 0.22])
 
 
 def _tilt(d, scale, angle):
@@ -125,15 +113,36 @@ def _eye_field(p, c, radius, scale, tilt, out=0.0, reach=3.4):
     return (_tilt(d, scale, tilt * side) - d + np.array([out * side, 0, 0])) * w[:, None]
 
 
+SKIN_HEAD = np.zeros(len(BASE_V))
+for _b, _pairs in WEIGHTS.items():
+    _q = _b
+    while _q and _q != "head":
+        _q = RIG["bones"].get(_q, {}).get("parent")
+    if _q == "head":
+        for _i, _w in _pairs:
+            SKIN_HEAD[_i] += _w
+_REF = BASE_V + MACRO  # the sculpt is authored on the neutral head ...
+_LIFT = joint(RAW, "head") - joint(_REF, "head")  # ... which longer legs carry upwards
+_h = VM["body"][SKIN_HEAD[VM["body"]] > 0.5]
+_back = _h[(_REF[_h, 2] < 0.55) & (np.abs(_REF[_h, 0]) < 0.69)][::9]
+_low = VM["body"][(np.abs(_REF[VM["body"], 1] - 5.45) < 0.08) & (np.abs(_REF[VM["body"], 0]) < 1)]
+_SCULPT = Sculpt(_REF[_h], _REF[np.r_[_back, _low[::4]]])
+
+
 def stylise(p):
-    """Storybook proportions: large eyes and a slightly large head. A pure function of
-    position, so anything modelled in raw space can be pushed through it."""
-    p = p + sum(_eye_field(p, _EYE_C[s], _EYE_R, [1.42, 1.56, 1.0], 0.06, 0.03, 4.3) for s in "lr")
+    """Storybook face and a slightly large head. A pure function of position, so
+    anything modelled in raw space can be pushed through it."""
+    p = _SCULPT(p - _LIFT) + _LIFT
     w = smooth(_NECK[1] + 0.1, _HEAD[1] + 0.25, p[:, 1]) * smooth(-2.2, -1.2, -np.abs(p[:, 0]))
-    return p + (p - _HEAD) * np.array([0.10, 0.12, 0.10]) * w[:, None]
+    return p + (p - _HEAD) * HEAD_SCALE * w[:, None]
 
 
 _S = stylise(RAW)
+for _s, _g in (("l", 1), ("r", -1)):  # the eyeballs are placed, not warped
+    _i = VM[f"helper-{_s}-eye"]
+    _c = EYE_AT * [_g, 1, 1] + _LIFT
+    _S[_i] = _c + (RAW[_i] - RAW[_i].mean(0)) / (np.ptp(RAW[_i], axis=0) / 2) * EYE_RAD
+    _S[_i] += (_S[_i] - _HEAD) * HEAD_SCALE
 _FLOOR = _S[VM["body"], 1].min()
 
 
@@ -166,50 +175,6 @@ def relax(p, weight, n, edges=BODY_EDGES):
     return p
 
 
-def _face_weights():
-    """How strongly each face vertex keeps its sculpted place: 1 on lids, nose, lips, ears
-    and scalp; near 0 on cheeks, brow, temples and jaw, which are re-drawn as one fair skin."""
-    p = _S
-    keep = np.ones(len(p))
-    face = (SKIN_HEAD > 0.5) & (p[:, 2] > _HEAD[2] + 0.15)
-    free = smooth(_HEAD[2] + 0.1, _HEAD[2] + 0.5, p[:, 2])
-    for s in "lr":
-        c = p[VM[f"helper-{s}-eye"]].mean(0)
-        q = (p - c) / (np.ptp(p[VM[f"helper-{s}-eye"]], axis=0) / 2)
-        free = free * smooth(0.92, 1.30, np.linalg.norm(q * [1, 1.12, 0.35], axis=1))
-    m = stylise(joint(RAW, "oris05", "tail")[None])[0]
-    free = free * smooth(0.75, 1.35, np.linalg.norm((p - m) / [0.33, 0.17, 0.6], axis=1))
-    tip = p[np.argmax(np.where(face & (np.abs(p[:, 0]) < 0.05) & (p[:, 1] > m[1] + 0.15), p[:, 2], -9))]
-    n = (p - (tip + [0, 0.10, -0.12])) / [0.36, 0.38, 0.9]
-    free = free * smooth(0.8, 1.3, np.linalg.norm(n, axis=1))
-    free = free * (1 - smooth(0.88, 1.0, np.abs(p[:, 0])))
-    free = free * smooth(m[1] - 0.50, m[1] - 0.05, p[:, 1]) * (1 - smooth(_HEAD[1] + 1.35, _HEAD[1] + 1.7, p[:, 1]))
-    return np.where(face, 1 - free, keep)
-
-
-def _fair_solver(keep, stiff=0.0006):
-    """Thin-plate fairing over the free skin: min |L p|^2 + w |p - p0|^2."""
-    from scipy.sparse import coo_matrix, diags, identity
-    from scipy.sparse.linalg import factorized
-    ids = VM["body"][SKIN_HEAD[VM["body"]] > 0.02]
-    idx = np.full(len(BASE_V), -1)
-    idx[ids] = np.arange(len(ids))
-    e = idx[BODY_EDGES]
-    e = e[(e >= 0).all(1)]
-    n = len(ids)
-    A = coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n, n)).tocsr()
-    L = identity(n) - diags(1 / np.asarray(A.sum(1)).ravel()) @ A
-    w = stiff + 40 * keep[ids] ** 4
-    f = factorized((L.T @ L + diags(w)).tocsc())
-
-    def solve(p):
-        q = p.copy()
-        for k in range(3):
-            q[ids, k] = f(w * p[ids, k])
-        return q
-    return solve
-
-
 def _mannequin_mask():
     """Doll-smooth torso: no anatomical detail under the clothes."""
     y, m = _S[:, 1] - _FLOOR, np.zeros(len(_S))
@@ -219,30 +184,69 @@ def _mannequin_mask():
     return m
 
 
-SKIN_HEAD = np.zeros(len(BASE_V))
-for _b, _pairs in WEIGHTS.items():
-    _q = _b
-    while _q and _q != "head":
-        _q = RIG["bones"].get(_q, {}).get("parent")
-    if _q == "head":
-        for _i, _w in _pairs:
-            SKIN_HEAD[_i] += _w
-_keep = _face_weights()
-_fair = _fair_solver(_keep)
-_S = _fair(_S)
+_q = (_S - _HEAD) / (1 + HEAD_SCALE) + _HEAD - _LIFT
+_under = np.exp(-(((np.abs(_q[:, 0]) - 0.33) / 0.16) ** 2 + ((_q[:, 1] - 6.42) / 0.10) ** 2))  # tear trough
+
+
+def _fair_mask():
+    """Cheeks, under-eyes, brow and jaw: redrawn as one soft surface. Lids, nose, lips
+    and ears keep their sculpted edges."""
+    q = (_S - _HEAD) / (1 + HEAD_SCALE) + _HEAD - _LIFT
+    w = SKIN_HEAD * smooth(0.55, 0.75, q[:, 2]) * (1 - smooth(0.62, 0.70, np.abs(q[:, 0])))
+    a = np.stack([np.abs(q[:, 0]), q[:, 1], q[:, 2]], 1)
+    e = (a - [0.316, 6.594, 1.2]) / [0.188, np.nan, 1]
+    e[:, 1] = np.where(a[:, 1] > 6.594, (a[:, 1] - 6.594) / 0.125, (a[:, 1] - 6.594) / 0.094)
+    w = w * smooth(1.0, 1.25, np.hypot(e[:, 0], e[:, 1]))
+    w = w * smooth(0.95, 1.35, np.hypot(a[:, 0] / 0.235, (a[:, 1] - 6.07) / 0.125))
+    w = w * (0.45 + 0.55 * smooth(0.9, 1.5, np.hypot(a[:, 0] / 0.135, (a[:, 1] - 6.36) / 0.15))) * smooth(0.8, 1.3, np.hypot(a[:, 0] / 0.12, (a[:, 1] - 6.285) / 0.05))
+    on = np.zeros(len(_S))
+    on[VM["body"]] = w[VM["body"]]
+    return on
+
+
+_fm = _fair_mask()
+for _ in range(14):  # shrink-free (Taubin) smoothing
+    _S = relax(_S, _fm, 1)
+    _S = relax(_S, -1.04 * _fm, 1)
+_S = relax(_S, _fm * _under, 22)
 _S = relax(_S, _mannequin_mask(), 10)
+
+
+def _doll_chest(p, r=0.34):
+    """Replace anatomical detail with a plain curved surface fitted to its surroundings."""
+    b = VM["body"]
+    for sg in (1, -1):
+        y = p[b, 1] - _FLOOR
+        k = b[(p[b, 0] * sg > 0.3) & (p[b, 0] * sg < 1.1) & (y > 11.8) & (y < 13.4) & (p[b, 2] > 0.2)]
+        c = p[k[np.argmax(p[k, 2])]].copy()
+        d = np.hypot(p[k, 0] - c[0], p[k, 1] - c[1])
+        ring = k[(d > r) & (d < 1.9 * r)]
+        f = lambda q: np.stack([np.ones(len(q)), q[:, 0] - c[0], q[:, 1] - c[1], (q[:, 0] - c[0]) ** 2, (q[:, 1] - c[1]) ** 2, (q[:, 0] - c[0]) * (q[:, 1] - c[1])], 1)
+        co = np.linalg.lstsq(f(p[ring]), p[ring, 2], rcond=None)[0]
+        w = 1 - smooth(0.75 * r, 1.35 * r, d)
+        p[k, 2] = p[k, 2] * (1 - w) + (f(p[k]) @ co) * w
+    return p
+
+
+_S = _doll_chest(_S)
 V = to_m(_S)
 HEAD_J = to_m(stylise(_HEAD[None]))[0]
 NECK_J = to_m(stylise(_NECK[None]))[0]
 EYE_C = {s: V[VM[f"helper-{s}-eye"]].mean(0) for s in "lr"}
 EYE_R = np.ptp(V[VM["helper-l-eye"]][:, 1]) / 2
+
+
+def eye_growth(delta):
+    """How much a raw-space target scales the eyeball."""
+    g = VM["helper-l-eye"]
+    return np.ptp((RAW + delta)[g], axis=0).mean() / np.ptp(RAW[g], axis=0).mean() - 1
 MOUTH_C = to_m(stylise(joint(RAW, "oris05", "tail")[None]))[0]
 
 
 def morph(delta):
     """Raw-space delta -> stylised, metre-space delta."""
     d = (stylise(RAW + delta) - stylise(RAW)) / 10
-    return _fair(d)  # expressions pull the cheeks along smoothly instead of creasing them
+    return d
 
 
 def district(p):
@@ -324,10 +328,9 @@ def _t(*pairs):
 
 def head_morphs():
     e = _EXPR
-    left = (BASE_V[:, 0] > 0)[:, None]
     return {
-        "blinkL": morph(target(e + "eye-left-closure") - LID_OPEN * left),
-        "blinkR": morph(target(e + "eye-right-closure") - LID_OPEN * ~left),
+        "blinkL": morph(target(e + "eye-left-closure")),
+        "blinkR": morph(target(e + "eye-right-closure")),
         "smile": _t((e + "mouth-corner-puller", 0.8), (e + "mouth-elevation", 0.12)),
         "sad": _t((e + "mouth-depression", 0.7), (e + "eyebrows-left-inner-up", 0.7), (e + "eyebrows-right-inner-up", 0.7)),
         "mouthOpen": _t((e + "mouth-open", 0.7)),

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { Look, Outfit, Pattern, Slot } from "@/core/types";
 import { LAYER } from "@/wardrobe/rules";
 import { Animator } from "./animator";
+import { HairCollider } from "./collider";
 import { garmentPath, hairPath, loadMask, loadModel, type Model, type Part } from "./assets";
 import { type FabricMaterial, type HideBox, makeFabric, makeShared, setHide, setPattern } from "./fabric";
 import { applySkin, type HairMaterial, makeEye, makeHair, makeSkin } from "./flesh";
@@ -18,6 +19,8 @@ export class Doll {
   animator!: Animator;
   onArrive?: (slot: Slot) => void;
   private skeleton!: THREE.Skeleton;
+  private collider!: HairCollider;
+  private bodyGeo!: THREE.BufferGeometry;
   private bones: Record<string, THREE.Bone> = {};
   private skin!: ReturnType<typeof makeSkin>;
   private bodySkin!: ReturnType<typeof makeSkin>;
@@ -42,6 +45,8 @@ export class Doll {
     d.root.add(d.bones.hips);
     d.bones.hips.updateMatrixWorld(true);
     d.skeleton = new THREE.Skeleton(model.bones!.map((q) => d.bones[q.name]));
+    d.collider = new HairCollider(d.skeleton, model.bones!.findIndex((q) => q.name === "chest"));
+    d.bodyGeo = model.parts.find((p) => p.name === "body")!.geometry;
     const masks = { a, b, c, d: e, rect: model.meta.face!, mouth: model.meta.mouth! };
     d.skin = makeSkin(masks, d.shared); d.bodySkin = makeSkin(masks, d.shared);
     d.eyes = { L: makeEye(1), R: makeEye(-1) };
@@ -94,7 +99,7 @@ export class Doll {
   private async swapHair(id: string) {
     const model = await loadModel(hairPath(id));
     if (this.want.look?.hairStyle !== id || this.hair?.id === id) return;
-    const group = new THREE.Group(), mat = makeHair(this.shared), ties: FabricMaterial[] = [];
+    const group = new THREE.Group(), mat = makeHair(this.shared, this.collider.uniforms), ties: FabricMaterial[] = [];
     for (const p of model.parts) {
       if (p.material === "hair") group.add(this.mesh(p, mat));
       else { const f = makeFabric(p.material, { tri: true, wing: false, shared: this.shared }); ties.push(f); group.add(this.mesh(p, f)); }
@@ -197,6 +202,7 @@ export class Doll {
     an.update(dt);
     this.root.position.set(an.root.x, an.root.y, an.root.z); this.root.rotation.y = an.outYaw;
     this.root.updateMatrixWorld(true);
+    this.collider.update(this.root, [this.bodyGeo, ...[...this.worn.values()].filter((w) => w.slot !== "fantasy" && w.slot !== "held" && w.slot !== "bag").flatMap((w) => w.fabrics.map((f) => f.part.geometry))]);
     for (const k of new Set([...Object.keys(this.style), ...Object.keys(this.styleTarget)])) {
       const v = this.style[k] ?? 0, g = this.styleTarget[k] ?? 0; this.style[k] = Math.abs(g - v) < 1e-3 ? g : v + (g - v) * (1 - Math.exp(-dt * 5));
     }
@@ -229,5 +235,5 @@ export class Doll {
     return r;
   }
   bonePosition(n: string, out = new THREE.Vector3()) { return this.bones[n].getWorldPosition(out); }
-  dispose() { for (const s of [...this.worn.keys()]) this.takeOff(s); if (this.hair) this.discard(this.hair.group, [this.hair.mat, ...this.hair.ties]); this.skin.dispose(); this.bodySkin.dispose(); }
+  dispose() { this.collider.dispose(); for (const s of [...this.worn.keys()]) this.takeOff(s); if (this.hair) this.discard(this.hair.group, [this.hair.mat, ...this.hair.ties]); this.skin.dispose(); this.bodySkin.dispose(); }
 }

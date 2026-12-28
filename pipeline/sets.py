@@ -1,6 +1,6 @@
 """Builds the universe sets and bakes their lighting with Cycles.
-   python3 pipeline/sets.py enchanted|district [samples] [size]
-Output: assets/sets/<id>.glb (vertex-coloured, second UV set = lightmap) + <id>_light.webp.
+   python3 pipeline/sets.py enchanted|district [samples]
+Output: assets/sets/<id>.glb with the light baked into vertex colours.
 Material classes the game understands: matte, gold, glow, far, glass."""
 import colorsys
 import os
@@ -69,6 +69,10 @@ def lathe(prof, n=24, flute=0, depth=0.0, lo=0, hi=9e9):
 
 def tb(c, r, sides=8, closed=False, **k):
     return tube(np.asarray(c, float), r, sides, closed=closed, **k)[:2]
+
+
+def inside_out(m):
+    return m[0], np.asarray(m[1])[:, ::-1]
 
 
 def tint(c, k):
@@ -151,7 +155,7 @@ def enchanted():
         put(wall, WALL, at=at, yaw=yaw); put(rev, TRIM, at=at, yaw=yaw)
         o = np.c_[ol, np.full(len(ol), 0.02)]
         put(tb(o, 0.045), TRIM, at=at, yaw=yaw); put(tb(o * [1.12, 1.03, 1] + [0, 0, 0.0], 0.018, 6), "#e8b64c", "gold", at=at, yaw=yaw)
-        put(box(1.8, 0.09, 0.34, (0, 0.40, 0.0), 0.012), TRIM, at=at, yaw=yaw)
+        put(box(1.72, 0.09, 0.22, (0, 0.40, 0.0), 0.012), TRIM, at=at, yaw=yaw)
         # tracery: fine gold mullions and a rosette
         for x in (-0.26, 0.26):
             put(tb([[x, y, -0.2] for y in np.linspace(0.44, 2.75, 8)], 0.014, 6), "#e8b64c", "gold", at=at, yaw=yaw)
@@ -166,6 +170,8 @@ def enchanted():
         # curtains gathered to each side
         for s in (1, -1):
             d = drape(s * 1.18, s * 0.42, 3.42, 0.02, 0.17, 5, 0.52, 0.045, 0.60)
+            if s < 0:
+                d = (d[0], np.asarray(d[1])[:, ::-1])
             put(d, "#c9538f" if i % 2 else "#b7478a", at=at, yaw=yaw)
             put(tb([[s * (1.18 - 0.37 * u), 1.38 + 0.03 * np.sin(u * 3.1), 0.25 + 0.015] for u in np.linspace(0, 1, 8)], 0.028), "#e8b64c", "gold", at=at, yaw=yaw)
         v = drape(-1.22, 1.22, 3.50, 3.02, 0.22, 9, 0, 0.05, n=90, m=8)
@@ -195,6 +201,16 @@ def enchanted():
     r = R + 0.0
     for y, dr, rr, col, cl in ((3.72, -.05, .05, TRIM, "matte"), (3.86, -.09, .07, TRIM, "matte"), (4.02, -.16, .06, "#e8b64c", "gold"), (4.12, -.20, .05, TRIM, "matte")):
         put(tb(np.stack([np.sin(a) * (r + dr), 0 * a + y - .14, -np.cos(a) * (r + dr)], 1), rr, 8), col, cl)
+    # open glass dome: gold ribs rising from the columns to a rosette
+    s = np.linspace(0, 1, 26)
+    for i in range(12):
+        th = (i - 3.5) * step
+        rr, yy = (R - .1) * np.cos(s * np.pi / 2 * .93), 3.98 + 2.5 * np.sin(s * np.pi / 2 * .93)
+        put(tb(np.stack([np.sin(th) * rr, yy, -np.cos(th) * rr], 1), .038, 7), "#e8b64c", "gold")
+    a = np.linspace(0, 2 * np.pi, 72, endpoint=False)
+    for f, w_ in ((.30, .020), (.55, .020), (.78, .024), (1.0, .045)):
+        rr, y = (R - .1) * np.cos(f * np.pi / 2 * .93), 3.98 + 2.5 * np.sin(f * np.pi / 2 * .93)
+        put(tb(np.stack([np.sin(a) * rr, 0 * a + y, -np.cos(a) * rr], 1), w_, 6, True), "#e8b64c", "gold")
     # garlands between capitals
     for i in range(bays):
         p = [np.array([np.sin(t) * (R - .35), 3.48, -np.cos(t) * (R - .35)]) for t in ((i - 3.5) * step, (i - 2.5) * step)]
@@ -238,13 +254,13 @@ def enchanted():
     # chaise longue, right
     C_ = (2.45, -.14, -2.5); yc = -.62
     from garments import rbox
-    put(rbox(np.array([0, .36, 0]), (.80, .11, .33), exp=.35), "#c76aa8", at=C_, yaw=yc)
+    put(inside_out(rbox(np.array([0, .36, 0]), (.80, .11, .33), exp=.35)), "#c76aa8", at=C_, yaw=yc)
     s = np.linspace(0, 1, 24)
     back = np.stack([.78 - .55 * s ** 1.4 * 1.1, .50 + .50 * np.sin(np.clip(1 - s, 0, 1) * np.pi / 2) ** 1.3, 0 * s - .28], 1)
     put(tb(back, .085, 10), "#b7558f", at=C_, yaw=yc); put(tb(back + [0, .075, .02], .018, 6), "#e8b64c", "gold", at=C_, yaw=yc)
-    put(rbox(np.array([.55, .62, -.20]), (.22, .20, .07), exp=.5), "#c76aa8", at=C_, yaw=yc)
+    put(inside_out(rbox(np.array([.55, .62, -.20]), (.22, .20, .07), exp=.5)), "#c76aa8", at=C_, yaw=yc)
     put(tb([[.80, .42 + .28 * np.sin(q), .30 * np.cos(q)] for q in np.linspace(.0, np.pi, 14)], .06, 9), "#b7558f", at=C_, yaw=yc)
-    put(rbox(np.array([-.45, .53, .02]), (.17, .09, .17), exp=.55), "#fbe0ea", at=C_, yaw=yc)
+    put(inside_out(rbox(np.array([-.45, .53, .02]), (.17, .09, .17), exp=.55)), "#fbe0ea", at=C_, yaw=yc)
     for x in (-.66, .66):
         for z in (-.24, .24):
             put(tb([[x + np.sign(x) * .03 * np.sin(q * 3), .27 * (1 - q), z] for q in np.linspace(0, 1, 8)], .028, 8), "#e8b64c", "gold", at=C_, yaw=yc)
@@ -342,9 +358,9 @@ def district():
                 at = np.array([sx * 2.78 - .42 + .42 * k, y + .022, Z + .17]); col = [PK, YL, TQ, PU, "#ffffff", BL, "#ff8a4c"][(k + j * 2 + (sx > 0)) % 7]
                 if (j + k) % 3 == 0:  # platform boot
                     for d in (-.055, .055):
-                        put(rbox(np.array([d, .055, .03]), (.042, .035, .09), exp=.5), col, at=at); put(box(.08, .04, .17, (d, .02, .03), .008), BL, at=at); put(lathe([(.036, .06), (.04, .30), (.03, .30)], 14), col, at=at + [d, 0, -.02])
+                        put(inside_out(rbox(np.array([d, .055, .03]), (.042, .035, .09), exp=.5)), col, at=at); put(box(.08, .04, .17, (d, .02, .03), .008), BL, at=at); put(lathe([(.036, .06), (.04, .30), (.03, .30)], 14), col, at=at + [d, 0, -.02])
                 elif (j + k) % 3 == 1:  # handbag
-                    put(rbox(np.array([0, .10, 0]), (.13, .09, .05), exp=.4, taper=.1), col, at=at); put(tb([[.09 * np.cos(q), .17 + .10 * np.sin(q), 0] for q in np.linspace(0, np.pi, 12)], .010, 6), BL if col != BL else PK, at=at); put(sphere((0, .10, .055), .016, 8, 6), "#e8b64c", "gold", at=at)
+                    put(inside_out(rbox(np.array([0, .10, 0]), (.13, .09, .05), exp=.4, taper=.1)), col, at=at); put(tb([[.09 * np.cos(q), .17 + .10 * np.sin(q), 0] for q in np.linspace(0, np.pi, 12)], .010, 6), BL if col != BL else PK, at=at); put(sphere((0, .10, .055), .016, 8, 6), "#e8b64c", "gold", at=at)
                 else:  # stacked boxes
                     put(box(.26, .11, .19, (0, .055, 0), .006), col, at=at); put(box(.22, .09, .17, (.01, .158, 0), .006), "#ffffff", at=at); put(box(.27, .025, .20, (0, .108, 0)), tint(col, .85), at=at)
     # runway platform edged with bulbs
@@ -366,7 +382,7 @@ def district():
     L_ = (2.75, -.14, -1.55)
     put(lathe([(0, 0), (.21, 0), (.21, .50), (.19, .52), (.19, .56), (0, .56)], 28), BL, at=L_); put(lathe([(.17, .56), (.17, .84), (.155, .86), (0, .86)], 28), "#e8b64c", "gold", at=L_)
     p, t = lathe([(.14, .86), (.14, 1.18), (.135, 1.24), (.11, 1.30), (.05, 1.335), (0, 1.34)], 28); p[:, 1] += np.where(p[:, 1] > 1.1, p[:, 0] * .75 * (p[:, 1] - 1.1) * 4, 0); put((p, t), "#ff2f7d", at=L_)
-    put(rbox(np.array([0, .24, 0]), (.42, .26, .40), exp=.75, taper=.35), TQ, at=(3.45, -.14, -.9))
+    put(inside_out(rbox(np.array([0, .24, 0]), (.42, .26, .40), exp=.75, taper=.35)), TQ, at=(3.45, -.14, -.9))
     # speakers and a boombox
     put(box(.46, .30, .20, (0, .15, 0), .02), "#ffffff", at=(-3.35, -.14, -1.0), yaw=.7)
     for x in (-.13, .13):
@@ -435,9 +451,28 @@ def mesh_object(name, parts):
     return ob
 
 
-def main(which, samples=64, size=1024):
+def refine(p, t, c, longest=0.15):
+    """Split long edges so light baked into vertices has somewhere to live."""
+    p, t, c = np.asarray(p, float), np.asarray(t), np.asarray(c, float)
+    for _ in range(9):
+        e = np.linalg.norm(p[t] - p[np.roll(t, -1, 1)], axis=2)
+        big = e.max(1) > longest
+        if not big.any():
+            break
+        f, k = t[big], np.argmax(e[big], 1)
+        r = np.arange(len(f)); a, b, d = f[r, k], f[r, (k + 1) % 3], f[r, (k + 2) % 3]
+        key = np.sort(np.stack([a, b], 1), 1)
+        u, inv = np.unique(key, axis=0, return_inverse=True)
+        m = len(p) + inv.ravel()
+        p, c = np.concatenate([p, (p[u[:, 0]] + p[u[:, 1]]) / 2]), np.concatenate([c, (c[u[:, 0]] + c[u[:, 1]]) / 2])
+        t = np.concatenate([t[~big], np.stack([a, m, d], 1), np.stack([m, b, d], 1)])
+    return p, t, c
+
+
+def main(which, samples=64):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     lights, pts = {"enchanted": enchanted, "district": district}[which]()
+    PARTS["matte"] = [refine(*q) for q in PARTS["matte"]]
     obs = {k: mesh_object(k, v) for k, v in PARTS.items() if v}
     print({k: len(o.data.polygons) for k, o in obs.items()})
     # the floor takes part in the bounce but the game draws its own
@@ -456,36 +491,71 @@ def main(which, samples=64, size=1024):
         w.use_nodes = True
     bg = next((n for n in w.node_tree.nodes if n.type == "BACKGROUND"), None)
     if bg:
-        bg.inputs[0].default_value = (.35, .28, .55, 1) if which == "enchanted" else (.28, .16, .42, 1); bg.inputs[1].default_value = .35
+        bg.inputs[0].default_value = (.35, .28, .55, 1) if which == "enchanted" else (.28, .16, .42, 1); bg.inputs[1].default_value = .8
     sc.render.engine = "CYCLES"; sc.cycles.samples = samples; sc.cycles.device = "CPU"; sc.cycles.max_bounces = 5
     ob = obs["matte"]
     bpy.context.view_layer.objects.active = ob
     for o in bpy.context.selected_objects:
         o.select_set(False)
     ob.select_set(True)
-    ob.data.uv_layers.new(name="UVMap"); ob.data.uv_layers.new(name="Light"); ob.data.uv_layers.active_index = 1
-    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.0012, area_weight=0.0)
-    bpy.ops.object.mode_set(mode="OBJECT")
-    img = bpy.data.images.new("light", size, size, float_buffer=True)
-    nt = ob.data.materials[0].node_tree; tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = img; nt.nodes.active = tn
-    sc.render.bake.use_pass_direct = sc.render.bake.use_pass_indirect = True; sc.render.bake.use_pass_color = False; sc.render.bake.margin = 6
-    bpy.ops.object.bake(type="DIFFUSE")
-    a = np.array(img.pixels[:], np.float32).reshape(size, size, 4)[::-1, :, :3]
-    from PIL import Image
-    from scipy.ndimage import median_filter, gaussian_filter
-    a = np.stack([gaussian_filter(median_filter(a[..., i], 3), .7) for i in range(3)], -1)
-    k = np.percentile(a.max(-1)[a.max(-1) > 0], 98.5); print("range", k)
+    me = ob.data
+    me.color_attributes.new("Baked", "FLOAT_COLOR", "POINT")
+    me.color_attributes.active_color_index = [c.name for c in me.color_attributes].index("Baked")
+    sc.render.bake.target = "VERTEX_COLORS"
+    sc.render.bake.use_pass_direct = sc.render.bake.use_pass_indirect = sc.render.bake.use_pass_color = True
+    bpy.ops.object.bake(type="DIFFUSE", target="VERTEX_COLORS")
+    lit = np.empty(len(me.vertices) * 4, np.float32)
+    me.color_attributes["Baked"].data.foreach_get("color", lit)
+    lit = lit.reshape(-1, 4)[:, :3]
+    # one light pass of neighbour averaging hides sampling noise without losing form
+    e = np.empty(len(me.edges) * 2, np.int64); me.edges.foreach_get("vertices", e); e = e.reshape(-1, 2)
+    for _ in range(4):
+        acc, n = lit.copy(), np.ones(len(lit))
+        for x, y in ((0, 1), (1, 0)):
+            np.add.at(acc, e[:, x], lit[e[:, y]]); np.add.at(n, e[:, x], 1)
+        lit = acc / n[:, None]
+    k = float(np.percentile(lit.max(1), 99)); print("range", k)
+    export(which, obs, {"matte": np.clip(lit / k, 0, 1)}, k)
+
+
+def export(which, obs, colors, scale):
+    """Lean GLB: float positions, byte normals, 16-bit linear colours."""
+    import json
+    import struct
+    buf, views, acc, meshes = bytearray(), [], [], []
+
+    def add(a, ctype, kind, target, norm=False, mm=False):
+        while len(buf) % 4:
+            buf.append(0)
+        views.append({"buffer": 0, "byteOffset": len(buf), "byteLength": a.nbytes, "target": target, **({"byteStride": a.nbytes // len(a)} if target == 34962 else {})})
+        buf.extend(a.tobytes())
+        acc.append({"bufferView": len(views) - 1, "componentType": ctype, "count": len(a), "type": kind, **({"normalized": True} if norm else {}), **({"min": a.min(0).tolist(), "max": a.max(0).tolist()} if mm else {})})
+        return len(acc) - 1
+    names = list(obs)
+    for name in names:
+        me = obs[name].data
+        nv, nf = len(me.vertices), len(me.polygons)
+        p, n, c, t = np.empty(nv * 3, np.float32), np.empty(nv * 3, np.float32), np.empty(nv * 4, np.float32), np.empty(nf * 3, np.int32)
+        me.vertices.foreach_get("co", p); me.vertex_normals.foreach_get("vector", n); me.polygons.foreach_get("vertices", t)
+        me.color_attributes["Color"].data.foreach_get("color", c)
+        yup = lambda q: np.stack([q[:, 0], q[:, 2], -q[:, 1]], 1)
+        p, n, c = yup(p.reshape(-1, 3)), yup(n.reshape(-1, 3)), c.reshape(-1, 4)[:, :3]
+        c = colors.get(name, c)
+        n8 = np.c_[np.round(n * 127), np.zeros(nv)].astype(np.int8)
+        c16 = np.c_[np.round(np.clip(c, 0, 1) * 65535), np.full(nv, 65535)].astype(np.uint16)
+        at = {"POSITION": add(p.astype("<f4"), 5126, "VEC3", 34962, mm=True), "NORMAL": add(n8, 5120, "VEC4", 34962, True), "COLOR_0": add(c16, 5123, "VEC4", 34962, True)}
+        acc[at["NORMAL"]]["type"] = "VEC3"
+        small = nv < 65536
+        ix = add(t.reshape(-1, 1).astype("<u2" if small else "<u4"), 5123 if small else 5125, "SCALAR", 34963)
+        meshes.append({"name": name, "primitives": [{"attributes": at, "indices": ix, "material": len(meshes)}]})
+    j = {"asset": {"version": "2.0", "generator": "dollverse sets"}, "extensionsUsed": ["KHR_mesh_quantization"], "extensionsRequired": ["KHR_mesh_quantization"], "scene": 0,
+         "scenes": [{"nodes": list(range(len(meshes))), "extras": {"range": scale}}], "nodes": [{"mesh": i, "name": m["name"]} for i, m in enumerate(meshes)], "meshes": meshes,
+         "materials": [{"name": n} for n in names], "accessors": acc, "bufferViews": views, "buffers": [{"byteLength": len(buf)}]}
+    js = json.dumps(j).encode(); js += b" " * (-len(js) % 4)
+    buf.extend(b"\0" * (-len(buf) % 4))
     os.makedirs(OUT, exist_ok=True)
-    Image.fromarray((np.clip(a / k, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).save(f"{OUT}/{which}_light.webp", quality=90, method=5)
-    bpy.data.objects.remove(fl)
-    for o in [o for o in bpy.data.objects if o.type == "LIGHT"]:
-        bpy.data.objects.remove(o)
-    for l in list(nt.links):
-        nt.links.remove(l)
-    for o in obs.values():
-        o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=f"{OUT}/{which}.glb", export_format="GLB", use_selection=True, export_vertex_color="ACTIVE", export_all_vertex_colors=True, export_materials="EXPORT", export_yup=True, export_normals=True)
+    with open(f"{OUT}/{which}.glb", "wb") as f:
+        f.write(struct.pack("<4sII", b"glTF", 2, 28 + len(js) + len(buf)) + struct.pack("<I4s", len(js), b"JSON") + js + struct.pack("<I4s", len(buf), b"BIN\0") + bytes(buf))
     print("done", os.path.getsize(f"{OUT}/{which}.glb"))
 
 

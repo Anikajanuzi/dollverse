@@ -6,7 +6,7 @@ from scipy.interpolate import interp1d
 from scipy.ndimage import gaussian_filter1d
 
 from gltfio import Mesh, join, normals, write_glb
-from mhbase import (BASE_VT, BI, BONE_NAMES, COV, EYE_C, EYE_R, MOUTH_C, SKIN, V, VM, district, head_morphs, shape_morphs,
+from mhbase import (BASE_VT, BI, BONE_NAMES, COV, EYE_C, EYE_R, MOUTH_C, SKIN, V, VM, both, district, eye_growth, head_morphs, shape_morphs,
                     smooth, target, triangles)
 
 # front-projection window used by the face shader: x in [-W/2, W/2], y in [Y0, Y0+H]
@@ -16,6 +16,22 @@ FACE = {"w": 0.24, "y0": 1.50, "h": 0.24}
 def subset(tri):
     ids, inv = np.unique(tri, return_inverse=True)
     return ids, inv.reshape(tri.shape)
+
+
+def _inside_mouth(tri):
+    """Vertices tucked behind the closed lips, found by looking from the front."""
+    from scipy.spatial import cKDTree
+    c = V[tri]
+    near = (np.hypot(c[:, :, 0] / 0.034, (c[:, :, 1] - MOUTH_C[1]) / 0.020) < 1).all(1) & (c[:, :, 2] > 0.05).all(1)
+    c = c[near]
+    b = np.array([(i, j, 12 - i - j) for i in range(13) for j in range(13 - i)]) / 12
+    q = np.einsum("bk,tkd->tbd", b, c).reshape(-1, 3)
+    tree = cKDTree(q[:, :2])
+    out = np.zeros(len(V), bool)
+    for i in np.unique(tri[near]):
+        hit = tree.query_ball_point(V[i, :2], 0.0009)
+        out[i] = q[hit, 2].max() > V[i, 2] + 0.0022
+    return out
 
 
 def build_mesh():
@@ -28,7 +44,10 @@ def build_mesh():
     for name, sel, extra in (("body", ~is_head, {}), ("face", is_head, HM)):
         ids, t = subset(tri[sel])
         mo = {"district": D[ids], **{k: d[ids] for k, d in SM.items()}, **{k: d[ids] for k, d in extra.items()}}
-        out.append(Mesh(name, V[ids], t, SKIN[ids], n=n_all[ids], material=name, attrs={"cov": COV[ids]}, morphs=mo))
+        cov = COV[ids].copy()
+        if name == "face":
+            cov[_inside_mouth(tri[sel])[ids], 1] = -1.0  # the skin shader paints these as the mouth's lining
+        out.append(Mesh(name, V[ids], t, SKIN[ids], n=n_all[ids], material=name, attrs={"cov": cov}, morphs=mo))
     out += [eye(s, HM) for s in "lr"]
     out.append(lashes(HM))
     out.append(teeth())
@@ -57,8 +76,7 @@ def eye(s, HM):
     q = np.stack([idx[i, j], idx[i, j + 1], idx[(i + 1) % nu, j + 1], idx[(i + 1) % nu, j]], -1).reshape(-1, 4)
     t = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
     m = {"district": district(p)}
-    e = HM["f_eyeSize"]
-    m["f_eyeSize"] = (p - c) * (np.ptp((V + e)[g], axis=0) / np.ptp(V[g], axis=0) - 1) + e[g].mean(0)
+    m["f_eyeSize"] = (p - c) * eye_growth(0.6 * both("eyes/{}-eye-scale-incr"))
     return Mesh(f"eye_{s}", p, t, "head", uv=(p - c)[:, :2] / EYE_R, n=d, material="eye", morphs=m)
 
 
@@ -96,12 +114,12 @@ def lashes(HM):
     k = np.arange(27)
     add(np.concatenate([e + outward(e) * 0.0004 - [0, 0.0010, 0], o]), np.concatenate([np.stack([k, k + 1, k + 29], 1), np.stack([k, k + 29, k + 28], 1)]))
     # tapered lashes
-    for ids, n, L0, L1, sgn in ((up, 30, 0.0040, 0.0098, 1), (lo, 14, 0.0012, 0.0024, -1)):
+    for ids, n, L0, L1, sgn in ((up, 46, 0.0030, 0.0082, 1), (lo, 0, 0.0012, 0.0024, -1)):
         for i, x in enumerate(np.linspace(-0.78 if sgn > 0 else -0.4, 0.97, n)):
             r = _lid(ids, np.array([x]))
             o = outward(r)[0]
             ln = L0 + (L1 - L0) * smooth(-0.8, 0.8, x)
-            side = np.array([0.00065 if sgn > 0 else 0.00035, 0, 0])
+            side = np.array([0.00042 if sgn > 0 else 0.00035, 0, 0])
             d0 = o * [0.3, 0.3, 1.0] + [0.25 * x + 0.1, 0.25 * sgn, 0]
             d1 = np.array([0.55 * x + 0.15, 1.1 * sgn, 0.25])
             pts = [r[0] + o * 0.0014]
@@ -157,7 +175,7 @@ def face_masks(out, size=1024, ss=2):
     # lips, traced from the vertices that MakeHuman's lip-volume targets move
     m = np.linalg.norm(target("mouth/mouth-upperlip-volume-incr"), axis=1) + np.linalg.norm(target("mouth/mouth-lowerlip-volume-incr"), axis=1)
     L = V[(m > 0.012) & (V[:, 2] > MOUTH_C[2] - 0.03)]
-    hw = np.abs(L[:, 0]).max() + 0.001
+    hw = np.abs(L[:, 0]).max() + 0.0025
     xs = np.linspace(0, 1, 40)
     ax = np.abs(L[:, 0]) / hw
     top = np.array([L[np.abs(ax - x) < 0.14][:, 1].max() if (np.abs(ax - x) < 0.14).any() else np.nan for x in xs])
@@ -165,7 +183,7 @@ def face_masks(out, size=1024, ss=2):
     mid = L[ax > 0.8][:, 1].mean()
     t0, b0 = np.nanmax(top), np.nanmin(bot)
     # smooth cupid's-bow profile fitted to the measured height and width
-    up = mid + (t0 - mid) * (1 - xs ** 2.2) ** 0.75 * (0.86 + 0.14 * np.sin(np.clip(xs / 0.42, 0, 1) * np.pi / 2) ** 2)
+    up = mid + (t0 - mid) * (1 - xs ** 2.4) ** 0.8 * (0.86 + 0.14 * np.sin(np.clip(xs / 0.42, 0, 1) * np.pi / 2) ** 2)
     dn = mid + (b0 - mid) * (1 - xs ** 2.6) ** 0.7
     lips = poly([np.concatenate([np.stack([xs * hw, up], 1), np.stack([xs * hw, dn], 1)[::-1]])], 0.0004)
 
@@ -179,15 +197,15 @@ def face_masks(out, size=1024, ss=2):
     inner = smooth(0.008, 0.017, AX)
     shadow, dramatic = shadow * inner, dramatic * inner
     ring = np.exp(-(np.maximum(np.hypot(u * 0.72, v * 1.25) - 0.52, 0) / 0.09) ** 2)
-    blush = np.exp(-(((AX - 0.056) / 0.021) ** 2 + ((Y - (MOUTH_C[1] + 0.036 + (AX - 0.056) * 0.5)) / 0.012) ** 2))
+    blush = np.exp(-(((AX - 0.054) / 0.020) ** 2 + ((Y - (MOUTH_C[1] + 0.026 + (AX - 0.054) * 0.5)) / 0.013) ** 2))
 
     def brow(y0, arch, thick, tail):
         s = np.linspace(0, 1, 40)
-        bx = c[0] - 0.021 + 0.047 * s
-        by = c[1] + y0 + arch * np.sin(np.clip(s / 0.68, 0, 1) * np.pi / 2) - tail * np.maximum(s - 0.68, 0) ** 1.4
-        w = thick * np.minimum(1, s / 0.22 + 0.25) * (1 - s ** 2.4 * 0.93)
+        bx = c[0] - 0.0195 + 0.045 * s
+        by = c[1] + y0 + 0.0016 * (1 - s) ** 3 + arch * np.sin(np.clip(s / 0.62, 0, 1) * np.pi / 2) - tail * np.maximum(s - 0.55, 0) ** 1.6
+        w = thick * np.minimum(1, s / 0.34 + 0.12) * (1 - s ** 2.4 * 0.93)
         return poly([np.concatenate([np.stack([bx, by + w], 1), np.stack([bx, by - w], 1)[::-1]])], 0.0006)
-    soft = brow(0.0285, 0.0042, 0.0021, 0.075)
+    soft = brow(0.0258, 0.0056, 0.0026, 0.032)
     bold = brow(0.0245, 0.0095, 0.0034, 0.060)
     rng = np.random.default_rng(7)
     fr = Image.new("L", (S, S), 0)
