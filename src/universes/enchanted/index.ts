@@ -20,7 +20,7 @@ export const enchanted: Universe = {
   backdrops: Object.entries(MOODS).map(([id, m]) => ({ id, ...m })),
   collections,
   garments,
-  hairStyles: ["storybook-waves", "royal-ringlets", "prima-bun", "woodland-braid", "cloud-coils", "sleek-long", "city-bob", "star-ponytail", "space-buns", "pop-pigtails"],
+  hairStyles: ["storybook-waves", "royal-ringlets", "prima-bun", "plaited-crown", "mermaid-waves", "woodland-braid", "twin-plaits", "cloud-coils", "cloud-puffs", "box-braids", "half-up", "flick-bob", "sleek-long", "city-bob", "star-ponytail", "space-buns", "pop-pigtails"],
   starters: [
     { name: "Rosalind", pose: "dollbox", expression: "sweet",
       look: { skin: "#eebd9a", eyeColor: "#2f6fbe", eyeColor2: "#a9e0ff", hairStyle: "storybook-waves", hairColor: "#c98f4a", hairTips: "#e9be78", makeup: { lips: "#c9606c", shadow: "#d9b0c8", shadowAmount: 0.4, brow: "#8a5a34" } },

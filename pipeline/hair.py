@@ -454,6 +454,107 @@ def wisps(st, seed=3, long=0.085, only=None):
             st.add(lock(c, r, thick=0.55), 0.55 * s.repeat(1).mean() * 0.6)
 
 
+def plait(st, path, turns=5.5, size=1.0, taper=0.45, side_depth=True, end=0.07, sway=0.8):
+    """Three strands woven along a path; returns where to tie it."""
+    from scipy.interpolate import CubicSpline
+    from geom import frames
+    n_ = max(int(turns * 16), 60)
+    k = np.linspace(0, 1, n_)
+    cs = CubicSpline(np.linspace(0, 1, len(path)), path)(k)
+    t, n, b = frames(cs)
+    dp = np.repeat(cs[:, 2], 9) if side_depth else None
+    for j in range(3):
+        th = k * 2 * np.pi * turns + j * 2 * np.pi / 3
+        e = (1 - taper * k) * size
+        q = cs + n * (np.sin(2 * th) * 0.0062 * e)[:, None] + b * (np.sin(th) * 0.0155 * e)[:, None]
+        st.add(strands(tube(q, 0.0135 * e * (0.6 + 0.4 * smooth(0, 0.1, k)), 9, flat=0.8), 0.0135 * size), np.repeat(k, 9) ** 2 * sway, depth=dp)
+    if end:
+        q = cs[-1] + np.stack([0 * k[:20], -np.linspace(0, end, 20), 0 * k[:20]], 1)
+        for j in range(5):
+            st.add(lock(q + np.array([np.cos(j * 1.25), 0, np.sin(j * 1.25)]) * np.linspace(0.002, 0.007, 20)[:, None] * size, 0.007 * size, thick=0.6), 0.9)
+    return cs[-1]
+
+
+def coil(st, c, o, rng, r0=0.0125, thick=0.0072, sway=0.12):
+    """One springy curl standing on the point c, facing o."""
+    th = np.linspace(0, 2 * np.pi * 1.9, 18)
+    x = np.cross(o, rng.normal(size=3)); x /= np.linalg.norm(x); y = np.cross(o, x)
+    r = r0 * (1 - 0.25 * th / th[-1])
+    q = c + np.cos(th)[:, None] * x * r[:, None] + np.sin(th)[:, None] * y * r[:, None] + o * np.linspace(-0.012, 0.012, 18)[:, None]
+    st.add(strands(tube(q, thick * np.sin(np.linspace(0.25, np.pi - 0.2, 18)) ** 0.5, 6), 0.007), sway)
+
+
+def second_season(save):
+    clasp = np.array([0, 0.42, -0.90])
+
+    s = Style()  # hip-length waves, heavy in front of both shoulders
+    loose(s, 0.74, seed=71, lvar=0.10, q0=0.18, az=(100, 181), spread=0.55, lift=0.015, wave=0.022, wl=0.20, layers=3, taper_out=0.10)
+    for sd in (1, -1):
+        for j in (0, 1, 2):
+            s.add(comb(sd, 0.60 - 0.05 * j, n=52, seed=80 + sd + 4 * j, layer=j, q0=0.0, q1=0.46, az=(64, 118), leave=(0.02, -0.14), back=False, forward=0.034, fan=(0.066, 0.158), clump=0.0026, lift=0.013,
+                       wave=0.020, wl=0.19, lvar=0.12, depth=0.013))
+    wisps(s, 13, 0.11); save(s, "mermaid-waves")
+
+    s = Style()  # shoulder length, ends flicked out
+    loose(s, 0.235, seed=72, lvar=0.03, az=(70, 181), leave=(0.0, -0.32), end_in=-0.045, spread=0.12, lift=0.020, layers=2, forward=0.004); fringe(s, seed=9, sweep=0.55, y_end=1.650)
+    save(s, "flick-bob")
+
+    s = Style()  # half tied up high, the rest poker straight
+    loose(s, 0.56, seed=73, lvar=0.03, q0=0.24, az=(88, 181), spread=0.30, lift=0.010, clump=0.0014)
+    for sd in (1, -1):
+        swept_back(s, sd, np.array([0.03 * sd, 0.86, -0.50]), off=0.022, lift=0.018, seed=94 + sd)
+    d = np.array([0, 0.86, -0.51]); c = scalp(np.pi, np.arcsin(0.86), 0.018)
+    tail(s, c, d, 0.42, R=0.036, wave=0.010, seed=14); wisps(s, 14, 0.09)
+    save(s, "half-up", [tie(c + d * 0.010, d, 0.0065, 0.016)])
+
+    s = Style(); s.add(cap()); acc = []  # two plaits over the shoulders
+    for sg in (1, -1):
+        dd = np.array([0.86 * sg, -0.36, -0.36]); dd /= np.linalg.norm(dd)
+        split_gather(s, dd, seed=28 + sg)
+        a0 = scalp(np.arctan2(dd[0], dd[2]), np.arcsin(dd[1]), 0.008)
+        e = plait(s, np.array([a0, a0 + [0.018 * sg, -0.045, 0.012], [0.112 * sg, 1.488, 0.030], [0.114 * sg, 1.420, 0.098], [0.104 * sg, 1.33, 0.148], [0.094 * sg, 1.24, 0.163], [0.090 * sg, 1.15, 0.150]]), turns=5.0, size=0.92)
+        acc.append(tie(e, np.array([0, -1.0, 0]), 0.0045, 0.0080))
+    fringe(s, seed=11, span=46, sweep=0.10); save(s, "twin-plaits", acc)
+
+    s = Style()  # a plait worn like a crown over a low chignon
+    d = np.array([0, -0.20, -0.98]); gathered(s, d, off=0.013, lift=0.012, seed=6)
+    c = scalp(np.pi, np.arcsin(-0.20), 0.026); knot(s, c, 0.043, d, seed=12)
+    a = np.linspace(-np.pi * 1.05, np.pi * 1.05, 36)
+    ring = np.array([scalp(p, 0.26 + 0.48 * (0.5 + 0.5 * np.cos(p)), 0.024) for p in a])
+    plait(s, ring, turns=13, size=0.95, taper=0.0, side_depth=False, end=0, sway=0.0)
+    wisps(s, 15, 0.075); save(s, "plaited-crown", [tie(c - d * 0.022, d, 0.0055, 0.036)])
+
+    s = Style(); s.add(cap(0.004))  # many fine braids, some brought forward
+    for sd in (1, -1):
+        for kw, cnt, sz in ((dict(length=0.60, layer=0, seed=101, az=(104, 181), q0=0.16, spread=0.24, lift=0.012, lvar=0.06, clump=0.0), 15, 0.0080), (dict(length=0.57, layer=1, seed=104, az=(100, 181), q0=0.10, spread=0.18, lift=0.006, lvar=0.06, clump=0.0), 13, 0.0078),
+                            (dict(length=0.44, layer=0, seed=108, q0=0.12, q1=0.44, az=(72, 114), leave=(-0.02, -0.14), back=False, forward=0.03, fan=(0.070, 0.150), lift=0.010, lvar=0.08, clump=0.0), 7, 0.0076)):
+            ln = kw.pop("length")
+            P = comb(sd, ln, n=cnt, **kw)[0].reshape(cnt, -1, 3)
+            for i, line in enumerate(P):
+                L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+                m = int(L[-1] / 0.0072)
+                q = np.stack([np.interp(np.linspace(0, L[-1], m), L, line[:, j]) for j in range(3)], 1)
+                w = np.arange(m)
+                r = sz * (0.66 + 0.46 * (w % 2)) * np.minimum(1, 0.5 + w / 12) * (1 - 0.35 * smooth(0.85, 1, w / m))
+                s.add(strands(tube(q, r, 5), sz), smooth(0.35, 1.0, np.repeat(w / m, 5)) * 0.9)
+    save(s, "box-braids")
+
+    s = Style(); s.add(cap()); acc = []; rng = np.random.default_rng(16)  # two cloud puffs
+    d1 = np.array([0.66, 0.74, -0.14]); d1 /= np.linalg.norm(d1)
+    for sg in (1, -1):
+        dd = d1 * [sg, 1, 1]
+        split_gather(s, dd, seed=38 + sg, clump=0.0036)
+        c = scalp(np.arctan2(dd[0], dd[2]), np.arcsin(dd[1]), 0.050)
+        s.add((*__import__("geom").sphere(c, 0.040, 18, 12), np.zeros((216, 2)), 0.6), 0.1)
+        for i in range(120):
+            y = 1 - 2 * (i + 0.5) / 120; r = np.sqrt(1 - y * y); o = np.array([np.cos(i * 2.39996) * r, y, np.sin(i * 2.39996) * r])
+            if o @ dd < -0.72:
+                continue
+            coil(s, c + o * (0.050 + rng.uniform(-0.003, 0.007)), o, rng, 0.0118, 0.0068, 0.2)
+        acc.append(tie(c - dd * 0.040, dd, 0.0065, 0.024))
+    wisps(s, 17, 0.05); save(s, "cloud-puffs", acc)
+
+
 # ---------------------------------------------------------------- the collection
 def build(out):
     sizes = {}
@@ -561,4 +662,5 @@ def build(out):
         acc.append(tie(c + dd * 0.01, dd, 0.006, 0.016))
     fringe(s, span=46)
     save(s, "pop-pigtails", acc)
+    second_season(save)
     return sizes

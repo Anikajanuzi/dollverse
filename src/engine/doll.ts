@@ -209,7 +209,7 @@ export class Doll {
   private fitHat() {
     if (!this.hair) return;
     const hat = this.worn.get("head")?.model.meta.hat;
-    const buns = ["prima-bun", "space-buns", "star-ponytail"].includes(this.hair.id);
+    const buns = ["prima-bun", "space-buns", "star-ponytail", "half-up", "cloud-puffs", "plaited-crown"].includes(this.hair.id);
     setHide(this.hair.mat.u, hat ? [{ y: [hat > 1 ? hat : buns ? 1.735 : 1.76, 3], arm: [-9, 9] }] : []);
   }
 

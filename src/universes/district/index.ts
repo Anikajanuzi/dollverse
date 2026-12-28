@@ -20,7 +20,7 @@ export const district: Universe = {
   backdrops: Object.entries(MOODS).map(([id, m]) => ({ id, ...m })),
   collections,
   garments,
-  hairStyles: ["sleek-long", "space-buns", "pop-pigtails", "star-ponytail", "city-bob", "cloud-coils", "royal-ringlets", "storybook-waves", "prima-bun", "woodland-braid"],
+  hairStyles: ["sleek-long", "half-up", "box-braids", "space-buns", "cloud-puffs", "flick-bob", "pop-pigtails", "star-ponytail", "city-bob", "cloud-coils", "royal-ringlets", "storybook-waves", "prima-bun", "woodland-braid", "twin-plaits", "plaited-crown", "mermaid-waves"],
   starters: [
     { name: "Zadie", pose: "hip", expression: "confident",
       look: { skin: "#c98a62", eyeColor: "#5a3216", eyeColor2: "#c98a4b", hairStyle: "sleek-long", hairColor: "#3d2216", hairTips: "#7a4526", makeup: { lips: "#b8607a", shadow: "#a98be0", shadowAmount: 0.8, dramatic: true, liner: 1, brow: "#1c1311" } },
