@@ -10,7 +10,7 @@ from mhbase import (BASE_VT, BI, BONE_NAMES, COV, EYE_C, EYE_R, MOUTH_C, SKIN, V
                     smooth, target, triangles)
 
 # front-projection window used by the face shader: x in [-W/2, W/2], y in [Y0, Y0+H]
-FACE = {"w": 0.24, "y0": 1.495, "h": 0.24}
+FACE = {"w": 0.24, "y0": 1.50, "h": 0.24}
 
 
 def subset(tri):
@@ -25,15 +25,23 @@ def build_mesh():
     is_head = headness[tri].mean(1) > 0.5
     D, SM, HM = district(V), shape_morphs(), head_morphs()
     out = []
-    for name, sel, extra in (("body", ~is_head, {}), ("head", is_head, HM)):
+    for name, sel, extra in (("body", ~is_head, {}), ("face", is_head, HM)):
         ids, t = subset(tri[sel])
         mo = {"district": D[ids], **{k: d[ids] for k, d in SM.items()}, **{k: d[ids] for k, d in extra.items()}}
         out.append(Mesh(name, V[ids], t, SKIN[ids], n=n_all[ids], material=name, attrs={"cov": COV[ids]}, morphs=mo))
     out += [eye(s, HM) for s in "lr"]
     out.append(lashes(HM))
-    ids, t = subset(triangles(["helper-upper-teeth", "helper-lower-teeth"])[0])
-    out.append(Mesh("teeth", V[ids], t, "head", material="teeth", morphs={"district": D[ids], "mouthOpen": HM["mouthOpen"][ids]}))
+    out.append(teeth())
     return out
+
+
+def teeth():
+    """A single clean, softly curved upper row, set well behind the lips."""
+    u, v = np.meshgrid(np.linspace(-1, 1, 25), np.linspace(0, 1, 6), indexing="ij")
+    x = 0.0195 * u
+    p = np.stack([x, MOUTH_C[1] + 0.0065 - 0.0085 * v + 0.0018 * u ** 2, MOUTH_C[2] - 0.0085 - 0.013 * u ** 2 - 0.0012 * v], -1).reshape(-1, 3)
+    from geom import grid_tris
+    return Mesh("teeth", p, grid_tris(25, 6)[:, ::-1], "head", material="teeth", morphs={"district": district(p)})
 
 
 def eye(s, HM):
@@ -81,22 +89,22 @@ def lashes(HM):
     # liner: ribbon hugging the upper lid, thickening into a soft wing
     xs = np.linspace(-0.96, 1, 28)
     e = _lid(up, xs)
-    th = (0.0006 + 0.0016 * smooth(-1, 0.9, xs))[:, None]
-    o = e + outward(e) * 0.0006 + np.stack([np.zeros(28), th[:, 0], np.zeros(28)], 1)
+    th = (0.0011 + 0.0016 * smooth(-1, 0.9, xs))[:, None]
+    o = e + outward(e) * 0.0016 + np.stack([np.zeros(28), th[:, 0], np.zeros(28)], 1)
     wing = smooth(0.8, 1, xs)[:, None]
     o += wing * np.array([0.004, 0.0022, -0.0012])
     k = np.arange(27)
-    add(np.concatenate([e + outward(e) * 0.0006, o]), np.concatenate([np.stack([k, k + 1, k + 29], 1), np.stack([k, k + 29, k + 28], 1)]))
+    add(np.concatenate([e + outward(e) * 0.0004 - [0, 0.0010, 0], o]), np.concatenate([np.stack([k, k + 1, k + 29], 1), np.stack([k, k + 29, k + 28], 1)]))
     # tapered lashes
-    for ids, n, L0, L1, sgn in ((up, 15, 0.0045, 0.0105, 1), (lo, 9, 0.002, 0.0038, -1)):
+    for ids, n, L0, L1, sgn in ((up, 30, 0.0040, 0.0098, 1), (lo, 14, 0.0012, 0.0024, -1)):
         for i, x in enumerate(np.linspace(-0.78 if sgn > 0 else -0.4, 0.97, n)):
             r = _lid(ids, np.array([x]))
             o = outward(r)[0]
             ln = L0 + (L1 - L0) * smooth(-0.8, 0.8, x)
-            side = np.array([0.0011 if sgn > 0 else 0.0006, 0, 0])
+            side = np.array([0.00065 if sgn > 0 else 0.00035, 0, 0])
             d0 = o * [0.3, 0.3, 1.0] + [0.25 * x + 0.1, 0.25 * sgn, 0]
             d1 = np.array([0.55 * x + 0.15, 1.1 * sgn, 0.25])
-            pts = [r[0] + o * 0.0005]
+            pts = [r[0] + o * 0.0014]
             for q in range(3):
                 pts.append(pts[-1] + (d0 * (1 - q / 2) + d1 * (q / 2)) / 1.1 * ln / 3)
             w = [1, 0.8, 0.45, 0.0]
@@ -167,7 +175,9 @@ def face_masks(out, size=1024, ss=2):
     shadow = np.exp(-(np.maximum(np.hypot(u * 0.82, vv) - 0.42, 0) / 0.42) ** 2) * smooth(-0.05, 0.3, vv)
     wing_u, wing_v = u - 0.75, v - 0.35
     wingd = np.exp(-((wing_u / 0.5) ** 2 + ((wing_v - wing_u * 0.5) / 0.22) ** 2))
-    dramatic = np.clip(np.exp(-(np.maximum(np.hypot(u * 0.72, vv) - 0.45, 0) / 0.62) ** 2) * smooth(-0.02, 0.2, vv) + wingd * 0.8, 0, 1)
+    dramatic = np.clip(np.exp(-(np.maximum(np.hypot(u * 0.72, vv) - 0.50, 0) / 0.34) ** 2) * smooth(-0.02, 0.2, vv) + wingd * 0.75, 0, 1)
+    inner = smooth(0.008, 0.017, AX)
+    shadow, dramatic = shadow * inner, dramatic * inner
     ring = np.exp(-(np.maximum(np.hypot(u * 0.72, v * 1.25) - 0.52, 0) / 0.09) ** 2)
     blush = np.exp(-(((AX - 0.056) / 0.021) ** 2 + ((Y - (MOUTH_C[1] + 0.036 + (AX - 0.056) * 0.5)) / 0.012) ** 2))
 
@@ -175,10 +185,10 @@ def face_masks(out, size=1024, ss=2):
         s = np.linspace(0, 1, 40)
         bx = c[0] - 0.021 + 0.047 * s
         by = c[1] + y0 + arch * np.sin(np.clip(s / 0.68, 0, 1) * np.pi / 2) - tail * np.maximum(s - 0.68, 0) ** 1.4
-        w = thick * np.minimum(1, s / 0.1 + 0.45) * (1 - s ** 2.4 * 0.93)
+        w = thick * np.minimum(1, s / 0.22 + 0.25) * (1 - s ** 2.4 * 0.93)
         return poly([np.concatenate([np.stack([bx, by + w], 1), np.stack([bx, by - w], 1)[::-1]])], 0.0006)
-    soft = brow(0.0245, 0.0062, 0.0021, 0.028)
-    bold = brow(0.0232, 0.0085, 0.0034, 0.042)
+    soft = brow(0.0285, 0.0042, 0.0021, 0.075)
+    bold = brow(0.0245, 0.0095, 0.0034, 0.060)
     rng = np.random.default_rng(7)
     fr = Image.new("L", (S, S), 0)
     d = ImageDraw.Draw(fr)
@@ -219,4 +229,4 @@ def face_masks(out, size=1024, ss=2):
 
 def build(out):
     face_masks(out)
-    return write_glb(f"{out}/character.glb", build_mesh(), {"face": FACE})
+    return write_glb(f"{out}/character.glb", build_mesh(), {"face": FACE, "mouth": [0.0, float(MOUTH_C[1])]})

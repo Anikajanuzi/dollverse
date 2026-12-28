@@ -1,10 +1,11 @@
-node_modules/
-.next/
-out/
-.env*
+
 !.env.example
-__pycache__/
 *.tsbuildinfo
-test-results/
 .DS_Store
+.env*
+.next/
+__pycache__/
 next-env.d.ts
+node_modules/
+out/
+test-results/
