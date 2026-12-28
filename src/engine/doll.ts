@@ -210,7 +210,8 @@ export class Doll {
       const inf = m.morphTargetInfluences!, d = m.morphTargetDictionary!;
       for (const n in d) inf[d[n]] = an.morphs[n] ?? this.staticMorphs[n] ?? this.style[n] ?? 0;
     }
-    for (const e of [this.eyes.L, this.eyes.R]) e.u.uGaze.value.copy(an.gaze);
+    for (const e of [this.eyes.L, this.eyes.R]) { e.u.uGaze.value.copy(an.gaze); e.u.uIris.value = 0.58 + 0.10 * (this.style.district ?? 0); }
+    an.lids = 0.17 * (this.style.district ?? 0);
     let done = false;
     const speed = 1.75 / 0.85;
     for (const w of this.worn.values()) if (w.reveal < 2.2) {

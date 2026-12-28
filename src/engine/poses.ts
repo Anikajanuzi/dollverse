@@ -108,7 +108,7 @@ export const CARRY: Record<string, Vec3> = left({ clavicle: [0, 0, 2], upperArm:
 export const GRIP: Record<string, Vec3> = right(Object.fromEntries(["index", "middle", "ring", "pinky"].flatMap((f) => [[f + "1", [14, 0, -46]], [f + "2", [10, 0, -58]], [f + "3", [0, 0, -36]]])) as Record<string, Vec3>);
 
 export const EXPRESSIONS: Record<string, { name: string; morphs: Record<string, number> }> = {
-  sweet: { name: "Sweet", morphs: { smile: 0.72, browUp: 0.2, mouthOpen: 0.08 } },
+  sweet: { name: "Sweet", morphs: { smile: 0.85, browUp: 0.2, mouthOpen: 0.07, blinkL: 0.06, blinkR: 0.06 } },
   happy: { name: "Joyful", morphs: { smile: 0.95, mouthOpen: 0.32, browUp: 0.35 } },
   dreamy: { name: "Dreamy", morphs: { smile: 0.35, blinkL: 0.34, blinkR: 0.34, browUp: 0.3 } },
   wonder: { name: "Wonder", morphs: { mouthOpen: 0.3, browUp: 0.8, wide: 0.55, smile: 0.35 } },

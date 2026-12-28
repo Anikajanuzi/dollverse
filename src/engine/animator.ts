@@ -18,6 +18,8 @@ export class Animator {
   shoes = { heel: 0, lift: 0 };
   /** Degrees the arms must stay clear of a wide skirt. */
   clear = 0;
+  /** Resting eyelid droop that belongs to a world's doll style. */
+  lids = 0;
   carry = false;
   grip = false;
   /** Viewer direction in doll space, -1..1, so the doll can look back at you. */
@@ -158,7 +160,7 @@ export class Animator {
     for (const n of FACE) { const v = this.faceNow[n] ?? 0; this.faceNow[n] = v + ((want[n] ?? 0) - v) * (1 - Math.exp(-dt * 8)); }
     for (const n of FACE) this.morphs[n] = this.faceNow[n];
     this.morphs.smile += 0.05 * Math.sin(t * 0.6);
-    this.morphs.blinkL = Math.max(this.morphs.blinkL, lid); this.morphs.blinkR = Math.max(this.morphs.blinkR, lid);
+    this.morphs.blinkL = Math.max(this.morphs.blinkL, lid, this.lids); this.morphs.blinkR = Math.max(this.morphs.blinkR, lid, this.lids);
   }
   outYaw = 0;
   private headLook = new THREE.Vector2();

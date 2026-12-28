@@ -746,7 +746,7 @@ def _():
 # ================================================================ FASHION DISTRICT
 @garment("baby-tee")
 def _():
-    b = Shell(above(1.105), scoop(0.085, 0.075, 0.035), arms_to(0.34), offset=0.005, relax=9)
+    b = Shell(above(1.105), scoop(0.085, 0.075, 0.035), arms_to(0.34), offset=0.007, relax=12).drape(0.05, gravity=0.8, frames=20, bend=1.5)
     ms = [b.mesh("tee", "cotton", 0)]
     ms += [piping("rib", l, 0.0026, "cotton", 1) for l in b.loops()]
     # rhinestone star on the chest
@@ -764,7 +764,7 @@ def _():
 
 @garment("ribbed-turtleneck")
 def _():
-    b = Shell(above(1.04), below(1.505), lambda x, y, z, a: 1.9 - a, offset=0.0042, relax=6)
+    b = Shell(above(1.04), below(1.505), lambda x, y, z, a: 1.9 - a, offset=0.005, relax=8).drape(0.035, gravity=0.6, frames=16, bend=2.0)
     ms = [b.mesh("knit", "knit", 0)]
     c = Shell(above(1.452), below(1.50), no_arms(0.0), offset=0.0085, relax=8)
     ms.append(c.mesh("collar", "knit", 0))
@@ -777,7 +777,7 @@ def _():
         k = z > 0.0
         w = 0.125 - np.maximum(y - 1.28, 0) * 0.62
         return np.where(k, np.minimum((w - np.abs(x)) * 1.0, 1.462 - y), np.maximum(1.235 - y, np.minimum(y - 1.445, 1.468 - y)))
-    b = Shell(above(1.115), h, no_arms(0.0), offset=0.0048, relax=8)
+    b = Shell(above(1.115), h, no_arms(0.0), offset=0.006, relax=10).drape(0.01, gravity=0.4, frames=14, bend=2.0)
     ms = [b.mesh("halter", "sequin", 0)] + [piping("edge", l, 0.0024, "satin", 2) for l in b.loops()]
     return ms, {"hide": [torso(1.15, 1.21)]}
 
@@ -785,7 +785,7 @@ def _():
 def pants(name, kind, waist, hem, off, flare=0.0, fit=0.0, knee=0.50, relax=10, zone=0, baggy=0.0):
     def o(x, y, z, a):
         return off + fit * smooth(0.9, 0.7, y) + baggy * smooth(0.88, 0.7, y)
-    b = Shell(below(waist), above(hem), legs_only, offset=o, relax=relax)
+    b = Shell(below(waist), above(hem), legs_only, offset=o, relax=relax).drape(0.035 + baggy * 3, gravity=0.8, frames=20, bend=2.5, stiff=16)
     s = np.sign(b.base[:, 0])
     hip, kn, an = J("upperLegL"), J("lowerLegL"), J("footL")
     y = b.base[:, 1]
@@ -858,7 +858,7 @@ def _():
 
 @garment("plaid-mini")
 def _():
-    sk = skirt("mini", "wool", 1.055, 0.735, 0.07, folds=22, fold=0.010, rows=16, n=198, power=0.9, legs=0.72, clear=0.008, sway=0.5, extras={"pattern": "plaid"})
+    sk = skirt("mini", "wool", 1.055, 0.735, 0.085, folds=18, fold=0.013, rows=18, n=198, drape={"bend": 1.5, "under": 0.75, "frames": 18}, power=0.9, legs=0.72, clear=0.008, sway=0.5, extras={"pattern": "plaid"})
     return [sk] + belt(1.05, 0.011, "leather", 1, 0.0135), {"hide": [torso(0.80, 1.03)]}
 
 
@@ -869,8 +869,8 @@ def _():
         bib = np.minimum(1.285 - y, 0.088 - np.abs(x) + np.maximum(1.20 - y, 0) * 3)
         strap = np.minimum(0.013 - np.abs(np.abs(x) - 0.074), 1.468 - y)
         return np.maximum(np.where(z > 0.0, bib, 1.17 - y), strap)
-    b = Shell(above(1.07), top, no_arms(-0.02), offset=0.0105, relax=10)
-    sk = skirt("skirt", "wool", 1.085, 0.72, 0.075, folds=20, fold=0.009, rows=17, n=180, power=0.9, legs=0.72, clear=0.011, sway=0.5, extras={"pattern": "plaid"})
+    b = Shell(above(1.07), top, no_arms(-0.02), offset=0.0105, relax=14).drape(-0.01, gravity=0.2, frames=12, bend=4.0, gap=0.009)
+    sk = skirt("skirt", "wool", 1.085, 0.72, 0.09, folds=16, fold=0.013, rows=18, n=180, drape={"bend": 1.5, "under": 0.75, "frames": 18}, power=0.9, legs=0.72, clear=0.011, sway=0.5, extras={"pattern": "plaid"})
     ms = [b.mesh("bib", "wool", 0, extras={"pattern": "plaid"}), sk] + [piping("edge", l, 0.0026, "satin", 1) for l in b.loops()]
     P = [sphere(np.array([s * 0.074, 1.272, ray(np.array([s * .074, 1.272, 0]), np.array([0, 0, 1.0])) + 0.014]), 0.009, 12, 8, (1, 1, .5)) for s in (1, -1)]
     ms.append(finish("buttons", *merge(P), "gold", 2))
@@ -883,7 +883,7 @@ def jacket_open(w0, w1, y0=1.08, y1=1.46):
 
 @garment("plaid-blazer")
 def _():
-    b = Shell(above(1.03), jacket_open(0.012, 0.062), scoop(0.066, 0.05, 0.022), arms_to(1.88), offset=lambda x, y, z, a: 0.0145 + 0.004 * smooth(0, 1.8, a), relax=16, thick=0.005)
+    b = Shell(above(1.03), jacket_open(0.012, 0.062), scoop(0.066, 0.05, 0.022), arms_to(1.88), offset=lambda x, y, z, a: 0.0145 + 0.004 * smooth(0, 1.8, a), relax=20, thick=0.005).drape(0.03, gravity=0.7, frames=18, bend=6.0, stiff=20, gap=0.012)
     ms = [b.mesh("blazer", "wool", 0, extras={"pattern": "plaid"})]
     lp = max(b.loops(), key=lambda l: len(l["p"]))
     ms.append(piping("edge", lp, 0.0036, "satin", 1))

@@ -49,10 +49,16 @@ HAIR_Y = 1.704  # where the hairline crosses the middle of the forehead
 _front = 0.45
 
 
+_HL = [(0, _front), (18, 0.445), (36, 0.40), (50, 0.30), (60, 0.16), (68, -0.02), (75, -0.20), (84, -0.30), (100, -0.30), (118, -0.45), (145, -0.68), (180, -0.74)]
+_HL_AZ = np.linspace(0, 180, 181)
+_HL_EL = np.interp(_HL_AZ, *np.array(_HL).T)
+_HL_EL = np.convolve(np.pad(_HL_EL, 9, mode="edge"), np.hanning(21)[1:-1] / np.hanning(21).sum(), mode="valid")
+
+
 def hairline(ph):
     """Elevation of the hairline by azimuth (radians)."""
     a = np.abs((np.asarray(ph) + np.pi) % (2 * np.pi) - np.pi)
-    return np.interp(np.degrees(a), [0, 25, 50, 68, 85, 100, 120, 150, 180], [_front, 0.43, 0.34, 0.22, 0.05, -0.14, -0.45, -0.68, -0.72])
+    return np.interp(np.degrees(a), _HL_AZ, _HL_EL)
 
 
 def cap(off=0.0006):
@@ -190,12 +196,14 @@ def loose(st, length, layers=2, top=0.012, seed=1, **kw):
             st.add(comb(side, length, layer=j, off=top * (1 - 0.45 * j), seed=seed + 10 * j + (side > 0), **kw))
 
 
-def swept_back(st, side, tgt, off=0.013, n=52, clump=0.0018, seed=5, e1=2.2, lift=0.008, v1=0.62):
+def swept_back(st, side, tgt, off=0.015, n=52, clump=0.0022, seed=5, e1=2.2, lift=0.012, v1=0.62):
     """Front hair combed from the parting, over the ear, and round to a clasp behind."""
+    n0 = int(n * 0.55)  # strands rooted along the hairline from the ear up, then along the parting
+    az = np.radians(np.linspace(80, 1.5, n0)) * side
+    e = _front + (e1 - _front) * np.linspace(0, 1, n - n0 + 1)[1:]
+    a = np.r_[direction(az, hairline(az)), np.stack([np.full(len(e), 0.004 * side), np.sin(e), np.cos(e)], 1)]
     q = np.linspace(0, 1, n)
-    e = _front + (e1 - _front) * q
-    a = np.stack([np.full(n, 0.004 * side), np.sin(e), np.cos(e)], 1)
-    w = direction(np.radians(88 + 72 * q ** 0.8) * side, -0.03 + 0.48 * q)
+    w = direction(np.radians(104 + 58 * q ** 0.9) * side, -0.02 + 0.62 * q)
     k = 18
     t = np.linspace(0, 1, k)
     d = np.concatenate([arcs(a, w, t), arcs(w, np.tile(tgt / np.linalg.norm(tgt), (n, 1)), t)[:, 1:]], 1)
@@ -207,9 +215,7 @@ def swept_back(st, side, tgt, off=0.013, n=52, clump=0.0018, seed=5, e1=2.2, lif
     edge = smooth(-0.02, 0.07, q)[:, None]
     o = 0.0012 + (off * smooth(0, 0.10, T) + lift * np.sin(T * np.pi)) * (0.25 + 0.75 * edge) * (1 - 0.75 * smooth(0.62, 1, T)) + clump * g[:, None] * smooth(0.04, 0.3, T) * (1 - smooth(0.9, 1, T))
     L = on_scalp(d, o)
-    hem = on_scalp(d[:1], np.zeros_like(o[:1]))  # tuck the lower edge against the head
-    hem[..., 1] += 0.004
-    st.add(sheet(np.concatenate([hem, L]), v1=v1, flip=side > 0))
+    st.add(sheet(L, v1=v1, flip=side > 0))
 
 
 def gathered(st, tgt, off=0.010, lift=0.006, n=110, clump=0.0014, seed=2):

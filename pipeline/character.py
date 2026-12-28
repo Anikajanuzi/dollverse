@@ -6,7 +6,7 @@ from scipy.interpolate import interp1d
 from scipy.ndimage import gaussian_filter1d
 
 from gltfio import Mesh, join, normals, write_glb
-from mhbase import (BASE_VT, BI, BONE_NAMES, COV, EYE_C, EYE_R, MOUTH_C, SKIN, V, VM, both, district, eye_growth, head_morphs, shape_morphs,
+from mhbase import (BASE_VT, BI, BONE_NAMES, COV, EYE_C, EYE_R, MOUTH_C, SKIN, V, VM, both, district, district_eye, eye_growth, head_morphs, shape_morphs,
                     smooth, target, triangles)
 
 # front-projection window used by the face shader: x in [-W/2, W/2], y in [Y0, Y0+H]
@@ -57,8 +57,8 @@ def build_mesh():
 def teeth():
     """A single clean, softly curved upper row, set well behind the lips."""
     u, v = np.meshgrid(np.linspace(-1, 1, 25), np.linspace(0, 1, 6), indexing="ij")
-    x = 0.0195 * u
-    p = np.stack([x, MOUTH_C[1] + 0.0065 - 0.0085 * v + 0.0018 * u ** 2, MOUTH_C[2] - 0.0085 - 0.013 * u ** 2 - 0.0012 * v], -1).reshape(-1, 3)
+    x = 0.0150 * u
+    p = np.stack([x, MOUTH_C[1] + 0.0085 - 0.0072 * v + 0.0016 * u ** 2, MOUTH_C[2] - 0.0115 - 0.012 * u ** 2 - 0.0008 * v], -1).reshape(-1, 3)
     from geom import grid_tris
     return Mesh("teeth", p, grid_tris(25, 6)[:, ::-1], "head", material="teeth", morphs={"district": district(p)})
 
@@ -75,7 +75,7 @@ def eye(s, HM):
     i, j = np.meshgrid(np.arange(nu), np.arange(nv - 1), indexing="ij")
     q = np.stack([idx[i, j], idx[i, j + 1], idx[(i + 1) % nu, j + 1], idx[(i + 1) % nu, j]], -1).reshape(-1, 4)
     t = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
-    m = {"district": district(p)}
+    m = {"district": district_eye(p, s)}
     m["f_eyeSize"] = (p - c) * eye_growth(0.6 * both("eyes/{}-eye-scale-incr"))
     return Mesh(f"eye_{s}", p, t, "head", uv=(p - c)[:, :2] / EYE_R, n=d, material="eye", morphs=m)
 
@@ -107,21 +107,23 @@ def lashes(HM):
     # liner: ribbon hugging the upper lid, thickening into a soft wing
     xs = np.linspace(-0.96, 1, 28)
     e = _lid(up, xs)
-    th = (0.0011 + 0.0016 * smooth(-1, 0.9, xs))[:, None]
+    th = (0.0013 + 0.0020 * smooth(-1, 0.9, xs))[:, None]
     o = e + outward(e) * 0.0016 + np.stack([np.zeros(28), th[:, 0], np.zeros(28)], 1)
     wing = smooth(0.8, 1, xs)[:, None]
-    o += wing * np.array([0.004, 0.0022, -0.0012])
+    o += wing * np.array([0.0055, 0.0032, -0.0016])
     k = np.arange(27)
     add(np.concatenate([e + outward(e) * 0.0004 - [0, 0.0010, 0], o]), np.concatenate([np.stack([k, k + 1, k + 29], 1), np.stack([k, k + 29, k + 28], 1)]))
     # tapered lashes
-    for ids, n, L0, L1, sgn in ((up, 46, 0.0030, 0.0082, 1), (lo, 0, 0.0012, 0.0024, -1)):
+    for ids, n, L0, L1, sgn in ((up, 40, 0.0050, 0.0125, 1), (lo, 0, 0.0012, 0.0024, -1)):
         for i, x in enumerate(np.linspace(-0.78 if sgn > 0 else -0.4, 0.97, n)):
             r = _lid(ids, np.array([x]))
             o = outward(r)[0]
-            ln = L0 + (L1 - L0) * smooth(-0.8, 0.8, x)
-            side = np.array([0.00042 if sgn > 0 else 0.00035, 0, 0])
+            m3 = i % 3 - 1  # threes lean together into soft points
+            ln = (L0 + (L1 - L0) * smooth(-0.8, 0.8, x)) * (1.0 if m3 == 0 else 0.80)
+            lean = np.array([-m3 * 0.30, 0, 0])
+            side = np.array([0.00062 if sgn > 0 else 0.00035, 0, 0])
             d0 = o * [0.3, 0.3, 1.0] + [0.25 * x + 0.1, 0.25 * sgn, 0]
-            d1 = np.array([0.55 * x + 0.15, 1.1 * sgn, 0.25])
+            d1 = np.array([0.55 * x + 0.15, 1.1 * sgn, 0.25]) + lean
             pts = [r[0] + o * 0.0014]
             for q in range(3):
                 pts.append(pts[-1] + (d0 * (1 - q / 2) + d1 * (q / 2)) / 1.1 * ln / 3)
