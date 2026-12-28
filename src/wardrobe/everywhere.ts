@@ -2,6 +2,7 @@ import type { Collection, GarmentDef } from "./types";
 
 /** Pieces that belong to the doll rather than to a world: they are in the wardrobe of every universe. */
 export const everywhereCollections: Collection[] = [
+  { id: "ribbon-box", name: "Ribbon Box", story: "For the hair. Wear them with a hat or a crown too." },
   { id: "spectacles", name: "Spectacles", story: "Clear lenses for seeing the world properly. Tint them if you like." },
   { id: "piercings", name: "Piercings", story: "Wear as many together as you want." },
 ];
@@ -12,7 +13,13 @@ const G = (id: string, name: string, slot: GarmentDef["slot"], blurb: string, zo
 };
 const SILVER = "#e4e8f0", GOLD = "#f0cf78", CLEAR = "#ffffff";
 
+const clip = (id: string, name: string, blurb: string, zones: string[], colors: string[], more: Partial<GarmentDef> = {}): GarmentDef =>
+  ({ id, name, slot: "clip", category: "accessories", collection: "ribbon-box", blurb, zones, colors, ...more });
+
 export const everywhereGarments: GarmentDef[] = [
+  clip("velvet-bow", "Big velvet bow", "Tied at the back, with two long tails.", ["Velvet", "Stone"], ["#c23a6a", "#ffffff"]),
+  clip("side-bow", "Side bow", "Small, neat, a little off-centre.", ["Satin", "Pearl"], ["#ff9ccf", "#fff6ee"]),
+  clip("butterfly-pins", "Butterfly pins", "Five butterflies that decided to stay.", ["Wings", "Bodies"], ["#8fc8ff", "#f0cf78"], { patternable: false }),
   G("swirl-rectangles", "Silver swirls", "face", "Slim silver rectangles, with scrolls and gems along the arms.", ["Frame", "Gems", "Lens"], [SILVER, "#9b6be8", CLEAR]),
   G("round-wires", "Round wires", "face", "For the one who always knows the answer.", ["Frame", "Arms", "Lens"], [GOLD, GOLD, CLEAR]),
   G("cat-eyes", "Cat eyes", "face", "Winged corners, three little stones.", ["Frame", "Arms", "Lens"], ["#b3202f", "#8a1f3a", CLEAR]),

@@ -1158,3 +1158,4 @@ def build(out, only=None):
 
 
 import jewels  # noqa: E402,F401  registers eyewear and piercings
+import trinkets  # noqa: E402,F401  registers accessories

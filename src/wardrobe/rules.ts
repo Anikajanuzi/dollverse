@@ -33,5 +33,5 @@ export function defaultItem(def: GarmentDef): WornItem {
 export const LAYER: Record<Slot, number> = {
   legs: 1, top: 2, dress: 3, bottom: 3, shoes: 2.5, hands: 2, outer: 5,
   neck: 9, ears: 9, bag: 9, head: 9, face: 9, fantasy: 9, held: 9,
-  helix: 9, nose: 8, septum: 8, brow: 8, lip: 8, navel: 1.5, // the navel is skin: any garment over it wins
+  helix: 9, nose: 8, septum: 8, brow: 8, lip: 8, navel: 1.5, clip: 8, scarf: 9, waist: 4, wrist: 8, back: 9, // the navel is skin: any garment over it wins
 };

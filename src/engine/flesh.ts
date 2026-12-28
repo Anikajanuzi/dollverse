@@ -115,7 +115,7 @@ export function makeEye(side: 1 | -1) {
 /** Sculpted-lock hair with the glossy double highlight of early CG films. */
 export function makeHair(shared: SharedUniforms, hull: HairCollider["uniforms"]) {
   const u = { ...shared, ...hull, ...makeHide(), uWing: { value: 0 }, uTip: { value: new THREE.Color("#fff") }, uReveal: { value: 3 }, uRevealColor: { value: new THREE.Color("#fff2b0") } };
-  const m = new THREE.MeshPhysicalMaterial({ roughness: 0.52, envMapIntensity: 0.35, side: THREE.DoubleSide });
+  const m = new THREE.MeshPhysicalMaterial({ roughness: 0.52, envMapIntensity: 0.35, side: THREE.DoubleSide, alphaToCoverage: true });
   m.defines = { ...m.defines, HAS_SWAY: "", HAS_LOCK: "" };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -124,7 +124,11 @@ export function makeHair(shared: SharedUniforms, hull: HairCollider["uniforms"])
       .replace("#include <common>", "#include <common>\n" + FRAG_PARS + "varying float vLock; varying vec3 vFlow; uniform vec3 uTip; uniform float uReveal; uniform vec3 uRevealColor; float strand; vec3 hairT;")
       .replace("#include <color_fragment>", /* glsl */ `
         if (hidden() || vRest.y > uReveal) discard;
-        if (vUv2.y < .024) { float rt = vUv2.y / .024; if (vn(vec2(vUv2.x * 11., 3.)) * .7 + vn(vec2(vUv2.x * 27., 9.)) * .3 > rt * 1.25 + .12) discard; }  // baby hairs, not a hard edge
+        float root = 1.;
+        if (vUv2.y < .075) {  // single fine hairs thicken into the mass: no edge anywhere
+          float rt = vUv2.y / .075, x = vUv2.x + rt * .15;
+          float hair = vn(vec2(x * 9., 3.)) * .45 + vn(vec2(x * 23., 9.)) * .35 + vn(vec2(x * 47., 5.)) * .2;
+          root = smoothstep(hair * .85 - .10, hair * .85 + .30, rt); if (root < .02) discard; }
         { float x = vUv2.x, w = fwidth(x);                       // x: centimetres across the strands
           float f1 = vn(vec2(x * 5., vUv2.y * 1.6)), f2 = vn(vec2(x * 13. + 7., vUv2.y * 2.4)), f3 = vn(vec2(x * 31. + 3., vUv2.y * 3.2));
           float clump = vn(vec2(x * 1.3, vUv2.y * .9 + 5.));
@@ -133,7 +137,7 @@ export function makeHair(shared: SharedUniforms, hull: HairCollider["uniforms"])
           float len = smoothstep(.25, 1., vUv2.y); vec3 c = mix(diffuseColor.rgb, uTip, len * .8);
           float dark = clamp((.52 - strand) * 1.5 + (.5 - clump) * .55, 0., 1.);
           c = mix(c * (.88 + .30 * strand), c * c * .62 + c * .08, dark);
-          c *= mix(.42, 1., vLock) * mix(.80, 1., smoothstep(0., .10, vUv2.y)); if (!gl_FrontFacing) c *= .5; diffuseColor.rgb = c; }`)
+          c *= mix(.42, 1., vLock) * mix(.80, 1., smoothstep(0., .10, vUv2.y)); if (!gl_FrontFacing) c *= .5; diffuseColor.rgb = c; diffuseColor.a = root; }`)
       .replace("#include <normal_fragment_maps>", /* glsl */ `
         { vec3 t = vFlow - normal * dot(vFlow, normal); hairT = length(t) > 1e-4 ? normalize(t) : vec3(0., 1., 0.); }`)
       .replace("#include <lights_fragment_end>", /* glsl */ `#include <lights_fragment_end>

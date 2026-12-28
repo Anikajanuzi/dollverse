@@ -47,6 +47,7 @@ def scalp(ph, el, off=0.0):
 
 HAIR_Y = 1.704  # where the hairline crosses the middle of the forehead
 _front = 0.45
+_part = 0.425  # the parting starts at the peak of the hairline
 
 
 _HL = [(0, _front), (18, 0.445), (36, 0.40), (50, 0.30), (60, 0.16), (68, -0.02), (75, -0.20), (84, -0.30), (100, -0.30), (118, -0.45), (145, -0.68), (180, -0.74)]
@@ -58,7 +59,10 @@ _HL_EL = np.convolve(np.pad(_HL_EL, 9, mode="edge"), np.hanning(21)[1:-1] / np.h
 def hairline(ph):
     """Elevation of the hairline by azimuth (radians)."""
     a = np.abs((np.asarray(ph) + np.pi) % (2 * np.pi) - np.pi)
-    return np.interp(np.degrees(a), _HL_AZ, _HL_EL)
+    d = np.degrees(a)
+    s = np.degrees((np.asarray(ph) + np.pi) % (2 * np.pi) - np.pi)
+    grow = 0.010 * np.sin(s * 0.31 + 1) + 0.007 * np.sin(s * 0.73) + 0.005 * np.sin(s * 1.37 + 2)  # it never grows in a ruled line
+    return np.interp(d, _HL_AZ, _HL_EL) - 0.030 * np.exp(-(d / 9) ** 2) - 0.035 * np.exp(-((d - 57) / 9) ** 2) + grow * smooth(78, 60, d)
 
 
 def cap(off=0.0006):
@@ -67,9 +71,9 @@ def cap(off=0.0006):
     ph = np.linspace(0, 2 * np.pi, nu, endpoint=False)
     t = np.linspace(0, 1, nv)
     PH, TT = np.meshgrid(ph, t, indexing="ij")
-    el = np.pi / 2 - (np.pi / 2 - hairline(PH) - 0.055) * TT
+    el = np.pi / 2 - (np.pi / 2 - hairline(PH) - 0.022) * TT
     p = scalp(PH, el, off * (1 - smooth(0.85, 1.0, TT))).reshape(-1, 3)
-    uv = np.stack([PH * 9, TT * 0.7], -1).reshape(-1, 2)
+    uv = np.stack([PH * 9, np.minimum((1 - TT) * 1.2, 0.30)], -1).reshape(-1, 2)
     return p, grid_tris(nu, nv, True)[:, ::-1], uv
 
 
@@ -141,7 +145,9 @@ def sheet(L, v0=0.0, v1=1.0, flip=False, wrap=False, shade=1.0):
     n, m = L.shape[:2]
     k = int(np.argmax(np.linalg.norm(np.diff(L, axis=0), axis=2).sum(0)))
     u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L[:, k], axis=0), axis=1))] * 100
-    uv = np.stack([np.repeat(u, m), np.tile(np.linspace(v0, v1, m), n)], 1)
+    # v0 may differ per line: a parting is crisp, a forehead fades out in fine hairs
+    vv = np.broadcast_to(np.asarray(v0, float), n)[:, None]
+    uv = np.stack([np.repeat(u, m), (vv + (v1 - vv) * np.linspace(0, 1, m)).reshape(-1)], 1)
     t = grid_tris(n, m, wrap)
     return L.reshape(-1, 3), t[:, ::-1] if flip else t, uv, shade
 
@@ -153,7 +159,7 @@ def comb(side, length, n=60, off=0.012, layer=0, seed=1, az=(118, 181), q0=0.0, 
     q0..q1: which stretch of the parting, 0 forehead .. 1 back of the crown."""
     k, m = 22, 40
     q = np.linspace(0, 1, n)
-    e = _front - 0.01 * layer + (crown - _front) * (q0 + (q1 - q0) * q)
+    e = _part - 0.01 * layer + (crown - _part) * (q0 + (q1 - q0) * q)
     a = np.stack([np.full(n, 0.012 * side), np.sin(e), np.cos(e)], 1)
     A = np.radians(az[0] + (az[1] - az[0]) * q ** 0.9) * side
     t = np.linspace(0, 1, k)
@@ -189,7 +195,7 @@ def comb(side, length, n=60, off=0.012, layer=0, seed=1, az=(118, 181), q0=0.0, 
     L = np.concatenate([c, np.stack([x, y, sg * z], -1)], 1)
     for _ in range(4):
         L[:, k - 6:k + 6] = (L[:, k - 7:k + 5] + 2 * L[:, k - 6:k + 6] + L[:, k - 5:k + 7]) / 4
-    return sheet(L, flip=side > 0, shade=1 - 0.28 * layer)
+    return sheet(L, v0=0.060, flip=side > 0, shade=1 - 0.28 * layer)
 
 
 def loose(st, length, layers=2, top=0.012, seed=1, **kw):
@@ -199,11 +205,11 @@ def loose(st, length, layers=2, top=0.012, seed=1, **kw):
             st.add(comb(side, length, layer=j, off=top * (1 - 0.45 * j), seed=seed + 10 * j + (side > 0), **kw))
 
 
-def swept_back(st, side, tgt, off=0.017, n=60, clump=0.0026, seed=5, e1=2.2, lift=0.017, v1=0.62):
+def swept_back(st, side, tgt, off=0.019, n=72, clump=0.0042, seed=5, e1=2.2, lift=0.017, v1=0.62):
     """Front hair combed from the parting, over the ear, and round to a clasp behind."""
     n0 = int(n * 0.55)  # strands rooted along the hairline from the ear up, then along the parting
     az = np.radians(np.linspace(80, 1.5, n0)) * side
-    e = _front + (e1 - _front) * np.linspace(0, 1, n - n0 + 1)[1:]
+    e = _part + (e1 - _part) * np.linspace(0, 1, n - n0 + 1)[1:]
     a = np.r_[direction(az, hairline(az)), np.stack([np.full(len(e), 0.004 * side), np.sin(e), np.cos(e)], 1)]
     q = np.linspace(0, 1, n)
     w = direction(np.radians(104 + 58 * q ** 0.9) * side, -0.02 + 0.62 * q)
@@ -218,10 +224,10 @@ def swept_back(st, side, tgt, off=0.017, n=60, clump=0.0026, seed=5, e1=2.2, lif
     edge = smooth(-0.02, 0.07, q)[:, None]
     o = 0.0012 + (off * smooth(0, 0.10, T) + lift * np.sin(T * np.pi)) * (0.25 + 0.75 * edge) * (1 - 0.75 * smooth(0.62, 1, T)) + clump * g[:, None] * smooth(0.04, 0.3, T) * (1 - smooth(0.9, 1, T))
     L = on_scalp(d, o)
-    st.add(sheet(L, v1=v1, flip=side > 0))
+    st.add(sheet(L, v0=np.r_[np.full(n0, 0.036), np.full(n - n0, 0.060)], v1=v1, flip=side > 0))
 
 
-def gathered(st, tgt, off=0.010, lift=0.006, n=110, clump=0.0014, seed=2):
+def gathered(st, tgt, off=0.012, lift=0.009, n=128, clump=0.0028, seed=2):
     """All hair combed smoothly from the hairline to one point."""
     st.add(cap())
     ph = np.linspace(0, 2 * np.pi, n, endpoint=False)
@@ -234,10 +240,10 @@ def gathered(st, tgt, off=0.010, lift=0.006, n=110, clump=0.0014, seed=2):
     st.add(sheet(np.concatenate([L, L[:1]]), v1=0.7, flip=True))
 
 
-def split_gather(st, tgt, off=0.010, lift=0.006, clump=0.0014, seed=2):
+def split_gather(st, tgt, off=0.012, lift=0.009, clump=0.0026, seed=2):
     """One side of a centre parting combed to a point (pigtails, space buns)."""
     side = np.sign(tgt[0])
-    e = np.linspace(_front, np.pi + 0.68, 46)
+    e = np.linspace(_part, np.pi + 0.68, 46)
     A = np.stack([np.full(46, 0.006 * side), np.sin(e), np.cos(e)], 1)
     az = np.radians(np.linspace(178, 1, 46)) * side
     B = direction(az, hairline(az))
@@ -247,7 +253,7 @@ def split_gather(st, tgt, off=0.010, lift=0.006, clump=0.0014, seed=2):
     d = arcs(a, np.tile(tgt / np.linalg.norm(tgt), (n, 1)), t)
     g = noise1(np.arange(n) * 0.31, seed) + 0.5 * noise1(np.arange(n) * 0.8, seed + 1)
     o = 0.0012 + off * smooth(0, 0.22, t) + lift * np.sin(t * np.pi) + clump * g[:, None] * smooth(0.04, 0.4, t)
-    st.add(sheet(on_scalp(d, o), v1=0.7, flip=side > 0))
+    st.add(sheet(on_scalp(d, o), v0=np.r_[np.full(len(A), 0.055), np.full(len(B), 0.0)], v1=0.7, flip=side > 0))
 
 
 def mass(c, r0, r1, n=44, clump=0.10, seed=4, tip=0.25, up=(0, 0, 1.0), flat=1.0, lvar=0.12, wave=0.0, wl=0.13, curl_phase=0.0):
@@ -430,6 +436,24 @@ def fringe(st, y_end=1.655, seed=5, span=54, sweep=0.16):
     st.add(sheet(L), 0.0)
 
 
+def wisps(st, seed=3, long=0.085, only=None):
+    """Loose fine locks at the temples that curl in front of the ear, and short ones along the forehead."""
+    rng = np.random.default_rng(seed)
+    s = np.linspace(0, 1, 26)
+    for sd in (1, -1):
+        for az, ln, r, out in ((66, long, 0.0042, 0.010), (71, long * 0.72, 0.0032, 0.006), (60, long * 0.50, 0.0026, 0.007)):
+            az = az + rng.uniform(-2, 2); ln = ln * rng.uniform(0.85, 1.15)
+            a = scalp(np.radians(az) * sd, hairline(np.radians(az)) + 0.10, 0.007)
+            c = a + np.stack([sd * (out * np.sin(s * np.pi * 0.9) - 0.004 * s), -ln * s, 0.010 * np.sin(s * np.pi) - 0.006 * s + 0.0045 * np.sin(s * 7 + az)], 1)
+            c[:, 0] += sd * 0.0035 * np.sin(s * 8 + az) * s
+            skin = scalp(np.arctan2(c[:, 0] - C[0], c[:, 2] - C[2]), np.arcsin(np.clip((c[:, 1] - C[1]) / np.linalg.norm(c - C, axis=1), -1, 1)), 0.0045)
+            far = np.linalg.norm(c - C, axis=1) < np.linalg.norm(skin - C, axis=1)
+            c[far] = skin[far]
+            for i in range(3):
+                c[:, i] = gaussian_filter(c[:, i], 1.2, mode="nearest")
+            st.add(lock(c, r, thick=0.55), 0.55 * s.repeat(1).mean() * 0.6)
+
+
 # ---------------------------------------------------------------- the collection
 def build(out):
     sizes = {}
@@ -445,7 +469,7 @@ def build(out):
         for j in (0, 1):  # soft lengths brought forward over the shoulder
             s.add(comb(sd, 0.42 - 0.04 * j - (0.06 if sd < 0 else 0), n=54, layer=j, seed=60 + sd + 4 * j, q0=0.30, q1=0.80, az=(96, 146), leave=(-0.16, -0.30), back=False, forward=0.030,
                        off=0.004, lift=0.0, fan=(0.074, 0.150), wave=0.015, wl=0.18, clump=0.0025, lvar=0.12, depth=0.014))
-    save(s, "storybook-waves")
+    wisps(s, 3); save(s, "storybook-waves")
 
     s = Style()  # poker-straight, part in front of the shoulders
     loose(s, 0.62, seed=12, lvar=0.02, q0=0.22, az=(104, 181), spread=0.15, lift=0.012, clump=0.0012)
@@ -469,13 +493,13 @@ def build(out):
             u = u + rng.uniform(-0.05, 0.05)
             c = fall_line(0.072 * u, (0.125 - 0.008 * row) * u, y0, ln * rng.uniform(0.82, 1.05) * (1 - 0.12 * abs(u)), ex, z0=z0)
             s.add(ringlet(c, rng.uniform(0.013, 0.0175), rng.uniform(0.040, 0.050), 0.0165, rng.uniform(0, 6), shade=1 - 0.2 * row, dirn=1 if u > 0 else -1))
-    save(s, "royal-ringlets")
+    wisps(s, 5, 0.10); save(s, "royal-ringlets")
 
     d = np.array([0, 0.62, -0.78])
-    s = Style(); gathered(s, d); c = scalp(np.pi, np.arcsin(0.62), 0.030); knot(s, c, 0.040, d); save(s, "prima-bun", [tie(c - d * 0.022, d, 0.0055, 0.035)])
+    s = Style(); gathered(s, d); c = scalp(np.pi, np.arcsin(0.62), 0.030); knot(s, c, 0.040, d); wisps(s, 7, 0.06); save(s, "prima-bun", [tie(c - d * 0.022, d, 0.0055, 0.035)])
 
     d = np.array([0, 0.80, -0.60])
-    s = Style(); gathered(s, d); c = scalp(np.pi, np.arcsin(0.80), 0.012); tail(s, c, d, 0.58, R=0.038, wave=0.012); save(s, "star-ponytail", [tie(c + d * 0.012, d, 0.007, 0.018)])
+    s = Style(); gathered(s, d); c = scalp(np.pi, np.arcsin(0.80), 0.012); tail(s, c, d, 0.58, R=0.038, wave=0.012); wisps(s, 8, 0.09); save(s, "star-ponytail", [tie(c + d * 0.012, d, 0.007, 0.018)])
 
     s = Style()  # braid over the shoulder
     d = np.array([0.35, -0.35, -0.87]); gathered(s, d, off=0.012, lift=0.010)
@@ -495,7 +519,7 @@ def build(out):
     q = cs[-1] + np.stack([0 * k[:20], -np.linspace(0, 0.07, 20), 0 * k[:20]], 1)
     for j in range(5):
         s.add(lock(q + np.array([np.cos(j * 1.25), 0, np.sin(j * 1.25)]) * np.linspace(0.002, 0.007, 20)[:, None], 0.007, thick=0.6), 0.9)
-    save(s, "woodland-braid", [tie(cs[-1], np.array([0, -1.0, 0]), 0.0045, 0.0085)])
+    wisps(s, 9, 0.095); save(s, "woodland-braid", [tie(cs[-1], np.array([0, -1.0, 0]), 0.0045, 0.0085)])
 
     s = Style()  # rounded coils
     s.add(cap(0.026))
@@ -524,7 +548,7 @@ def build(out):
         c = scalp(np.arctan2(dd[0], dd[2]), np.arcsin(dd[1]), 0.026)
         knot(s, c, 0.036, dd, seed=9)
         acc.append(tie(c - dd * 0.02, dd, 0.005, 0.030))
-    save(s, "space-buns", acc)
+    wisps(s, 10, 0.10); save(s, "space-buns", acc)
 
     s = Style()  # wavy pigtails
     d1 = np.array([0.93, 0.12, -0.34]); d1 /= np.linalg.norm(d1)

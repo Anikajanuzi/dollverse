@@ -12,7 +12,7 @@ interface Worn { id: string; slot: Slot; model: Model; group: THREE.Group; fabri
 const VARIANT = new Set(["satin", "cotton", "knit", "velvet", "wool", "vinyl", "leather", "brocade", "sequin", "denim"]);
 
 /** Too small, or too high, for hair to rest on. */
-const SMALL = new Set<Slot>(["face", "helix", "nose", "septum", "brow", "lip", "navel"]);
+const SMALL = new Set<Slot>(["face", "helix", "nose", "septum", "brow", "lip", "navel", "clip", "waist", "wrist"]);
 
 /** Some pieces could not be loaded; everything else is on. */
 export class MissingPieces extends Error { constructor(readonly ids: string[]) { super(`could not load ${ids.join(", ")}`); } }
@@ -207,7 +207,7 @@ export class Doll {
     if (!this.hair) return;
     const hat = this.worn.get("head")?.model.meta.hat;
     const buns = ["prima-bun", "space-buns", "star-ponytail"].includes(this.hair.id);
-    setHide(this.hair.mat.u, hat ? [{ y: [buns ? 1.735 : 1.76, 3], arm: [-9, 9] }] : []);
+    setHide(this.hair.mat.u, hat ? [{ y: [hat > 1 ? hat : buns ? 1.735 : 1.76, 3], arm: [-9, 9] }] : []);
   }
 
   slotOf(name: string) { for (const [s, w] of this.worn) if (w.id === name) return s; return null; }
@@ -217,7 +217,7 @@ export class Doll {
     an.update(dt);
     this.root.position.set(an.root.x, an.root.y, an.root.z); this.root.rotation.y = an.outYaw;
     this.root.updateMatrixWorld(true);
-    this.collider.update(this.root, [this.bodyGeo, ...[...this.worn.values()].filter((w) => w.slot !== "fantasy" && w.slot !== "held" && w.slot !== "bag" && !SMALL.has(w.slot)).flatMap((w) => w.fabrics.map((f) => f.part.geometry))]);
+    this.collider.update(this.root, [this.bodyGeo, ...[...this.worn.values()].filter((w) => w.slot !== "fantasy" && w.slot !== "held" && w.slot !== "bag" && w.id !== "wishing-stars" && !SMALL.has(w.slot)).flatMap((w) => w.fabrics.map((f) => f.part.geometry))]);
     for (const k of new Set([...Object.keys(this.style), ...Object.keys(this.styleTarget)])) {
       const v = this.style[k] ?? 0, g = this.styleTarget[k] ?? 0; this.style[k] = Math.abs(g - v) < 1e-3 ? g : v + (g - v) * (1 - Math.exp(-dt * 5));
     }
