@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { sound } from "@/audio/sound";
-import { BROWS, EYES, FACE_SLIDERS, HAIR_NAMES, HAIRS, LIPS, SHADOWS, SHAPES, SKINS } from "@/core/looks";
+import { BROWS, EYES, FACE_SLIDERS, DEFAULT_LOOK, HAIR_NAMES, HAIRS, LIPS, MAKEUP_LOOKS, SHADOWS, SHAPES, SKINS } from "@/core/looks";
 import type { Pattern } from "@/core/types";
 import { EXPRESSIONS, POSES } from "@/engine/poses";
 import { useDoll, useGame, useOutfit } from "@/state/game";
@@ -58,9 +58,9 @@ type Part = "skin" | "hair" | "eyes" | "face" | "makeup" | "magic";
 export function Creator({ world, director }: { world: Universe; director: DirectorRef }) {
   const doll = useDoll(), { editLook, renameDoll } = useGame.getState(), [part, setPart] = useState<Part>("hair");
   if (!doll) return null;
-  const l = doll.look, m = l.makeup, edit = (k: string) => (p: Parameters<typeof editLook>[0]) => editLook(p, k);
+  const l = doll.look, m = { ...DEFAULT_LOOK.makeup, ...l.makeup }, edit = (k: string) => (p: Parameters<typeof editLook>[0]) => editLook(p, k);
   const pick = (p: Part) => { setPart(p); if (director.current) director.current.zoom = p === "skin" ? 0 : p === "hair" ? 0.7 : 1; };
-  const S = (label: string, key: "lipsAmount" | "gloss" | "shadowAmount" | "shimmer" | "blushAmount" | "liner" | "browBold" | "freckles") => <Slider label={label} value={m[key]} onChange={(v) => edit(key)({ makeup: { [key]: v } })} />;
+  const S = (label: string, key: "lipsAmount" | "gloss" | "shadowAmount" | "shimmer" | "blushAmount" | "liner" | "browBold" | "freckles" | "shadow2Amount" | "glow" | "ombre") => <Slider label={label} value={m[key]} onChange={(v) => edit(key)({ makeup: { [key]: v } })} />;
   return (
     <>
       <Tabs label="What to change" value={part} onPick={pick} items={[{ id: "hair", name: "Hair" }, { id: "eyes", name: "Eyes" }, { id: "face", name: "Face" }, { id: "makeup", name: "Make-up" }, { id: "skin", name: "Skin & shape" }, { id: "magic", name: "Magic" }]} />
@@ -73,14 +73,18 @@ export function Creator({ world, director }: { world: Universe; director: Direct
         {part === "eyes" && <>
           <Swatches label="Eye colour" colors={EYES} value={l.eyeColor} onPick={(c, t) => edit("eye")(t ? { eyeColor: c, eyeColor2: t } : { eyeColor: c })} />
           <Swatches label="Inner glow" colors={EYES.map((e) => e[1])} value={l.eyeColor2} onPick={(c) => edit("eye2")({ eyeColor2: c })} />
-          <div className="fabrics" role="group" aria-label="Pupils">{(["round", "star", "heart"] as const).map((p) => <button type="button" key={p} aria-pressed={l.pupil === p} onClick={() => editLook({ pupil: p })}>{{ round: "Round", star: "Star", heart: "Heart" }[p]} pupils</button>)}</div>
+          <Swatches label="Her other eye" colors={EYES} value={l.otherEye?.[0] ?? ""} onPick={(c, t) => edit("other")({ otherEye: [c, t ?? c] })} />
+          <div className="fabrics"><button type="button" aria-pressed={!l.otherEye} onClick={() => editLook({ otherEye: null })}>Matching eyes</button></div>
+          <div className="fabrics" role="group" aria-label="Pupils">{(["round", "star", "heart", "cat", "flower"] as const).map((p) => <button type="button" key={p} aria-pressed={l.pupil === p} onClick={() => editLook({ pupil: p })}>{{ round: "Round", star: "Star", heart: "Heart", cat: "Cat", flower: "Flower" }[p]} pupils</button>)}</div>
         </>}
         {part === "face" && FACE_SLIDERS.map((f) => <Slider key={f.key} label={f.name} min={f.min} max={1} value={l.face[f.key] ?? 0} onChange={(v) => edit(f.key)({ face: { [f.key]: v } })} />)}
         {part === "makeup" && <>
-          <Swatches label="Lips" colors={LIPS} value={m.lips} onPick={(c) => edit("lips")({ makeup: { lips: c } })} />{S("Lip colour", "lipsAmount")}{S("Gloss", "gloss")}
-          <Swatches label="Eyeshadow" colors={SHADOWS} value={m.shadow} onPick={(c) => edit("shadow")({ makeup: { shadow: c } })} />{S("Eyeshadow strength", "shadowAmount")}{S("Shimmer", "shimmer")}{S("Eyeliner", "liner")}
+          <h3>Whole looks</h3><ul className="rail">{MAKEUP_LOOKS.map((k) => <li key={k.id}><button type="button" className="piece" aria-pressed={Object.entries(k.makeup).every(([a, b]) => m[a as keyof typeof m] === b)} onClick={() => { sound.play("sparkle"); editLook({ makeup: k.makeup }); }}><img src={art(`makeup-${k.id}`)} alt="" /><span>{k.name}</span></button></li>)}</ul>
+          <Swatches label="Lips" colors={LIPS} value={m.lips} onPick={(c) => edit("lips")({ makeup: { lips: c } })} />{S("Lip colour", "lipsAmount")}{S("Gloss", "gloss")}{S("Darker edges", "ombre")}
+          <Swatches label="Eyeshadow" colors={SHADOWS} value={m.shadow} onPick={(c) => edit("shadow")({ makeup: { shadow: c } })} />{S("Eyeshadow strength", "shadowAmount")}<Swatches label="Outer corner" colors={SHADOWS} value={m.shadow2Amount ? m.shadow2 : ""} onPick={(c) => edit("shadow2")({ makeup: { shadow2: c, shadow2Amount: m.shadow2Amount || 1 } })} />{S("Outer corner strength", "shadow2Amount")}{S("Shimmer", "shimmer")}{S("Eyeliner", "liner")}
           <label className="check"><input type="checkbox" checked={m.dramatic} onChange={(e) => editLook({ makeup: { dramatic: e.target.checked } })} /> Winged shadow up to the brow</label>
-          <Swatches label="Blush" colors={["#e8788a", "#f58fb4", "#e8705a", "#c0506a", "#a8583f", "#b06ad8"]} value={m.blush} onPick={(c) => edit("blush")({ makeup: { blush: c } })} />{S("Blush strength", "blushAmount")}
+          <Swatches label="Blush" colors={["#e8788a", "#f58fb4", "#e8705a", "#c0506a", "#a8583f", "#b06ad8"]} value={m.blush} onPick={(c) => edit("blush")({ makeup: { blush: c } })} />{S("Blush strength", "blushAmount")}{S("Highlighter", "glow")}
+          <Swatches label="Lashes" colors={["#120a0e", "#5a3216", "#4a2a8a", "#2a5fc0", "#e0457b", "#dcecff", "#e8c060"]} value={m.lash} onPick={(c) => edit("lash")({ makeup: { lash: c } })} />
           <Swatches label="Brows" colors={BROWS} value={m.brow} onPick={(c) => edit("brow")({ makeup: { brow: c } })} />{S("Brow thickness", "browBold")}{S("Freckles", "freckles")}
         </>}
         {part === "skin" && <>
@@ -92,7 +96,7 @@ export function Creator({ world, director }: { world: Universe; director: Direct
         </>}
         {part === "magic" && <>
           <Slider label="Fairy ears" value={l.elfEars} onChange={(v) => edit("elf")({ elfEars: v })} />
-          <div className="fabrics" role="group" aria-label="Face paint">{(["none", "stars", "vine", "heart"] as const).map((p) => <button type="button" key={p} aria-pressed={m.paint === p} onClick={() => { sound.play("sparkle"); editLook({ makeup: { paint: p } }); }}>{{ none: "No paint", stars: "Stardust", vine: "Vines", heart: "Hearts" }[p]}</button>)}</div>
+          <div className="fabrics" role="group" aria-label="Face paint">{(["none", "stars", "vine", "heart", "butterfly", "gems", "moon", "frost"] as const).map((p) => <button type="button" key={p} aria-pressed={m.paint === p} onClick={() => { sound.play("sparkle"); editLook({ makeup: { paint: p } }); }}>{{ none: "No paint", stars: "Stardust", vine: "Vines", heart: "Hearts", butterfly: "Butterfly", gems: "Crystals", moon: "Moon crown", frost: "Snowflakes" }[p]}</button>)}</div>
           <Swatches label="Paint colour" colors={["#ffe9a8", "#ffffff", "#ff9fd0", "#9ce8ff", "#b6f7d8", "#e0b8ff"]} value={m.paintColor} onPick={(c) => edit("paint")({ makeup: { paintColor: c } })} />
           <Swatches label="Fantasy skin" colors={["#c9b2e8", "#a8dcd0", "#a9c8f0", "#f3b8cf"]} value={l.skin} onPick={(c) => edit("skin")({ skin: c })} />
         </>}

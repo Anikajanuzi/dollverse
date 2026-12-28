@@ -22,7 +22,8 @@ def _inside_mouth(tri):
     """Vertices tucked behind the closed lips, found by looking from the front."""
     from scipy.spatial import cKDTree
     c = V[tri]
-    near = (np.hypot(c[:, :, 0] / 0.034, (c[:, :, 1] - MOUTH_C[1]) / 0.020) < 1).all(1) & (c[:, :, 2] > 0.05).all(1)
+    dy = c[:, :, 1] - MOUTH_C[1]
+    near = (np.hypot(c[:, :, 0] / 0.040, dy / np.where(dy > 0, 0.017, 0.032)) < 1).all(1) & (c[:, :, 2] > -0.02).all(1)
     c = c[near]
     b = np.array([(i, j, 12 - i - j) for i in range(13) for j in range(13 - i)]) / 12
     q = np.einsum("bk,tkd->tbd", b, c).reshape(-1, 3)
@@ -30,7 +31,14 @@ def _inside_mouth(tri):
     out = np.zeros(len(V), bool)
     for i in np.unique(tri[near]):
         hit = tree.query_ball_point(V[i, :2], 0.0009)
-        out[i] = q[hit, 2].max() > V[i, 2] + 0.0022
+        out[i] = q[hit, 2].max() > V[i, 2] + (0.0022 if V[i, 1] > MOUTH_C[1] - 0.009 else 0.016)
+    # a vertex surrounded by lining is lining too
+    a, b = np.unique(np.sort(np.concatenate([tri[near][:, [0, 1]], tri[near][:, [1, 2]], tri[near][:, [2, 0]]]), 1), axis=0).T
+    for _ in range(2):
+        hit, deg = np.zeros(len(V)), np.zeros(len(V))
+        for i, j in ((a, b), (b, a)):
+            np.add.at(hit, i, out[j]); np.add.at(deg, i, 1)
+        out |= hit > 0.55 * np.maximum(deg, 1)
     return out
 
 
@@ -248,7 +256,51 @@ def face_masks(out, size=1024, ss=2):
     save("face_a", lips, shadow, dramatic)
     save("face_b", soft, bold, blush)
     save("face_c", freckles, stars, vine)
-    save("face_d", hearts, ring, np.zeros_like(ring))
+    # second make-up bag: butterfly wings, crystals, a moon crown and frost, plus where a second shadow, highlighter and lip centre go
+    def dot(x, y, r):
+        a = np.linspace(0, 2 * np.pi, 18)[:-1]
+        return np.stack([x + np.cos(a) * r, y + np.sin(a) * r], 1)
+
+    def wing(cx, cy, ln, wd, ang, cut=0.0):
+        t = np.linspace(0, 1, 26)
+        w = wd * np.sin(np.pi * t ** 0.62) * (1 + 0.10 * np.sin(t * 22))
+        q = np.concatenate([np.stack([t * ln, w], 1), np.stack([t * ln, -w * 0.8], 1)[::-1]])
+        q = (q - [ln / 2, 0]) * (1 - cut) + [ln / 2, 0]
+        return np.stack([cx + q[:, 0] * np.cos(ang) - q[:, 1] * np.sin(ang), cy + q[:, 0] * np.sin(ang) + q[:, 1] * np.cos(ang)], 1)
+    parts = [(ex + 0.016, ey + 0.010, 0.038, 0.0085, 0.62), (ex + 0.020, ey + 0.001, 0.027, 0.0066, 0.02), (ex + 0.017, ey - 0.009, 0.028, 0.0062, -0.72)]
+    butterfly = np.clip(poly([wing(*q) for q in parts], 0.0004) - 0.62 * poly([wing(*q, cut=0.42) for q in parts], 0.0007), 0, 1)
+    butterfly = np.maximum(butterfly, poly([dot(ex + 0.030, ey - 0.030, 0.0013), dot(ex + 0.025, ey - 0.035, 0.0009), dot(ex + 0.046, ey + 0.004, 0.0011)], 0.0002))
+    th = np.radians(np.linspace(-152, -22, 9))
+    crystals = poly([star(ex + 0.0235 * np.cos(t), ey - 0.003 + 0.0225 * np.sin(t), 0.0021 + 0.0017 * k / 8, 4, 0.62) for k, t in enumerate(th)]
+                    + [star(ex + 0.030, ey + 0.004 + 0.0085 * k, 0.0040 - 0.0008 * k, 4, 0.62) for k in range(3)], 0.0001)
+    a = np.linspace(-2.25, 2.25, 40)
+    my = ey + 0.046
+    moon = np.clip(poly([dot(0, my, 0.0098)], 0.0002) - poly([dot(0, my + 0.0050, 0.0088)], 0.0002), 0, 1)
+    moon = np.maximum(moon, poly([star(0, my + 0.0065, 0.0036)] + [star(0.0165 + 0.011 * k, my - 0.001 - 0.0014 * k * k, 0.0030 - 0.0005 * k) for k in range(4)] + [dot(0.011 + 0.011 * k, my - 0.0006 - 0.0014 * k * k, 0.0007) for k in range(4)], 0.0002))
+
+    def flake(x, y, r):
+        out = []
+        for k in range(6):
+            t = k * np.pi / 3
+            d1, n1 = np.array([np.sin(t), np.cos(t)]), np.array([np.cos(t), -np.sin(t)])
+            w = r * 0.075
+            o = np.array([x, y])
+            out.append(np.array([o - n1 * w, o + n1 * w, o + d1 * r + n1 * w * 0.6, o + d1 * r - n1 * w * 0.6]))
+            for sg in (1, -1):
+                b, e = o + d1 * r * 0.55, o + d1 * r * 0.85 + n1 * sg * r * 0.28
+                out.append(np.array([b - d1 * w, b + d1 * w, e + d1 * w * 0.6, e - d1 * w * 0.6]))
+        return out
+    frost = poly(flake(ex + 0.033, ey - 0.008, 0.0085) + flake(ex + 0.020, ey - 0.026, 0.0055) + flake(ex + 0.040, ey + 0.010, 0.0050) + [dot(ex + q, ey + w, 0.0009) for q, w in ((0.027, -0.020), (0.012, -0.029), (0.043, 0.000), (0.030, 0.006), (0.036, -0.021))], 0.00015)
+    outer = smooth(0.0, 0.85, u + 0.25 * v)
+    cheekbone = np.exp(-(((AX - 0.055) / 0.017) ** 2 + ((Y - (MOUTH_C[1] + 0.041 + (AX - 0.055) * 0.55)) / 0.0062) ** 2))
+    bridge = np.exp(-(X / 0.0036) ** 2) * smooth(MOUTH_C[1] + 0.030, MOUTH_C[1] + 0.040, Y) * smooth(c[1] + 0.012, c[1] - 0.004, Y)
+    cupid = np.exp(-((X / 0.0055) ** 2 + ((Y - (t0 + 0.0026)) / 0.0020) ** 2))
+    corner = np.exp(-(((AX - (c[0] - 0.019)) / 0.0045) ** 2 + ((Y - c[1] + 0.001) / 0.0045) ** 2))
+    glow = np.clip(cheekbone + bridge * 0.7 + cupid * 0.8 + corner * 0.8, 0, 1)
+    middle = np.exp(-((X / (hw * 0.46)) ** 2 + ((Y - (t0 + b0) / 2) / ((t0 - b0) * 0.30)) ** 2) ** 1.5)
+    save("face_d", hearts, ring, frost)
+    save("face_e", butterfly, crystals, moon)
+    save("face_f", outer, glow, middle)
 
 
 def build(out):

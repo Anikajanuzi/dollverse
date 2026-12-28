@@ -22,7 +22,9 @@ export interface Look {
   undertone: number;
   eyeColor: string;
   eyeColor2: string;
-  pupil: "round" | "star" | "heart";
+  pupil: "round" | "star" | "heart" | "cat" | "flower";
+  /** The second eye, when it differs from the first. */
+  otherEye?: [string, string] | null;
   hairStyle: string;
   hairColor: string;
   hairTips: string;
@@ -37,7 +39,9 @@ export interface Look {
     blush: string; blushAmount: number; liner: number;
     brow: string; browBold: number;
     freckles: number;
-    paint: "none" | "stars" | "vine" | "heart"; paintColor: string;
+    paint: "none" | "stars" | "vine" | "heart" | "butterfly" | "gems" | "moon" | "frost"; paintColor: string;
+    /** Added later, so saves from before may lack them: read them over DEFAULT_LOOK. */
+    shadow2: string; shadow2Amount: number; glow: number; ombre: number; lash: string;
   };
   elfEars: number;
 }

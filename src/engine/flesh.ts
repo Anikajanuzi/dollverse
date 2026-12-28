@@ -1,9 +1,10 @@
 import * as THREE from "three";
+import { DEFAULT_LOOK } from "@/core/looks";
 import type { Look } from "@/core/types";
 import { HULL_MAIN, HULL_PARS, type HairCollider } from "./collider";
 import { FRAG_PARS, makeHide, type SharedUniforms, VERT_MAIN, VERT_PARS } from "./fabric";
 
-export interface FaceMasks { a: THREE.Texture; b: THREE.Texture; c: THREE.Texture; d: THREE.Texture; rect: { w: number; y0: number; h: number }; mouth: [number, number] }
+export interface FaceMasks { a: THREE.Texture; b: THREE.Texture; c: THREE.Texture; d: THREE.Texture; e: THREE.Texture; f: THREE.Texture; rect: { w: number; y0: number; h: number }; mouth: [number, number] }
 
 /** Doll skin: soft wrapped light, warm shadows, layered make-up and a painted-on slip so
  *  the doll is never undressed. */
@@ -12,10 +13,10 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
   const c = (h: string) => ({ value: new THREE.Color(h) });
   const u = {
     ...shared, ...makeHide(), uWing: { value: 0 },
-    tA: { value: masks.a }, tB: { value: masks.b }, tC: { value: masks.c }, tD: { value: masks.d },
+    tA: { value: masks.a }, tB: { value: masks.b }, tC: { value: masks.c }, tD: { value: masks.d }, tE: { value: masks.e }, tF: { value: masks.f },
     uRect: { value: new THREE.Vector3(masks.rect.w, masks.rect.y0, masks.rect.h) },
     uLips: c("#c0506a"), uShadow: c("#b48ad8"), uBlush: c("#e8788a"), uBrow: c("#4a2f22"), uPaint: c("#ffe9a8"), uSlip: c("#f6dfee"), uWarm: c("#d0523f"),
-    uAmt: { value: new THREE.Vector4(0.8, 0.5, 0.5, 0) }, uAmt2: { value: new THREE.Vector4(0, 0, 0, 0) }, uPaintSel: { value: new THREE.Vector3() }, uStrap: { value: 1 }, uMidriff: { value: 0 }, uMouth: { value: new THREE.Vector2(...masks.mouth) }, uGloss: { value: 0.5 }, uLiner: { value: 0.6 },
+    uAmt: { value: new THREE.Vector4(0.8, 0.5, 0.5, 0) }, uAmt2: { value: new THREE.Vector4(0, 0, 0, 0) }, uPaintSel: { value: new THREE.Vector3() }, uPaintSel2: { value: new THREE.Vector4() }, uShadow2: c("#b48ad8"), uMore: { value: new THREE.Vector3() }, uStrap: { value: 1 }, uMidriff: { value: 0 }, uMouth: { value: new THREE.Vector2(...masks.mouth) }, uGloss: { value: 0.5 }, uLiner: { value: 0.6 },
   };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -23,27 +24,28 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
       .replace("#include <skinning_vertex>", "#include <skinning_vertex>\n" + VERT_MAIN + "\nvRestN = normal;");
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", "#include <common>\n" + FRAG_PARS + /* glsl */ `
-        varying vec3 vRestN; uniform sampler2D tA, tB, tC, tD; uniform vec3 uRect, uLips, uShadow, uBlush, uBrow, uPaint, uSlip, uWarm, uPaintSel; uniform vec4 uAmt, uAmt2; uniform vec2 uMouth; uniform float uGloss, uLiner, uStrap, uMidriff; float slipM; float lipM; float shim;`)
+        varying vec3 vRestN; uniform sampler2D tA, tB, tC, tD, tE, tF; uniform vec4 uPaintSel2; uniform vec3 uShadow2, uMore; uniform vec3 uRect, uLips, uShadow, uBlush, uBrow, uPaint, uSlip, uWarm, uPaintSel; uniform vec4 uAmt, uAmt2; uniform vec2 uMouth; uniform float uGloss, uLiner, uStrap, uMidriff; float slipM; float lipM; float wetM; float shim;`)
       .replace("#include <color_fragment>", /* glsl */ `
         if (hidden()) discard;
-        slipM = 0.; lipM = 0.; shim = 0.;
+        wetM = smoothstep(-.27, -.45, vCov.y) * smoothstep(.045, .035, length(vRest.xy - uMouth)); slipM = 0.; lipM = 0.; shim = 0.;
         vec3 sk = diffuseColor.rgb;
         sk = mix(sk, sk * uWarm * 1.6 + sk * .25, .10);
         vec2 fuv = vec2(vRest.x / uRect.x + .5, (vRest.y - uRect.y) / uRect.z);
-        if (vRest.z > .06 && fuv.y > 0. && fuv.y < 1. && abs(fuv.x - .5) < .5) {
+        if (vRest.z > .03 && fuv.y > 0. && fuv.y < 1. && abs(fuv.x - .5) < .5) {
           float face = smoothstep(.05, .45, vRestN.z);
-          vec3 A = texture2D(tA, fuv).rgb, B = texture2D(tB, fuv).rgb, C3 = texture2D(tC, fuv).rgb, D = texture2D(tD, fuv).rgb;
+          vec3 A = texture2D(tA, fuv).rgb, B = texture2D(tB, fuv).rgb, C3 = texture2D(tC, fuv).rgb, D = texture2D(tD, fuv).rgb, E = texture2D(tE, fuv).rgb, F = texture2D(tF, fuv).rgb;
           float nose = smoothstep(.030, .0, length((vRest.xy - vec2(0., uMouth.y + .034)) * vec2(1., 1.15)));
           sk = mix(sk, sk * (uWarm * .7 + .55), nose * .22 * face);
           sk = mix(sk, sk * .52, C3.r * uAmt2.x * face);
           sk = mix(sk, sk * uBlush * 1.6, B.b * uAmt.z * .55 * face);
-          float sh = mix(A.g, A.b, uAmt2.y) * uAmt.y; sk = mix(sk, uShadow, sh * .8); shim = sh * uAmt2.z;
+          float sh = mix(A.g, A.b, uAmt2.y) * uAmt.y; sk = mix(sk, mix(uShadow, uShadow2, F.r * uMore.x), sh * .8); shim = sh * uAmt2.z;
           sk = mix(sk, vec3(.09,.05,.08), D.g * uLiner * .55 * smoothstep(-.2, .6, fuv.y));
           sk = mix(sk, uBrow, mix(B.r, B.g, uAmt.w) * .78 * face);
-          lipM = A.r * step(.07, vRest.z); vec3 natural = sk * vec3(.92,.62,.62); vec3 lp = mix(natural, uLips, uAmt.x); lp *= .97 + .08 * smoothstep(uMouth.y + .002, uMouth.y - .006, vRest.y); sk = mix(sk, lp, lipM);
-          sk = mix(sk, uPaint, dot(vec3(C3.g, C3.b, D.r), uPaintSel) * face); shim += dot(vec3(C3.g, C3.b, D.r), uPaintSel) * .9;
+          lipM = A.r; vec3 natural = sk * vec3(.92,.62,.62); vec3 lp = mix(natural, uLips, uAmt.x); lp = mix(lp, lp * .42, uMore.z * .8 * (1. - F.b)); lp = mix(lp, min(lp * 1.5 + .06, vec3(1.)), uMore.z * F.b * .55); lp *= .97 + .08 * smoothstep(uMouth.y + .002, uMouth.y - .006, vRest.y); sk = mix(sk, lp, lipM);
+          float pt = clamp(dot(vec3(C3.g, C3.b, D.r), uPaintSel) + dot(vec4(E, D.b), uPaintSel2), 0., 1.); sk = mix(sk, uPaint, pt * face); shim += pt * .9;
+          { float gl = F.g * uMore.y * face; sk = mix(sk, sk * 1.18 + vec3(.10, .085, .07), gl * .75); shim += gl * .30; }
         }
-        { float inside = smoothstep(-.45, -.8, vCov.y) * step(.05, vRest.z); sk = mix(sk, vec3(.10, .015, .025), inside); lipM *= 1. - inside; }
+        { float inside = smoothstep(-.28, -.55, vCov.y) * step(length(vRest.xy - uMouth), .045); sk = mix(sk, vec3(.10, .015, .025), inside); lipM *= 1. - inside; }
         { // built-in slip
           float ax = abs(vRest.x), k = smoothstep(-.03,.05,vRest.z);
           float top = 1.292 + .022 * exp(-pow((ax - .068) / .042, 2.)) * k - .03 * (1. - k);
@@ -57,8 +59,9 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, mix(.55, .16, uGloss), lipM); roughnessFactor = mix(roughnessFactor, .4, slipM); roughnessFactor = mix(roughnessFactor, .25, clamp(shim, 0., 1.));")
       .replace("#include <emissivemap_fragment>", /* glsl */ `
         { vec3 V = normalize(vViewPosition); float f = pow(1. - clamp(dot(normalize(normal), V), 0., 1.), 2.6);
-          totalEmissiveRadiance += (1. - slipM) * diffuseColor.rgb * mix(vec3(1.), uWarm * 1.5, .55) * f * .30;
+          totalEmissiveRadiance += (1. - slipM) * diffuseColor.rgb * mix(vec3(1.), uWarm * 1.5, .55) * f * .30 * (1. - .8 * max(lipM, wetM));
           float sp = h21(floor(vRest.xy * 2400.)); totalEmissiveRadiance += shim * (.10 * diffuseColor.rgb + vec3(1.) * step(.93, sp) * (.5 + .5 * sin(uTime * 3. + sp * 90.)) * .8); }`)
+      .replace("#include <opaque_fragment>", "outgoingLight = mix(outgoingLight, min(outgoingLight, diffuseColor.rgb) * .55, wetM); // the rim of the mouth must not catch the light\n#include <opaque_fragment>")
       .replace("#include <lights_fragment_end>", /* glsl */ `#include <lights_fragment_end>
         { vec3 dd = reflectedLight.directDiffuse; float lit = clamp(dot(dd, vec3(.33)) * 1.6, 0., 1.); reflectedLight.directDiffuse += (1. - slipM) * (dd * uWarm * .16 + diffuseColor.rgb * uWarm * .22 * lit * (1. - lit)); } reflectedLight.indirectDiffuse *= mix(vec3(1.), vec3(1.10, .97, .95), 1. - slipM);`);
   };
@@ -67,7 +70,7 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
 }
 
 export function applySkin(m: ReturnType<typeof makeSkin>, l: Look) {
-  const k = l.makeup, u = m.u;
+  const k = { ...DEFAULT_LOOK.makeup, ...l.makeup }, u = m.u;
   m.color.set(l.skin);
   const lum = m.color.r * 0.3 + m.color.g * 0.59 + m.color.b * 0.11;
   u.uWarm.value.setHSL(0.02 + 0.03 * l.undertone, 0.34 + 0.30 * lum, 0.30 + 0.28 * lum);
@@ -77,6 +80,8 @@ export function applySkin(m: ReturnType<typeof makeSkin>, l: Look) {
   u.uAmt.value.set(k.lipsAmount, k.shadowAmount, k.blushAmount, k.browBold);
   u.uAmt2.value.set(k.freckles, k.dramatic ? 1 : 0, k.shimmer, 0);
   u.uGloss.value = k.gloss; u.uLiner.value = k.liner;
+  u.uShadow2.value.set(k.shadow2); u.uMore.value.set(k.shadow2Amount, k.glow, k.ombre);
+  u.uPaintSel2.value.set(k.paint === "butterfly" ? 1 : 0, k.paint === "gems" ? 1 : 0, k.paint === "moon" ? 1 : 0, k.paint === "frost" ? 1 : 0);
   u.uPaintSel.value.set(k.paint === "stars" ? 1 : 0, k.paint === "vine" ? 1 : 0, k.paint === "heart" ? 1 : 0);
 }
 
@@ -99,6 +104,8 @@ export function makeEye(side: 1 | -1) {
         float pr = .40 * uDilate; float pd = r - pr;
         if (uPupil == 1) { float k = 1.25664; float b = abs(mod(atan(q.x, q.y) + k * .5, k) - k * .5); pd = r * cos(b) - pr * 1.35 * mix(1., .46, b / (k * .5)) * cos(b); }
         if (uPupil == 2) { vec2 h = q / uIris / (pr * 1.25); h.y += .1; h.x = abs(h.x); pd = (length(vec2(h.x, h.y - .75 * sqrt(h.x + .001) + .12)) - .92) * pr; }
+        if (uPupil == 3) pd = (length(q / uIris * vec2(3.1, 1.)) - .74) * .33;
+        if (uPupil == 4) pd = r - pr * (.92 + .42 * cos(a * 5. - 1.5708));
         float w = fwidth(r) + .015; ir = mix(ir, vec3(.012,.008,.02), 1. - smoothstep(-w, w, pd));
         vec3 col = mix(ir, sc, smoothstep(1. - w, 1. + w * 2., r));
         col *= mix(.50, 1., smoothstep(.46, .02, vE.y)); 

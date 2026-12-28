@@ -49,7 +49,7 @@ export class Doll {
 
   static async create() {
     const d = new Doll();
-    const [model, a, b, c, e] = await Promise.all([loadModel("character.glb"), ...["face_a.webp", "face_b.webp", "face_c.webp", "face_d.webp"].map(loadMask)] as const) as [Model, ...THREE.Texture[]];
+    const [model, a, b, c, e, g, h] = await Promise.all([loadModel("character.glb"), ...["face_a.webp", "face_b.webp", "face_c.webp", "face_d.webp", "face_e.webp", "face_f.webp"].map(loadMask)] as const) as [Model, ...THREE.Texture[]];
     for (const { name, position } of model.bones!) { const bone = new THREE.Bone(); bone.name = name; bone.position.copy(position); d.bones[name] = bone; }
     for (const { name, parent } of model.bones!) if (parent) d.bones[parent].add(d.bones[name]);
     d.root.add(d.bones.hips);
@@ -57,7 +57,7 @@ export class Doll {
     d.skeleton = new THREE.Skeleton(model.bones!.map((q) => d.bones[q.name]));
     d.collider = new HairCollider(d.skeleton, model.bones!.findIndex((q) => q.name === "chest"));
     d.bodyGeo = model.parts.find((p) => p.name === "body")!.geometry;
-    const masks = { a, b, c, d: e, rect: model.meta.face!, mouth: model.meta.mouth! };
+    const masks = { a, b, c, d: e, e: g, f: h, rect: model.meta.face!, mouth: model.meta.mouth! };
     d.skin = makeSkin(masks, d.shared); d.bodySkin = makeSkin(masks, d.shared);
     d.eyes = { L: makeEye(1), R: makeEye(-1) };
     const mats: Record<string, THREE.Material> = {
@@ -94,8 +94,8 @@ export class Doll {
     for (const [k, v] of Object.entries(l.face)) s["f_" + k] = v;
     this.staticMorphs = s;
     this.root.scale.setScalar(l.height);
-    for (const e of [this.eyes.L, this.eyes.R]) { e.u.uC1.value.set(l.eyeColor); e.u.uC2.value.set(l.eyeColor2); e.u.uPupil.value = { round: 0, star: 1, heart: 2 }[l.pupil]; }
-    this.lash.color.set(l.makeup.brow).multiplyScalar(0.18);
+    for (const e of [this.eyes.L, this.eyes.R]) { const own = e === this.eyes.R ? l.otherEye : null; e.u.uC1.value.set(own?.[0] ?? l.eyeColor); e.u.uC2.value.set(own?.[1] ?? l.eyeColor2); e.u.uPupil.value = { round: 0, star: 1, heart: 2, cat: 3, flower: 4 }[l.pupil]; }
+    if (l.makeup.lash) this.lash.color.set(l.makeup.lash); else this.lash.color.set(l.makeup.brow).multiplyScalar(0.18);
     if (this.hair) this.tintHair(l);
     if (this.hair?.id !== l.hairStyle && this.wantHair !== l.hairStyle) this.hairJob = this.swapHair(this.wantHair = l.hairStyle);
   }

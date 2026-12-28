@@ -15,7 +15,7 @@ export function Swatches({ label, colors, value, onPick, custom = true }: { labe
   return (
     <fieldset className="swatches"><legend>{label}</legend><div>
       {colors.map((c) => { const [a, b] = Array.isArray(c) ? c : [c, undefined]; return <button type="button" key={a} aria-label={`${label} ${a}`} aria-pressed={a.toLowerCase() === value.toLowerCase()} className="swatch" style={{ background: b ? `linear-gradient(135deg, ${a} 45%, ${b})` : a }} onClick={() => { sound.play("tap"); onPick(a, b); }} />; })}
-      {custom && <label className="swatch any" title="Any colour"><input type="color" aria-label={`${label}, any colour`} value={value} onChange={(e) => onPick(e.target.value)} /></label>}
+      {custom && <label className="swatch any" title="Any colour"><input type="color" aria-label={`${label}, any colour`} value={value || "#ffffff"} onChange={(e) => onPick(e.target.value)} /></label>}
     </div></fieldset>
   );
 }
