@@ -167,7 +167,7 @@ def _():
     top = [l for l in b.loops() if l["p"][:, 1].mean() > 1.2][0]
     ms = [b.mesh("bodice", "brocade", 1), sk, over, piping("neck", top, 0.003, "gold", 2), beads("pearls", top, 0.0036, 0.013, "pearl", 2, out=0.004),
           piping("hem", hem_ring(sk), 0.006, "gold", 2), piping("overhem", hem_ring(over), 0.004, "gold", 2)]
-    ms += puff(0.04, 0.50, 0.046, "satin", 0, trim="gold", extra=0.20, pressure=10, both=True)
+    ms += puff(-0.2, 0.46, 0.052, "satin", 0, trim="gold", extra=0.16, pressure=14, neck=0.128, base=0.0085, both=True)
     P, T = [], []
     for i, y in enumerate((1.262, 1.225, 1.19, 1.155, 1.12)):
         t = ray(np.array([0, y, 0]), np.array([0, 0, 1.0]))
@@ -560,6 +560,20 @@ def necklace(drop, r, kind, n=90, off=0.003, back=1.462):
     return p, nn
 
 
+def collar(y, off, tilt=0.012, n=90):
+    """A band round the neck itself: higher at the back, following the slope of the throat."""
+    c = J("neck") + (J("head") - J("neck")) * ((y - J("neck")[1]) / (J("head")[1] - J("neck")[1]))
+    P, N = [], []
+    for a in np.linspace(0, 2 * np.pi, n, endpoint=False):
+        d = np.array([np.sin(a), 0, np.cos(a)])
+        o = np.array([0, y - tilt * np.cos(a), c[2] + 0.012])
+        P.append(o + d * (ray(o, d) + off)); N.append(d)
+    P = np.array(P)
+    for _ in range(4):
+        P = (np.roll(P, 1, 0) + 2 * P + np.roll(P, -1, 0)) / 4
+    return P, np.array(N)
+
+
 @garment("moon-pendant")
 def _():
     p, n = necklace(0.10, 0.0012, "gold")
@@ -701,9 +715,10 @@ def _():
     return [a, b], {"hide": []}
 
 
-def held(meshes, bone, point):
+def held(meshes, bone, point, axis=None):
+    """Hangs upright from a bone. point: where, in the bind pose; axis: which point of the thing goes there."""
     for m in meshes:
-        m.extras["attach"] = {"bone": bone, "at": [float(q) for q in point]}
+        m.extras["attach"] = {"bone": bone, "at": [float(q) for q in point], **({} if axis is None else {"from": [float(q) for q in axis]})}
     return meshes
 
 
@@ -725,7 +740,8 @@ def _():
     star = (np.array(P), np.arange(len(P)).reshape(-1, 3))
     rib = [tube(g + d * 0.255 + np.stack([np.sin(q * 5 + k) * 0.008 + k * 0.012 * q, -0.16 * q, 0.01 * np.cos(q * 6)], 1), 0.0045, 6, flat=0.25)[:2] for k in (-1, 1) for q in [np.linspace(0, 1, 18)]]
     ms = [finish("rod", *rod, "gold", 0, w="handR"), finish("star", *star, "glow", 1, w="handR"), finish("ribbon", *merge(rib), "satin", 1, w="handR", sway=np.tile(np.repeat(np.linspace(0, .4, 18), 6), 2))]
-    return ms, {"hide": [], "grip": "R"}
+    from holds import palm
+    return held(ms, "handR", palm(0.005), g), {"hide": [], "grip": "rod"}
 
 
 def bag(point, build):
@@ -1019,7 +1035,7 @@ def _():
 
 @garment("star-choker")
 def _():
-    p, n = necklace(0.010, 0.006, "leather", off=0.0025, back=1.472)
+    p, n = collar(1.500, 0.0030)
     q, t, _u = tube(p, 0.0068, 8, closed=True, flat=0.25, up=n)
     c = p[0] + [0, -0.017, 0.004]
     a = np.arange(10) * np.pi / 5

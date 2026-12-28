@@ -8,7 +8,7 @@ export const BASE = process.env.NEXT_PUBLIC_ASSET_BASE ?? "/assets";
 
 export interface Part {
   name: string; material: string; geometry: THREE.BufferGeometry; morphNames: string[];
-  zone: number; tri: boolean; wing: boolean; pattern?: string; attach?: { bone: string; at: [number, number, number] };
+  zone: number; tri: boolean; wing: boolean; pattern?: string; attach?: { bone: string; at: [number, number, number]; from?: [number, number, number] };
 }
 export interface Model {
   parts: Part[];

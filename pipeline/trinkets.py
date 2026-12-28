@@ -3,9 +3,10 @@ Every piece is modelled in a local frame (x right, y up, z towards the viewer) a
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
-from garments import BAG_AT, G, HEAD_C, bag, crown_ring, earrings, garment, held, lobe, necklace, pair, rbox, ring_points
+from garments import BAG_AT, G, HEAD_C, bag, collar, crown_ring, earrings, garment, held, lobe, necklace, pair, rbox, ring_points
 from geom import Shell, finish, gem, grid_tris, merge, ray, skin_near, smooth, sphere, tube
 from hair import scalp
+from holds import palm
 from jewels import ear_edge, face_at, front_z, ring, worn_morphs
 from mhbase import EYE_C, J, V, VM
 
@@ -355,7 +356,7 @@ def _():
 
 @garment("ribbon-choker")
 def _():
-    p, n = necklace(0.008, 0.006, "satin", off=0.0025, back=1.474)
+    p, n = collar(1.502, 0.0032)
     q, t, _u = tube(p, 0.0085, 8, closed=True, flat=0.22, up=n)
     c = p[0] + [0, -0.004, 0.0065]
     o = np.linspace(0, PI2, 40, endpoint=False)
@@ -537,7 +538,7 @@ def _():
 
 @garment("chain-belt")
 def _():
-    p, n = waist_ring(1.060, 0.0235, 0.010, 220)
+    p, n = waist_ring(1.036, 0.0185, 0.014, 220)
     g = chain(p, n, 0.0024, 0.0165)
     c = p[14] + n[14] * 0.004
     dr = []
@@ -760,7 +761,12 @@ def R(name, parts, kind, zone, **k):
     return finish(name, *merge(parts), kind, zone, w="handR", torso=False, **k)
 
 
-GRIP = {"hide": [], "grip": "R"}
+
+
+def grip(kind):
+    return {"hide": [], "grip": kind}
+
+
 FWD = np.array([0.10, -0.40, 0.9])
 
 
@@ -788,7 +794,7 @@ def _():
         for q in range(6):
             an = q * 2.4
             ro_.append(sphere((x0 + np.cos(an) * r * 0.16 * q ** 0.8, y0 + np.sin(an) * r * 0.16 * q ** 0.8, 0.004), r * 0.42, 9, 6, (1, 1, 0.35)))
-    return held([R("leaf", P(leaf), "satin", 0), R("ribs", P(ribs + lace), "gold", 1), R("roses", P(ro_), "velvet", 2)], "handR", HOLD), GRIP
+    return held([R("leaf", P(leaf), "satin", 0), R("ribs", P(ribs + lace), "gold", 1), R("roses", P(ro_), "velvet", 2)], "handR", palm(0.006), HOLD + UPR * 0.012), grip("rod")
 
 
 @garment("fairy-lantern")
@@ -811,7 +817,7 @@ def _():
     M.append(tube(c + np.stack([0.020 * np.cos(h), 0.082 + 0.030 * np.sin(h), 0 * h], 1), 0.0022, 7)[:2])
     glass = [loft([np.stack([0.033 * np.cos(fine), y + 0 * fine, 0.033 * np.sin(fine)], 1) + c for y in (-0.044, 0.033)])]
     glow = put([facet(star2(0.018), 0.009)], c + [0, -0.006, 0], (0.2, 0, 1)) + [sphere(c + v, 0.0026, 7, 5) for v in ([0.016, 0.018, 0.006], [-0.015, -0.026, 0.010], [-0.012, 0.020, -0.012], [0.014, -0.030, -0.008])]
-    return held([R("lantern", M, "gold", 0), R("light", glow, "glow", 1), R("glass", glass, "clear", 2)], "handR", HOLD), GRIP
+    return held([R("lantern", M, "gold", 0), R("light", glow, "glow", 1), R("glass", glass, "clear", 2)], "handR", palm(0.003), c + [0, 0.110, 0]), grip("hook")
 
 
 @garment("rose-bouquet")
@@ -846,7 +852,7 @@ def _():
             pp = pc + pp[:, :1] * tn * rr * 0.62 + pp[:, 1:2] * (n * 0.8 + ra * 0.5) * rr * 0.60 + pp[:, 2:] * ra * 0.0022
             pet.append((T(pp), tt))
     b = put(bow(0.040, 0.020, 0.075), HOLD + d * 0.012 + [0, 0, 0.026], (0, 0, 1))
-    return held([R("roses", pet, "velvet", 0), R("leaves", leaf, "satin", 1), R("wrap", [wrap] + b, "satin", 2)], "handR", HOLD), GRIP
+    return held([R("roses", pet, "velvet", 0), R("leaves", leaf, "satin", 1), R("wrap", [wrap] + b, "satin", 2)], "handR", palm(0.013), HOLD), grip("rod")
 
 
 @garment("flip-phone")
@@ -864,7 +870,7 @@ def _():
     k = np.linspace(0, 1, 10)
     cord = [tube(np.stack([0.023 + 0.017 * k, -0.050 * k ** 1.5 - 0.004, 0.004 + 0 * k], 1), 0.0010, 5)[:2]]
     P = lambda x: put(x, c, z, up)
-    return held([R("phone", P(shell), "vinyl", 0), R("keys", P(keys + cord), "pearl", 1), R("screen", P([(rot(scr[0]), scr[1])] + charm), "glow", 2)], "handR", HOLD), GRIP
+    return held([R("phone", P(shell), "vinyl", 0), R("keys", P(keys + cord), "pearl", 1), R("screen", P([(rot(scr[0]), scr[1])] + charm), "glow", 2)], "handR", palm(0.021), c - UPR * 0.036), grip("cup")
 
 
 @garment("bubble-tea")
@@ -883,7 +889,7 @@ def _():
         pearls.append(sphere(c + [r * np.cos(a), h + rng.uniform(0, 0.003), r * np.sin(a)], 0.0044, 9, 6))
     straw = tube(np.array([c + [-0.004, -0.050, 0], c + [0.012, 0.120, 0.004]]), 0.0048, 12)[:2]
     lid = tube(np.stack([0.0355 * np.cos(o), 0.053 + 0 * o, 0.0355 * np.sin(o)], 1) + c, 0.0022, 7, closed=True)[:2]
-    return held([R("drink", drink, "satin", 0), R("pearls", pearls, "vinyl", 1), R("straw", [straw, lid], "vinyl", 2), R("cup", cup + dome, "clear", 2)], "handR", HOLD), GRIP
+    return held([R("drink", drink, "satin", 0), R("pearls", pearls, "vinyl", 1), R("straw", [straw, lid], "vinyl", 2), R("cup", cup + dome, "clear", 2)], "handR", palm(0.031), c), grip("cup")
 
 
 @garment("heart-balloon")
@@ -899,7 +905,7 @@ def _():
     tail = tube(HOLD + np.stack([0.007 * np.sin(curl * 18), -0.10 * curl, 0.007 * np.cos(curl * 18)], 1), 0.0013, 5)[:2]
     pb = put(bow(0.024, 0.012, 0.03), top - [0, 0.112, -0.006], (0, 0, 1))
     return held([finish("balloon", p, t, "vinyl", 0, w="handR", torso=False, sway=0.55), finish("string", *str_, "satin", 1, w="handR", torso=False, sway=np.repeat(0.55 * k[:, 0] ** 1.5, 5)),
-                 finish("bow", *merge(pb), "satin", 1, w="handR", torso=False, sway=0.55), R("tail", [tail], "satin", 1)], "handR", HOLD), GRIP
+                 finish("bow", *merge(pb), "satin", 1, w="handR", torso=False, sway=0.55), R("tail", [tail], "satin", 1)], "handR", palm(0.002), HOLD), grip("rod")
 
 
 # ---------------------------------------------------------------- magic

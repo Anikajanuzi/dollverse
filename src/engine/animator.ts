@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { CARRY, EXPRESSIONS, GRIP, POSES, type Vec3 } from "./poses";
+import { CARRY, EXPRESSIONS, POSES, type Vec3 } from "./poses";
+import { HOLDS } from "./holds";
 import type { SharedUniforms } from "./fabric";
 
 const D = Math.PI / 180;
@@ -21,7 +22,8 @@ export class Animator {
   /** Resting eyelid droop that belongs to a world's doll style. */
   lids = 0;
   carry = false;
-  grip = false;
+  /** Which way the right hand is holding something: a key of HOLDS. */
+  grip = "";
   /** Viewer direction in doll space, -1..1, so the doll can look back at you. */
   look = new THREE.Vector2();
   yaw = 0;
@@ -96,11 +98,12 @@ export class Animator {
     for (const n in B) {
       let r: Vec3 = pose.bones[n] ?? [0, 0, 0];
       if (this.carry && CARRY[n] && walk < 0.5) r = CARRY[n];
-      if (this.grip && GRIP[n]) r = GRIP[n];
-      if (this.clear && n.startsWith("upperArm") && r[0] > -20) { const s = n.endsWith("L") ? 1 : -1, z = Math.max(r[2] * s, -36 + this.clear); r = [r[0], r[1], z * s]; }
+      const held = HOLDS[this.grip]?.[n];
+      if (held) r = held;
+      else if (this.clear && n.startsWith("upperArm") && r[0] > -20) { const s = n.endsWith("L") ? 1 : -1, z = Math.max(r[2] * s, -36 + this.clear); r = [r[0], r[1], z * s]; }
       quat(r, target);
-      if (walk > 0) { const w = walkCycle(n, phase); if (w && !(this.carry && CARRY[n])) target.slerp(quat(w, tmpQ), walk); }
-      if (armsUp > 0) { const a = TWIRL[n]; if (a) target.slerp(quat(a, tmpQ), armsUp * 0.85); }
+      if (walk > 0) { const w = walkCycle(n, phase); if (w && !held && !(this.carry && CARRY[n])) target.slerp(quat(w, tmpQ), walk); }
+      if (armsUp > 0) { const a = TWIRL[n]; if (a && !held) target.slerp(quat(a, tmpQ), armsUp * 0.85); }
       this.cur.get(n)!.slerp(target, walk > 0 ? 1 - Math.exp(-dt * 14) : k);
     }
     for (const n in B) B[n].quaternion.copy(this.cur.get(n)!);

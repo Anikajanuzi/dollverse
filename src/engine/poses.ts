@@ -105,8 +105,6 @@ export const POSES: Record<string, Pose> = {
 
 /** Arm override while a handbag hangs from the left forearm. */
 export const CARRY: Record<string, Vec3> = left({ clavicle: [0, 0, 2], upperArm: [-6, 4, -33], foreArm: [-62, -34, -10], hand: [0, 0, -18] });
-/** Fingers closed round a wand. */
-export const GRIP: Record<string, Vec3> = right(Object.fromEntries(["index", "middle", "ring", "pinky"].flatMap((f) => [[f + "1", [14, 0, -46]], [f + "2", [10, 0, -58]], [f + "3", [0, 0, -36]]])) as Record<string, Vec3>);
 
 export const EXPRESSIONS: Record<string, { name: string; morphs: Record<string, number> }> = {
   sweet: { name: "Sweet", morphs: { smile: 1.0, browUp: 0.12, mouthOpen: 0.09 } },

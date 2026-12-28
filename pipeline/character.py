@@ -6,7 +6,7 @@ from scipy.interpolate import interp1d
 from scipy.ndimage import gaussian_filter1d
 
 from gltfio import Mesh, join, normals, write_glb
-from mhbase import (BASE_VT, BI, BONE_NAMES, COV, EYE_C, EYE_R, MOUTH_C, SKIN, V, VM, both, district, district_eye, eye_growth, head_morphs, shape_morphs,
+from mhbase import (almond, BASE_VT, BI, BONE_NAMES, COV, EYE_C, EYE_R, MOUTH_C, SKIN, V, VM, both, district, district_eye, eye_growth, head_morphs, shape_morphs,
                     smooth, target, triangles)
 
 # front-projection window used by the face shader: x in [-W/2, W/2], y in [Y0, Y0+H]
@@ -39,7 +39,7 @@ def build_mesh():
     n_all = normals(V, tri)
     headness = SKIN[:, BI["head"]] + SKIN[:, BI["neck"]]
     is_head = headness[tri].mean(1) > 0.5
-    D, SM, HM = district(V), shape_morphs(), head_morphs()
+    D, SM, HM = almond(V, district(V)), shape_morphs(), head_morphs()
     out = []
     for name, sel, extra in (("body", ~is_head, {}), ("face", is_head, HM)):
         ids, t = subset(tri[sel])
@@ -140,14 +140,18 @@ def lashes(HM):
     def carry(d):
         return (d[ids][near] * ww[..., None]).sum(1)
     flip = np.array([-1, 1, 1])
+    rise = (P - (V[ids][near] * ww[..., None]).sum(1)) * 0.65
     ms = []
     for side in "lr":
-        m = {"district": district(P if side == "l" else P * flip)}
+        q = P if side == "l" else P * flip
+        m = {"district": almond(q, district(q)) + rise * (1 if side == "l" else flip)}  # longer, heavier lashes
         for k in ("blinkL", "blinkR", "wide", "f_eyeSize", "f_eyeTilt"):
             if k == "blinkL" and side == "r" or k == "blinkR" and side == "l":
                 continue
             src = "blinkL" if k == "blinkR" else k
             d = carry(HM[src])
+            if src == "blinkL":
+                d = d + outward(P) * 0.0022  # the lid rolls forward, and the lashes with it
             m[k] = d if side == "l" else d * flip
         ms.append(Mesh("lashes", P if side == "l" else P * flip, T if side == "l" else T[:, ::-1], "head", material="lashes", morphs=m))
     return join("lashes", ms)

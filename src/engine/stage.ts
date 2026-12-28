@@ -44,7 +44,7 @@ export class Stage {
     this.sky = this.makeSky(); this.floor = this.makeFloor(floor); this.dais = this.makeDais(floor); this.parts = this.makeParticles(low ? 90 : 220);
     this.root.add(this.sky, this.floor, this.dais, this.parts, this.shafts, this.key, this.key.target, this.fill, this.rim, this.rim2, this.hemi);
     this.key.target.position.set(0, 0.95, 0);
-    this.key.castShadow = true; this.key.shadow.mapSize.setScalar(low ? 1024 : 2048); this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.012; this.key.shadow.radius = 5;
+    this.key.castShadow = true; this.key.shadow.mapSize.setScalar(low ? 1024 : 2048); this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.012; this.key.shadow.radius = 9; this.key.shadow.intensity = 0.62;
     this.key.shadow.camera.near = 1.5; this.key.shadow.camera.far = 9;
     if (!low) this.mirror = { rt: new THREE.WebGLRenderTarget(640, 640, { type: THREE.HalfFloatType }), cam: new THREE.PerspectiveCamera(), matrix: (this.floor.material as THREE.ShaderMaterial).uniforms.uMirrorM.value };
     this.loaded = this.load(set);

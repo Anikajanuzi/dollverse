@@ -7,7 +7,7 @@ export interface Grade { exposure: number; bloom: number; lift: string; warmth: 
 /** Bloom, soft diffusion and a film grade: the hazy glow of early animated movies. */
 export class Post {
   private rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
-  private bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.35, 0.7, 1.0);
+  private bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.35, 0.6, 1.25);
   private quad: FullScreenQuad;
   private u = {
     t: { value: null as THREE.Texture | null }, exposure: { value: 1 }, lift: { value: new THREE.Color("#1a1030") }, warmth: { value: 0 }, vignette: { value: 0.3 }, time: { value: 0 },

@@ -331,6 +331,28 @@ def district_eye(p, side):
     return c2 + (p - EYE_C[side]) * (DIVA_EYE[1] / EYE_R * 1.13) - p
 
 
+def almond(p, d):
+    """Fashion District lids. The scaled-up eye opens very round; bring the lower lid up and lift the
+    outer corner so she looks knowing rather than startled. d: displacement so far, for skin and lashes only."""
+    q = p + d
+    for g in (1, -1):
+        c = DIVA_EYE[0] * [g, 1, 1]
+        c = c + (c - HEAD_J) * [0.16, 0.12, 0.13]
+        r = DIVA_EYE[1] * 1.13
+        e = q - c
+        front = smooth(-0.02, 0.0, e[:, 2])
+        u = np.hypot(e[:, 0] / 0.040, e[:, 1] / 0.030)
+        w = (1 - smooth(1.0, 2.1, u)) * front
+        x = e[:, 0] * g / 0.037
+        up = np.where(e[:, 1] < 0, -0.46 * e[:, 1], 0.0) + 0.0045 * smooth(0.2, 1.0, x) * smooth(-0.03, 0.0, e[:, 1])
+        q[:, 1] += up * w
+        e = q - c
+        n = np.linalg.norm(e, axis=1)
+        k = (w > 0) & (n < r * 1.06) & (e[:, 2] > 0)
+        q[k] = c + e[k] * (r * 1.06 / n[k])[:, None]
+    return q - p
+
+
 # ---------------------------------------------------------------- skeleton
 # bone: (parent, MakeHuman joint bone, MakeHuman bones whose weights merge here)
 BONES = {

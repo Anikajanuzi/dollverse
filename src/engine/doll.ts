@@ -7,6 +7,9 @@ import { garmentPath, hairPath, loadMask, loadModel, type Model, type Part } fro
 import { type FabricMaterial, type HideBox, makeFabric, makeShared, setHide, setPattern } from "./fabric";
 import { applySkin, type HairMaterial, makeEye, makeHair, makeSkin } from "./flesh";
 
+/** White cloth sends back about three quarters of the light, never all of it: keeps folds and seams readable. */
+const calm = (c: THREE.Color) => c.multiplyScalar(1 - 0.27 * Math.min(1, 0.3 * c.r + 0.59 * c.g + 0.11 * c.b));
+
 interface Worn { id: string; slot: Slot; model: Model; group: THREE.Group; fabrics: { m: FabricMaterial; part: Part }[]; reveal: number; attached: { node: THREE.Group; part: Part }[] }
 
 const VARIANT = new Set(["satin", "cotton", "knit", "velvet", "wool", "vinyl", "leather", "brocade", "sequin", "denim"]);
@@ -159,7 +162,7 @@ export class Doll {
       m.polygonOffset = true; m.polygonOffsetFactor = -LAYER[slot] * 0.4; m.polygonOffsetUnits = -LAYER[slot];
       if (part.attach) {
         const node = new THREE.Group(), mesh = new THREE.Mesh(part.geometry, m);
-        const [x, y, z] = part.attach.at; mesh.position.set(-x, -y, -z); mesh.castShadow = true; mesh.frustumCulled = false;
+        const [x, y, z] = part.attach.from ?? part.attach.at; mesh.position.set(-x, -y, -z); mesh.castShadow = true; mesh.frustumCulled = false;
         node.add(mesh); group.add(node); attached.push({ node, part });
       } else {
         const mesh = this.mesh(part, m);
@@ -174,7 +177,7 @@ export class Doll {
   private dye(w: Worn, colors: string[], pattern: Pattern) {
     const main = colors[0], b = colors[1] ?? "#ffffff", c = colors[2] ?? b;
     for (const { m, part } of w.fabrics) {
-      m.color.set(colors[part.zone] ?? main);
+      m.color.set(colors[part.zone] ?? main); if (VARIANT.has(m.kind)) calm(m.color);
       m.sheenColor.set(colors[part.zone] ?? main).lerp(new THREE.Color("#ffffff"), 0.55);
       m.u.uColB.value.set(part.zone === 0 ? b : main); m.u.uColC.value.set(c);
       setPattern(m, part.zone === 0 && VARIANT.has(m.kind) ? pattern : m.kind === "tulle" && pattern === "sparkle" ? "sparkle" : "plain");
@@ -198,7 +201,7 @@ export class Doll {
     this.bodySkin.u.uMidriff.value = this.worn.has("top") && this.worn.has("bottom") ? 1 : 0;
     this.bodySkin.u.uStrap.value = this.worn.has("dress") || this.worn.has("top") ? 0 : 1;
     const navel = this.worn.get("navel"); if (navel) navel.group.visible = this.worn.has("top") && this.worn.has("bottom"); // otherwise it would sit on the slip
-    this.animator.carry = !!this.worn.get("bag"); this.animator.grip = !!this.worn.get("held");
+    this.animator.carry = !!this.worn.get("bag"); this.animator.grip = this.worn.get("held")?.model.meta.grip ?? "";
     if (this.hair) for (const t of this.hair.ties) t.color.set(this.tieColor());
     this.fitHat();
   }
@@ -226,7 +229,7 @@ export class Doll {
       for (const n in d) inf[d[n]] = an.morphs[n] ?? this.staticMorphs[n] ?? this.style[n] ?? 0;
     }
     for (const e of [this.eyes.L, this.eyes.R]) { e.u.uGaze.value.copy(an.gaze); e.u.uIris.value = 0.58 + 0.10 * (this.style.district ?? 0); }
-    an.lids = 0.11 + 0.07 * (this.style.district ?? 0);
+    an.lids = 0.11 + 0.33 * (this.style.district ?? 0);
     let done = false;
     const speed = 1.75 / 0.85;
     for (const w of this.worn.values()) if (w.reveal < 2.2) {
