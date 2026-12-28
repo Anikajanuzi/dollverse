@@ -207,7 +207,7 @@ def face_masks(out, size=1024, ss=2):
         by = c[1] + y0 + 0.0016 * (1 - s) ** 3 + arch * np.sin(np.clip(s / 0.62, 0, 1) * np.pi / 2) - tail * np.maximum(s - 0.55, 0) ** 1.6
         w = thick * np.minimum(1, s / 0.34 + 0.12) * (1 - s ** 2.4 * 0.93)
         return poly([np.concatenate([np.stack([bx, by + w], 1), np.stack([bx, by - w], 1)[::-1]])], 0.0006)
-    soft = brow(0.0258, 0.0056, 0.0026, 0.032)
+    soft = brow(0.0262, 0.0062, 0.0035, 0.036)
     bold = brow(0.0245, 0.0095, 0.0034, 0.060)
     rng = np.random.default_rng(7)
     fr = Image.new("L", (S, S), 0)

@@ -123,7 +123,7 @@ class Shell:
     """Cloth cut directly from the skin: fits every body shape because it inherits the
     skin's weights and morphs."""
 
-    def __init__(self, *fs, offset=0.004, relax=8, src=None, thick=0.003):
+    def __init__(self, *fs, offset=0.004, relax=8, src=None, thick=0.003, bridge=0):
         A = np.concatenate([V, BODY_N, SKIN, COV] + [SM[k] for k in SM], 1)
         T = BODY_T
         for f in fs:
@@ -136,6 +136,11 @@ class Shell:
         self.m = {k: A[:, 8 + nb + 3 * i:11 + nb + 3 * i] for i, k in enumerate(SM)}
         base = A[:, :3]
         p = relax_open(base, T, relax)
+        for _ in range(bridge):  # tailored cloth spans hollows instead of following them
+            n = normals(p, T)
+            p = p + n * np.maximum(((relax_open(p, T, 1) - p) * n).sum(1), 0)[:, None]
+        if bridge:
+            p = relax_open(p, T, 6)
         n = normals(p, T)
         # smoothing may sink cloth into the skin: push it back out along the skin normal
         sink = np.minimum(((p - base) * A[:, 3:6]).sum(1), 0)
@@ -159,6 +164,13 @@ class Shell:
         rim[edges_of(self.T)[1].ravel()] = hold
         q = cloth.simulate(self.p, self.T, rim, solids or [(V, BODY_T)], extra=extra, **kw)
         self.p = cloth.soften(q, self.T, soft, rim > 0)
+        return self
+
+    def true_hems(self, sigma=3.0):
+        """Iron out the stair-steps a cut leaves along the hems."""
+        from scipy.ndimage import gaussian_filter1d
+        for lp in loops_of(self.T):
+            self.p[lp] = gaussian_filter1d(self.p[lp], min(sigma, len(lp) / 8), axis=0, mode="wrap")
         return self
 
     def mesh(self, name, kind, zone=0, hem=True, extras=None):

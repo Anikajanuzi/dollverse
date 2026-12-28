@@ -146,7 +146,7 @@ export function makeHair(shared: SharedUniforms, hull: HairCollider["uniforms"])
           { vec3 H = normalize(L + V);
             float sh = (strand - .5) * .55; vec3 T1 = normalize(hairT + normal * (.10 + sh)), T2 = normalize(hairT + normal * (-.16 + sh));
             float d1 = dot(T1, H), d2 = dot(T2, H); float ndl = clamp(dot(normal, L) * .7 + .3, 0., 1.);
-            float hl = dot(diffuseColor.rgb, vec3(.33)); spec += kc * ndl * (mix(diffuseColor.rgb * 3., vec3(1.,.95,.86), .25 + .75 * smoothstep(.0, .35, hl)) * .20 * mix(.45, 1., smoothstep(0., .3, hl)) * (.3 + 1.4 * strand) * pow(sqrt(max(1. - d1 * d1, 0.)), 80.) + diffuseColor.rgb * .62 * (.4 + 1.2 * strand) * pow(sqrt(max(1. - d2 * d2, 0.)), 22.)); }
+            float hl = dot(diffuseColor.rgb, vec3(.33)); spec += kc * ndl * (mix(diffuseColor.rgb * 3., vec3(1.,.95,.86), .25 + .75 * smoothstep(.0, .35, hl)) * .20 * mix(.45, 1., smoothstep(0., .3, hl)) * mix(1., .42, smoothstep(.35, .75, hl)) * (.3 + 1.4 * strand) * pow(sqrt(max(1. - d1 * d1, 0.)), 80.) + diffuseColor.rgb * .62 * (.4 + 1.2 * strand) * pow(sqrt(max(1. - d2 * d2, 0.)), 22.)); spec = min(spec, diffuseColor.rgb * .55 + .10); }
           reflectedLight.directSpecular = reflectedLight.directSpecular * .25 + spec; }`)
       .replace("#include <emissivemap_fragment>", /* glsl */ `
         { float f = pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 3.); totalEmissiveRadiance += diffuseColor.rgb * f * .35 + uRevealColor * smoothstep(.05, 0., uReveal - vRest.y) * step(uReveal, 2.2) * 2.; }`);

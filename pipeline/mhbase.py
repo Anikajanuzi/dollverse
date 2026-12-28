@@ -397,7 +397,7 @@ def head_morphs():
     return {
         "blinkL": morph(target(e + "eye-left-closure")),
         "blinkR": morph(target(e + "eye-right-closure")),
-        "smile": _t((e + "mouth-corner-puller", 0.62), (e + "mouth-elevation", 0.10)),
+        "smile": _t((e + "mouth-corner-puller", 0.88), (e + "mouth-elevation", 0.10)),
         "sad": _t((e + "mouth-depression", 0.7), (e + "eyebrows-left-inner-up", 0.7), (e + "eyebrows-right-inner-up", 0.7)),
         "mouthOpen": _t((e + "mouth-open", 0.7)),
         "pout": _t((e + "mouth-pursing", 0.6), (e + "mouth-protusion", 0.35)),

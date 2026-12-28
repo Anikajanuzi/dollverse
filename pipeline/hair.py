@@ -147,7 +147,7 @@ def sheet(L, v0=0.0, v1=1.0, flip=False, wrap=False, shade=1.0):
 
 
 def comb(side, length, n=60, off=0.012, layer=0, seed=1, az=(118, 181), q0=0.0, q1=1.0, wave=0.0, wl=0.17, lift=0.010, lvar=0.03, end_in=0.0,
-         spread=0.35, clump=0.0022, leave=(-0.10, -0.42), taper_out=0.0, crown=2.55, back=True, depth=0.010, forward=0.0):
+         spread=0.35, clump=0.0022, leave=(-0.10, -0.42), taper_out=0.0, crown=2.55, back=True, depth=0.010, forward=0.0, fan=None):
     """Loose hair on one side: combed from the centre parting over the crown, then falling
     straight down and resting on the back (or the chest) as one soft mass.
     q0..q1: which stretch of the parting, 0 forehead .. 1 back of the crown."""
@@ -170,6 +170,9 @@ def comb(side, length, n=60, off=0.012, layer=0, seed=1, az=(118, 181), q0=0.0, 
     g = smooth(0.0, 0.16, fall)
     ph = 2 * np.pi * fall / wl + 2.4 * noise1(q * 4.3, seed + 3)[:, None] + 0.6 * layer
     x = end[:, :1] * (1 + spread * smooth(0.04, 0.34, fall)) + side * (0.004 * layer) + wave * g * np.sin(ph)
+    if fan:  # spread across the chest as one wide sweep instead of a rope
+        k2 = smooth(0.05, 0.24, fall)
+        x = x * (1 - k2) + (side * (fan[0] + (fan[1] - fan[0]) * q[:, None]) + wave * g * np.sin(ph) + side * 0.004 * layer) * k2
     if back:
         x = x + side * 0.010 * smooth(0.10, 0.3, fall) * (1 - q)[:, None]
     sg = -1 if back else 1
@@ -432,15 +435,15 @@ def build(out):
     for sd in (1, -1):
         swept_back(s, sd, clasp + [0.06 * sd, 0, 0], seed=20 + sd)
         for j in (0, 1):  # soft lengths brought forward over the shoulder
-            s.add(comb(sd, 0.40 - 0.04 * j, n=34, layer=j, seed=60 + sd + 4 * j, q0=0.36, q1=0.66, az=(98, 134), leave=(-0.16, -0.24), back=False, forward=0.035,
-                       off=0.004, lift=0.0, spread=0.42, wave=0.011, wl=0.18, clump=0.0025, lvar=0.12, depth=0.014))
+            s.add(comb(sd, 0.42 - 0.04 * j - (0.06 if sd < 0 else 0), n=54, layer=j, seed=60 + sd + 4 * j, q0=0.30, q1=0.80, az=(96, 146), leave=(-0.16, -0.30), back=False, forward=0.030,
+                       off=0.004, lift=0.0, fan=(0.088, 0.148), wave=0.010, wl=0.18, clump=0.0025, lvar=0.12, depth=0.014))
     save(s, "storybook-waves")
 
     s = Style()  # poker-straight, part in front of the shoulders
     loose(s, 0.62, seed=12, lvar=0.02, q0=0.22, az=(104, 181), spread=0.15, lift=0.012, clump=0.0012)
     for sd in (1, -1):
         for j in (0, 1):
-            s.add(comb(sd, 0.46, n=22, seed=50 + sd + 4 * j, layer=j, q0=0.0, q1=0.24, az=(76, 101), leave=(0.06, -0.02), back=False, forward=0.03, spread=-0.05, clump=0.001, lift=0.010, taper_out=0.0))
+            s.add(comb(sd, 0.46, n=48, seed=50 + sd + 4 * j, layer=j, q0=0.0, q1=0.42, az=(66, 112), leave=(0.02, -0.12), back=False, forward=0.03, fan=(0.074, 0.142), clump=0.001, lift=0.010, taper_out=0.0))
     save(s, "sleek-long")
 
     s = Style()

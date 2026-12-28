@@ -119,7 +119,7 @@ export class Stage {
       vertexShader: "varying vec3 w; varying vec4 mv; uniform mat4 uMirrorM; void main(){ vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; mv = uMirrorM * p; gl_Position = projectionMatrix * viewMatrix * p; }",
       fragmentShader: /* glsl */ `${NOISE} varying vec3 w; varying vec4 mv; uniform vec3 uA, uB, uL, uTint; uniform float uLevel, uGloss, uR, uHas; uniform int uPat; uniform sampler2D uMirror;
         float ln(float d, float t){ float a = fwidth(d) * 1.2; return 1. - smoothstep(t - a, t + a, abs(d)); }
-        void main(){ vec2 p = w.xz; float r = length(p), a = atan(p.x, p.y);
+        void main(){ vec2 p = w.xz; float r = length(p), a = atan(p.x, p.y); if (r > uR + .05 && p.y < 1.) discard;
           float vein = pow(1. - abs(fbm(p * 1.4 + fbm(p * 2.3)) * 2. - 1.), 9.);
           vec3 c; float gold = 0.;
           if (uPat == 0) {
