@@ -46,7 +46,8 @@ async function adopt(session: Session | null) {
 export function startSync() {
   const stop = useGame.subscribe((g, before) => {
     if (!g.ready || g.save === before.save || g.save === applied) return;
-    latest = g.save; clearTimeout(timer); timer = setTimeout(queue, 600);
+    latest = g.save; clearTimeout(timer); timer = setTimeout(queue, 350);
+    if (g.saveState !== "saving") g.setSaveState("saving"); // never claim "saved" while something is waiting
   });
   const hide = () => { if (document.visibilityState === "hidden") void saveNow(); };
   document.addEventListener("visibilitychange", hide); addEventListener("pagehide", hide);

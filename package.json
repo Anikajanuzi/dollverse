@@ -6,10 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "build:preview": "STATIC_EXPORT=1 NEXT_PUBLIC_PREVIEW=1 NEXT_PUBLIC_ASSET_BASE=./assets next build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "assets": "python3 pipeline/build.py"
+    "assets": "python3 pipeline/build.py && node pipeline/compress.mjs"
   },
   "dependencies": {
     "@fontsource/bungee": "^6.0.1",

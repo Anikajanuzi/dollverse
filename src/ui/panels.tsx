@@ -12,6 +12,8 @@ import { CATEGORIES, type Category } from "@/wardrobe/types";
 import { art, Gloss, Round, Slider, Swatches, Tabs } from "./bits";
 import { Icon } from "./icons";
 
+/** The hosted preview runs in a frame that blocks downloads, so the button is left out there. */
+const DOWNLOADS = process.env.NEXT_PUBLIC_PREVIEW !== "1";
 const DYES = ["#ffffff", "#fff0d8", "#f7c6dc", "#ff7ab8", "#d8486a", "#8a1f3a", "#ff9a6b", "#f0cf78", "#8fd08a", "#2f9d86", "#9ce8ff", "#3b7fd6", "#26306e", "#b8a0f0", "#6b4bb0", "#2a1a24"];
 const PATTERNS: { id: Pattern; name: string }[] = [
   { id: "plain", name: "Plain" }, { id: "plaid", name: "Plaid" }, { id: "stripes", name: "Stripes" }, { id: "dots", name: "Dots" }, { id: "hearts", name: "Hearts" }, { id: "stars", name: "Stars" },
@@ -128,7 +130,7 @@ export function Gallery({ onPhoto }: { onPhoto: () => void }) {
   return (
     <div className="scroll"><Gloss icon="camera" onClick={onPhoto}>Take a photo</Gloss>
       {all.length === 0 && <p className="empty">Your album is empty. Pick a pose and take the first picture.</p>}
-      <ul className="album">{all.map((p) => <li key={p.id} className="polaroid"><img src={p.src} alt={`${p.characterName}, ${p.caption}`} loading="lazy" /><p>{p.caption || p.characterName}</p><div><a className="round" href={p.src} download={`dollverse-${p.characterName || "photo"}.jpg`} aria-label="Download photo"><span className="orb"><Icon name="download" size={18} /></span></a><Round icon="trash" label="Delete photo" onClick={() => deletePhoto(p.id)} /></div></li>)}</ul>
+      <ul className="album">{all.map((p) => <li key={p.id} className="polaroid"><img src={p.src} alt={`${p.characterName}, ${p.caption}`} loading="lazy" /><p>{p.caption || p.characterName}</p><div>{DOWNLOADS && <a className="round" href={p.src} download={`dollverse-${p.characterName || "photo"}.jpg`} aria-label="Download photo"><span className="orb"><Icon name="download" size={18} /></span></a>}<Round icon="trash" label="Delete photo" onClick={() => deletePhoto(p.id)} /></div></li>)}</ul>
     </div>
   );
 }

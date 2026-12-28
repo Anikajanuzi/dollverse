@@ -104,9 +104,8 @@ export class Doll {
       if (p.material === "hair") group.add(this.mesh(p, mat));
       else { const f = makeFabric(p.material, { tri: true, wing: false, shared: this.shared }); ties.push(f); group.add(this.mesh(p, f)); }
     }
-    const first = !this.hair;
     if (this.hair) this.discard(this.hair.group, [this.hair.mat, ...this.hair.ties]);
-    this.hair = { id, group, mat, ties, reveal: first ? 3 : 1.0 };
+    this.hair = { id, group, mat, ties, reveal: 3 };
     mat.u.uRevealColor.value.copy(this.revealColor);
     this.tintHair(this.want.look); this.root.add(group); this.fitHat();
   }
