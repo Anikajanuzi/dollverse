@@ -6,7 +6,8 @@ Last checked 28 December 2026.
 - World selection, two playable worlds, themed loading screens
 - Making, renaming, switching and deleting dolls; skin, face, eyes, make-up, hair, body shape, height, fairy ears, face paint
 - 122 pieces in 11 drawers, including 9 pairs of clear-lens glasses and 12 piercings that every world shares; several piercings can be worn together, layering rules, recolouring, 10 fabric patterns, undo and redo
-- Turn, zoom, poses, expressions, twirl, runway walk, transformation, backdrops
+- Turn, zoom, 21 poses, 15 expressions, twirl, runway walk, transformation, backdrops
+- 17 hairstyles, 12 one-tap make-up looks, two-tone eyeshadow, highlighter, coloured lashes, 8 kinds of face paint, two different eyes
 - Blinking, breathing, gaze, moving hair and skirts
 - Saved outfits, photo album, two collections that unlock
 - Saving in the browser; progress kept apart per world

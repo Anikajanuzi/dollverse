@@ -32,7 +32,7 @@ export const enchanted: Universe = {
       look: { skin: "#f6cfb4", eyeColor: "#2f8f6b", eyeColor2: "#b8f2c4", hairStyle: "prima-bun", hairColor: "#a63a1c", hairTips: "#e2703a", makeup: { lips: "#d98a86", brow: "#8a3a1c", freckles: 0.7 } },
       outfit: { dress: w("swan-tutu", ["#f3f1ff", "#dfe6ff", "#c8d4f0"]), legs: w("silk-tights", ["#fbdce6"]), shoes: w("pointe-slippers", ["#f3b8cf", "#e58ab0", "#d8b08a"]) } },
   ],
-  poses: ["dollbox", "curtsy", "second", "arabesque", "offering", "wave", "hip"],
+  poses: ["dollbox", "curtsy", "second", "arabesque", "offering", "princesswave", "wish", "blowkiss", "shyfold", "leap", "overshoulder", "hairflip", "wave", "hip"],
   reveal: "#fff2b0",
   slip: "#f6dfee",
   music: "waltz",

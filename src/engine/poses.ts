@@ -1,6 +1,8 @@
 /** Pose and expression library. Bones rest axis-aligned, so every triple is a plain
  *  XYZ rotation in degrees seen from the front. Left-side bones only need writing once:
  *  "arm~" style keys mirror to the right. */
+import { GESTURES } from "./holds";
+
 export type Vec3 = [number, number, number];
 export interface Pose { name: string; bones: Record<string, Vec3>; hips?: Vec3; gaze?: [number, number]; expression?: string }
 
@@ -11,6 +13,12 @@ const both = (o: Record<string, Vec3>) => {
 };
 const left = (o: Record<string, Vec3>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k + "L", v])) as Record<string, Vec3>;
 const right = (o: Record<string, Vec3>) => Object.fromEntries(Object.entries(o).map(([k, [x, y, z]]) => [k + "R", [x, -y, -z]])) as Record<string, Vec3>;
+
+/** A solved right-hand gesture on the right arm, the left (mirrored), or both. */
+const gesture = (name: string, side: "L" | "R" | "both") => Object.fromEntries(Object.entries(GESTURES[name]).flatMap(([k, [x, y, z]]) => {
+  const l: [string, Vec3] = [k.slice(0, -1) + "L", [x, -y, -z]], r: [string, Vec3] = [k, [x, y, z]];
+  return side === "both" ? [l, r] : [side === "L" ? l : r];
+})) as Record<string, Vec3>;
 
 /** Relaxed doll fingers. */
 const softHand: Record<string, Vec3> = {
@@ -101,6 +109,58 @@ export const POSES: Record<string, Pose> = {
       ...right({ upperArm: [18, 30, -8], foreArm: [-12, -92, -62], hand: [0, -10, -20] }),
     },
   },
+  blowkiss: {
+    name: "Blow a kiss", expression: "kiss",
+    bones: { ...base, ...contra, head: [2, 4, 4], chest: [0, 0, 0], ...gesture("kiss", "L") },
+  },
+  heartsup: {
+    name: "Arms up!", expression: "laugh",
+    bones: { ...base, chest: [-5, 0, 0], head: [-6, 0, 5], ...both({ clavicle: [0, 0, 16], upperArm: [-6, 0, 82], foreArm: [-10, 0, 22], hand: [0, 0, 8], index1: [0, 0, 6], middle1: [0, 0, 0], ring1: [0, 0, -4], pinky1: [0, 0, -10], index2: [0, 0, 0], middle2: [0, 0, 0], ring2: [0, 0, 0], pinky2: [0, 0, 0] }),
+      upperLegL: [-20, 8, -8], lowerLegL: [62, 0, 0], footL: [26, 0, 4] },
+  },
+  shyfold: {
+    name: "Shy sway", expression: "shy",
+    bones: { ...base, hips: [0, 8, 4], spine: [2, 0, -5], chest: [3, -6, -3], head: [9, 12, 11], ...both({ clavicle: [0, 0, 2], upperArm: [-10, 0, -36], foreArm: [-30, -46, -14], hand: [0, 0, -14] }),
+      upperLegL: [-6, -14, -9], lowerLegL: [10, 0, 0], footL: [0, -8, 4], upperLegR: [0, 8, 0] },
+  },
+  overshoulder: {
+    name: "Over the shoulder", expression: "smirk",
+    bones: { ...base, hips: [0, 58, 4], spine: [0, -6, -4], chest: [-3, -10, -4], neck: [0, -20, 2], head: [2, -34, 5], ...left({ clavicle: [0, 0, 4], upperArm: [18, 30, -8], foreArm: [-12, -92, -62], hand: [0, -10, -20] }), upperLegR: [-12, 0, 4], lowerLegR: [18, 0, 0], footR: [8, 0, 0] },
+  },
+  princesswave: {
+    name: "Royal wave", expression: "sweet",
+    bones: { ...base, ...contra, head: [0, 6, 5], ...gesture("wave", "L") },
+  },
+  wish: {
+    name: "Make a wish", expression: "dreamy", gaze: [0, 0.2],
+    bones: { ...base, ...contra, spine: [0, 0, 0], chest: [0, 0, 0], hips: [0, 0, 0], upperLegL: [-4, 0, -6], neck: [-3, 0, 0], head: [-7, 0, 4], ...gesture("wish", "both") },
+  },
+  leap: {
+    name: "Fairy leap", hips: [0, 0.16, 0], expression: "happy",
+    bones: { ...base, hips: [4, 0, 0], chest: [-8, 0, 0], head: [-4, 10, 0], ...both({ clavicle: [0, 0, 8], upperArm: [-6, 0, 46], foreArm: [-6, 0, 16], hand: [0, 0, -14] }),
+      upperLegR: [-46, 0, 2], lowerLegR: [6, 0, 0], footR: [44, 0, 0], toesR: [10, 0, 0], upperLegL: [48, 0, -4], lowerLegL: [22, 0, 0], footL: [44, 0, 0], toesL: [10, 0, 0] },
+  },
+  dance: {
+    name: "Dance floor", expression: "laugh",
+    bones: { ...base, hips: [0, -12, -9], spine: [0, 6, 9], chest: [-2, 10, 7], head: [2, -4, -11], ...left({ clavicle: [0, 0, 14], upperArm: [-10, 0, 74], foreArm: [-20, 0, 46], hand: [0, 0, 10] }), ...right({ upperArm: [-10, 0, -20], foreArm: [-40, -30, 40], hand: [0, 0, 0] }),
+      upperLegL: [-6, 12, 7], lowerLegL: [10, 0, 0], upperLegR: [-24, -10, 6], lowerLegR: [44, 0, 0], footR: [18, 0, 0] },
+  },
+  hairflip: {
+    name: "Hair flick", expression: "confident",
+    bones: { ...base, ...contra, chest: [-3, 4, -2], head: [-4, -6, 6], ...gesture("hair", "L") },
+  },
+  callme: {
+    name: "Call me", expression: "wink",
+    bones: { ...base, ...contra, chest: [0, 0, -2], head: [2, 2, -6], ...gesture("phone", "L") },
+  },
+  kickback: {
+    name: "Heel pop", expression: "happy",
+    bones: { ...base, hips: [0, 34, 3], spine: [0, -6, -3], chest: [-3, -10, -3], head: [0, -16, 6], ...both({ clavicle: [0, 0, 5], upperArm: [6, 0, -14], foreArm: [-10, 0, 10], hand: [0, 0, 34] }), upperLegL: [4, 0, -6], lowerLegL: [88, 0, 0], footL: [34, 0, 0] },
+  },
+  sidestep: {
+    name: "Side step", hips: [0, -0.012, 0], expression: "confident",
+    bones: { ...base, hips: [0, 0, 5], spine: [0, 0, -7], chest: [-2, 6, -5], head: [3, 8, 8], ...right({ clavicle: [0, 0, 4], upperArm: [18, 30, -8], foreArm: [-12, -92, -62], hand: [0, -10, -20] }), upperLegL: [-4, 14, 17], lowerLegL: [2, 0, 0], footL: [6, 0, -12], upperLegR: [-6, -6, -1], lowerLegR: [12, 0, 0] },
+  },
 };
 
 /** Arm override while a handbag hangs from the left forearm. */
@@ -115,5 +175,11 @@ export const EXPRESSIONS: Record<string, { name: string; morphs: Record<string, 
   smirk: { name: "Attitude", morphs: { pout: 0.35, smile: 0.35, browUp: 0.35, blinkL: 0.22, blinkR: 0.22 } },
   pout: { name: "Pout", morphs: { pout: 0.9, browDown: 0.25, wide: 0.2 } },
   wink: { name: "Wink", morphs: { smile: 0.85, blinkL: 1, mouthOpen: 0.15, browUp: 0.2 } },
+  laugh: { name: "Laughing", morphs: { smile: 1, mouthOpen: 0.5, browUp: 0.4, blinkL: 0.45, blinkR: 0.45 } },
+  kiss: { name: "Kiss", morphs: { pout: 1, blinkL: 0.25, blinkR: 0.25, browUp: 0.3 } },
+  daydream: { name: "Eyes closed", morphs: { smile: 0.6, blinkL: 1, blinkR: 1, browUp: 0.25 } },
+  fierce: { name: "Fierce", morphs: { browDown: 0.6, blinkL: 0.24, blinkR: 0.24, pout: 0.3 } },
+  gasp: { name: "Gasp", morphs: { mouthOpen: 0.55, wide: 0.9, browUp: 1 } },
+  tender: { name: "Wistful", morphs: { sad: 0.6, browUp: 0.35, blinkL: 0.12, blinkR: 0.12 } },
   shy: { name: "Shy", morphs: { smile: 0.3, sad: 0.35, browUp: 0.2 } },
 };

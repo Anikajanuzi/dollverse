@@ -32,7 +32,7 @@ export const district: Universe = {
       look: { skin: "#6f4029", eyeColor: "#7a5bc9", eyeColor2: "#dcc4ff", hairStyle: "cloud-coils", hairColor: "#17110f", hairTips: "#2a2020", makeup: { lips: "#7a2338", shadow: "#5fa8e8", shadowAmount: 0.8, dramatic: true, liner: 1, brow: "#1c1311" } },
       outfit: { top: w("baby-tee", ["#ffffff", "#3b7fd6", "#bfe6ff"]), bottom: w("plaid-mini", ["#3b7fd6", "#ffffff", "#f0cf78"], "plaid"), outer: w("cloud-puffer", ["#9ce8ff", "#ffffff"]), legs: w("thigh-socks", ["#ffffff", "#3b7fd6"]), shoes: w("bubble-sneakers", ["#ffffff", "#9ce8ff", "#3b7fd6"]) } },
   ],
-  poses: ["hip", "sassy", "bothhips", "peace", "runway", "wave", "dollbox"],
+  poses: ["hip", "sassy", "bothhips", "peace", "runway", "dance", "blowkiss", "callme", "hairflip", "overshoulder", "kickback", "sidestep", "heartsup", "wave", "dollbox"],
   reveal: "#ffb0f0",
   slip: "#e8dcff",
   music: "bounce",

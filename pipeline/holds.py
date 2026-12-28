@@ -72,11 +72,39 @@ HOLDS = {
     "hook": solve([-0.30, -0.93, 0.02], [-0.30, 0.10, 0.93], unit([-0.22, -0.18, 0.95]), [0.22, -0.96, -0.1], (52, 74, 40), ((0.45, 0.85, 0.0), (0.45, 0.85, -0.2), (0.2, 0.95, -0.3))),
 }
 
+
+
+def reach(wrist, elbow):
+    """Directions of upper arm and forearm that put the wrist there, elbow towards the hint."""
+    t = np.asarray(wrist, float) - S
+    a, b = np.linalg.norm(E - S), np.linalg.norm(H - E)
+    d = min(np.linalg.norm(t), (a + b) * 0.995); u = unit(t)
+    k = (a * a + d * d - b * b) / (2 * a * d)
+    side = np.asarray(elbow, float); side = unit(side - u * (side @ u))
+    up = u * k + side * np.sqrt(max(1 - k * k, 0))
+    return up, unit(u * d - up * a)
+
+
+FLAT = ((0.25, 0.95, 0.25), (0.15, 1.0, 0.1), (0.1, 1.0, 0.0))
+GESTURES = {
+    "kiss": solve(*reach([-0.062, 1.455, 0.235], [-0.8, -0.7, 0.1]), [0.20, 0.95, -0.12], [0.35, 0.05, -1], (10, 14, 10), FLAT),
+    "wish": solve(*reach([-0.030, 1.285, 0.225], [-0.9, -0.6, -0.1]), [0.10, 0.98, 0.12], [1, -0.1, 0], (3, 5, 4), FLAT),
+    "phone": solve(*reach([-0.150, 1.530, 0.120], [-0.9, -0.6, 0.2]), [0.02, 0.80, 0.45], [0.9, 0.0, -0.45], (70, 86, 45), ((0.2, 0.3, 0.95), (0.0, 0.2, 1.0), (0.0, 0.1, 1.0))),
+    "wave": solve([-0.42, -0.88, 0.20], [-0.26, 0.93, 0.26], [-0.10, 0.98, 0.10], [0.15, 0, 1], (5, 7, 5), FLAT, 2.5),
+    "hair": solve(*reach([-0.165, 1.625, -0.010], [-0.9, 0.05, 0.4]), [0.55, 0.62, -0.50], [0.8, -0.3, -0.35], (18, 24, 14), FLAT, 3),
+}
+for b, v in (("pinky1R", [0.0, 0.0, -8.0]), ("pinky2R", [0.0, 0.0, 0.0]), ("pinky3R", [0.0, 0.0, 0.0])):
+    GESTURES["phone"][b] = v
+
 if __name__ == "__main__":
     import json
     import os
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/engine/holds.ts")
-    s = "/** Written by pipeline/holds.py: how the right arm and fingers hold things. */\nimport type { Vec3 } from \"./poses\";\n\nexport const HOLDS: Record<string, Record<string, Vec3>> = {\n"
-    for k, b in HOLDS.items():
-        s += f"  {k}: {{\n" + "".join(f"    {n}: {json.dumps(v)},\n" for n, v in b.items()) + "  },\n"
-    open(p, "w").write(s + "};\n")
+    doc = {"HOLDS": HOLDS, "GESTURES": GESTURES}
+    s = "/** Written by pipeline/holds.py: how the right arm and fingers hold things and gesture. */\nimport type { Vec3 } from \"./poses\";\n"
+    for title, group in doc.items():
+        s += f"\nexport const {title}: Record<string, Record<string, Vec3>> = {{\n"
+        for k, b in group.items():
+            s += f"  {k}: {{\n" + "".join(f"    {n}: {json.dumps(v)},\n" for n, v in b.items()) + "  },\n"
+        s += "};\n"
+    open(p, "w").write(s)
