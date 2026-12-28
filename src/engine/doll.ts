@@ -182,6 +182,7 @@ export class Doll {
     const s = this.worn.get("shoes")?.model.meta;
     this.animator.shoes = { heel: s?.heel ?? 0, lift: s?.lift ?? 0 };
     this.animator.clear = Math.max(0, ...all.map((w) => w.model.meta.arms ?? 0));
+    this.bodySkin.u.uMidriff.value = this.worn.has("top") && this.worn.has("bottom") ? 1 : 0;
     this.bodySkin.u.uStrap.value = this.worn.has("dress") || this.worn.has("top") ? 0 : 1;
     this.animator.carry = !!this.worn.get("bag"); this.animator.grip = !!this.worn.get("held");
     if (this.hair) for (const t of this.hair.ties) t.color.set(this.tieColor());
@@ -211,7 +212,7 @@ export class Doll {
       for (const n in d) inf[d[n]] = an.morphs[n] ?? this.staticMorphs[n] ?? this.style[n] ?? 0;
     }
     for (const e of [this.eyes.L, this.eyes.R]) { e.u.uGaze.value.copy(an.gaze); e.u.uIris.value = 0.58 + 0.10 * (this.style.district ?? 0); }
-    an.lids = 0.17 * (this.style.district ?? 0);
+    an.lids = 0.11 + 0.07 * (this.style.district ?? 0);
     let done = false;
     const speed = 1.75 / 0.85;
     for (const w of this.worn.values()) if (w.reveal < 2.2) {

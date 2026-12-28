@@ -14,7 +14,8 @@ const right = (o: Record<string, Vec3>) => Object.fromEntries(Object.entries(o).
 
 /** Relaxed doll fingers. */
 const softHand: Record<string, Vec3> = {
-  index1: [4, 0, -8], index2: [4, 0, -10], middle1: [6, 0, -14], middle2: [6, 0, -14], ring1: [8, 0, -18], ring2: [8, 0, -18], pinky1: [8, 0, -16], pinky2: [8, 0, -20],
+  index1: [3, 0, -12], index2: [2, 0, -18], index3: [0, 0, -12], middle1: [2, 0, -20], middle2: [2, 0, -25], middle3: [0, 0, -16],
+  ring1: [0, 0, -27], ring2: [0, 0, -30], ring3: [0, 0, -20], pinky1: [-3, 0, -30], pinky2: [0, 0, -32], pinky3: [0, 0, -20], thumb2: [0, 10, -10],
 };
 const legsIn: Record<string, Vec3> = { upperLeg: [0, 0, -5.2], lowerLeg: [0, 0, 1.2], foot: [0, 0, 4] };
 const armDown: Record<string, Vec3> = { clavicle: [0, 0, -3], upperArm: [6, 6, -30], foreArm: [-16, -20, -10], hand: [-6, -10, 4] };
@@ -24,7 +25,7 @@ const base = { ...both(legsIn), ...both(armDown), ...both(softHand) };
 const contra: Record<string, Vec3> = {
   hips: [0, -5, 4.5], spine: [0, 3, -5], chest: [-2, 5, -3.5], neck: [2, 2, 3], head: [1, 5, 5],
   clavicleR: [0, 0, 4], upperArmR: [6, -8, 27], foreArmR: [-44, 48, 8], handR: [14, 10, -26],
-  index1R: [10, 0, 12], middle1R: [16, 0, 20], ring1R: [20, 0, 26], pinky1R: [18, 0, 22],
+  index1R: [2, 0, 6], middle1R: [2, 0, 18], ring1R: [0, 0, 28], pinky1R: [-2, 0, 30],
   upperLegR: [0, 4, 1], lowerLegR: [0, 0, -1], footR: [0, 0, -4], upperLegL: [-9, 14, -9], lowerLegL: [14, 0, 2], footL: [-5, 0, 3],
 };
 
@@ -108,7 +109,7 @@ export const CARRY: Record<string, Vec3> = left({ clavicle: [0, 0, 2], upperArm:
 export const GRIP: Record<string, Vec3> = right(Object.fromEntries(["index", "middle", "ring", "pinky"].flatMap((f) => [[f + "1", [14, 0, -46]], [f + "2", [10, 0, -58]], [f + "3", [0, 0, -36]]])) as Record<string, Vec3>);
 
 export const EXPRESSIONS: Record<string, { name: string; morphs: Record<string, number> }> = {
-  sweet: { name: "Sweet", morphs: { smile: 0.85, browUp: 0.2, mouthOpen: 0.07, blinkL: 0.06, blinkR: 0.06 } },
+  sweet: { name: "Sweet", morphs: { smile: 1.0, browUp: 0.12, mouthOpen: 0.09 } },
   happy: { name: "Joyful", morphs: { smile: 0.95, mouthOpen: 0.32, browUp: 0.35 } },
   dreamy: { name: "Dreamy", morphs: { smile: 0.35, blinkL: 0.34, blinkR: 0.34, browUp: 0.3 } },
   wonder: { name: "Wonder", morphs: { mouthOpen: 0.3, browUp: 0.8, wide: 0.55, smile: 0.35 } },

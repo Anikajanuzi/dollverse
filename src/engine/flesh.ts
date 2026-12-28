@@ -15,7 +15,7 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
     tA: { value: masks.a }, tB: { value: masks.b }, tC: { value: masks.c }, tD: { value: masks.d },
     uRect: { value: new THREE.Vector3(masks.rect.w, masks.rect.y0, masks.rect.h) },
     uLips: c("#c0506a"), uShadow: c("#b48ad8"), uBlush: c("#e8788a"), uBrow: c("#4a2f22"), uPaint: c("#ffe9a8"), uSlip: c("#f6dfee"), uWarm: c("#d0523f"),
-    uAmt: { value: new THREE.Vector4(0.8, 0.5, 0.5, 0) }, uAmt2: { value: new THREE.Vector4(0, 0, 0, 0) }, uPaintSel: { value: new THREE.Vector3() }, uStrap: { value: 1 }, uMouth: { value: new THREE.Vector2(...masks.mouth) }, uGloss: { value: 0.5 }, uLiner: { value: 0.6 },
+    uAmt: { value: new THREE.Vector4(0.8, 0.5, 0.5, 0) }, uAmt2: { value: new THREE.Vector4(0, 0, 0, 0) }, uPaintSel: { value: new THREE.Vector3() }, uStrap: { value: 1 }, uMidriff: { value: 0 }, uMouth: { value: new THREE.Vector2(...masks.mouth) }, uGloss: { value: 0.5 }, uLiner: { value: 0.6 },
   };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -23,7 +23,7 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
       .replace("#include <skinning_vertex>", "#include <skinning_vertex>\n" + VERT_MAIN + "\nvRestN = normal;");
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", "#include <common>\n" + FRAG_PARS + /* glsl */ `
-        varying vec3 vRestN; uniform sampler2D tA, tB, tC, tD; uniform vec3 uRect, uLips, uShadow, uBlush, uBrow, uPaint, uSlip, uWarm, uPaintSel; uniform vec4 uAmt, uAmt2; uniform vec2 uMouth; uniform float uGloss, uLiner, uStrap; float slipM; float lipM; float shim;`)
+        varying vec3 vRestN; uniform sampler2D tA, tB, tC, tD; uniform vec3 uRect, uLips, uShadow, uBlush, uBrow, uPaint, uSlip, uWarm, uPaintSel; uniform vec4 uAmt, uAmt2; uniform vec2 uMouth; uniform float uGloss, uLiner, uStrap, uMidriff; float slipM; float lipM; float shim;`)
       .replace("#include <color_fragment>", /* glsl */ `
         if (hidden()) discard;
         slipM = 0.; lipM = 0.; shim = 0.;
@@ -50,7 +50,7 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
           float strap = step(abs(ax - .092), .006) * step(vRest.y, 1.46) * step(1.2, vRest.y);
           float leg = vRest.y - .865 - .32 * max(ax - .012, 0.);
           float in1 = smoothstep(-.0015,.0015, top - vRest.y) * smoothstep(-.0015,.0015, leg) * step(vCov.y, .0);
-          slipM = max(in1, strap * uStrap); float hem = (1. - smoothstep(.004,.006, abs(top - vRest.y - .004))) + (1. - smoothstep(.004,.006, abs(leg - .004)));
+          slipM = max(in1, strap * uStrap) * (1. - uMidriff * smoothstep(1.03, 1.035, vRest.y)); float hem = (1. - smoothstep(.004,.006, abs(top - vRest.y - .004))) + (1. - smoothstep(.004,.006, abs(leg - .004)));
           sk = mix(sk, mix(uSlip, vec3(1.), .45 * clamp(hem, 0., 1.)), slipM);
         }
         diffuseColor.rgb = sk;`)
@@ -124,6 +124,7 @@ export function makeHair(shared: SharedUniforms, hull: HairCollider["uniforms"])
       .replace("#include <common>", "#include <common>\n" + FRAG_PARS + "varying float vLock; varying vec3 vFlow; uniform vec3 uTip; uniform float uReveal; uniform vec3 uRevealColor; float strand; vec3 hairT;")
       .replace("#include <color_fragment>", /* glsl */ `
         if (hidden() || vRest.y > uReveal) discard;
+        if (vUv2.y < .024) { float rt = vUv2.y / .024; if (vn(vec2(vUv2.x * 11., 3.)) * .7 + vn(vec2(vUv2.x * 27., 9.)) * .3 > rt * 1.25 + .12) discard; }  // baby hairs, not a hard edge
         { float x = vUv2.x, w = fwidth(x);                       // x: centimetres across the strands
           float f1 = vn(vec2(x * 5., vUv2.y * 1.6)), f2 = vn(vec2(x * 13. + 7., vUv2.y * 2.4)), f3 = vn(vec2(x * 31. + 3., vUv2.y * 3.2));
           float clump = vn(vec2(x * 1.3, vUv2.y * .9 + 5.));

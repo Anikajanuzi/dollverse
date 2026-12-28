@@ -67,7 +67,7 @@ def cap(off=0.0006):
     ph = np.linspace(0, 2 * np.pi, nu, endpoint=False)
     t = np.linspace(0, 1, nv)
     PH, TT = np.meshgrid(ph, t, indexing="ij")
-    el = np.pi / 2 - (np.pi / 2 - hairline(PH) - 0.05) * TT
+    el = np.pi / 2 - (np.pi / 2 - hairline(PH) - 0.055) * TT
     p = scalp(PH, el, off * (1 - smooth(0.85, 1.0, TT))).reshape(-1, 3)
     uv = np.stack([PH * 9, TT * 0.7], -1).reshape(-1, 2)
     return p, grid_tris(nu, nv, True)[:, ::-1], uv
@@ -171,7 +171,7 @@ def comb(side, length, n=60, off=0.012, layer=0, seed=1, az=(118, 181), q0=0.0, 
     ph = 2 * np.pi * fall / wl + 2.4 * noise1(q * 4.3, seed + 3)[:, None] + 0.6 * layer
     x = end[:, :1] * (1 + spread * smooth(0.04, 0.34, fall)) + side * (0.004 * layer) + wave * g * np.sin(ph)
     if fan:  # spread across the chest as one wide sweep instead of a rope
-        k2 = smooth(0.05, 0.24, fall)
+        k2 = smooth(0.0, 0.15, fall)
         x = x * (1 - k2) + (side * (fan[0] + (fan[1] - fan[0]) * q[:, None]) + wave * g * np.sin(ph) + side * 0.004 * layer) * k2
     if back:
         x = x + side * 0.010 * smooth(0.10, 0.3, fall) * (1 - q)[:, None]
@@ -199,7 +199,7 @@ def loose(st, length, layers=2, top=0.012, seed=1, **kw):
             st.add(comb(side, length, layer=j, off=top * (1 - 0.45 * j), seed=seed + 10 * j + (side > 0), **kw))
 
 
-def swept_back(st, side, tgt, off=0.015, n=52, clump=0.0022, seed=5, e1=2.2, lift=0.012, v1=0.62):
+def swept_back(st, side, tgt, off=0.017, n=60, clump=0.0026, seed=5, e1=2.2, lift=0.017, v1=0.62):
     """Front hair combed from the parting, over the ear, and round to a clasp behind."""
     n0 = int(n * 0.55)  # strands rooted along the hairline from the ear up, then along the parting
     az = np.radians(np.linspace(80, 1.5, n0)) * side
@@ -431,12 +431,12 @@ def build(out):
     clasp = np.array([0, 0.42, -0.90])
 
     s = Style()  # front swept back from a centre parting, long soft waves behind
-    loose(s, 0.54, top=0.003, lift=0.0, wave=0.010, wl=0.19, seed=11, lvar=0.08, layers=3, taper_out=0.18, spread=0.45)
+    loose(s, 0.54, top=0.003, lift=0.0, wave=0.016, wl=0.17, seed=11, lvar=0.08, layers=3, taper_out=0.18, spread=0.45)
     for sd in (1, -1):
         swept_back(s, sd, clasp + [0.06 * sd, 0, 0], seed=20 + sd)
         for j in (0, 1):  # soft lengths brought forward over the shoulder
             s.add(comb(sd, 0.42 - 0.04 * j - (0.06 if sd < 0 else 0), n=54, layer=j, seed=60 + sd + 4 * j, q0=0.30, q1=0.80, az=(96, 146), leave=(-0.16, -0.30), back=False, forward=0.030,
-                       off=0.004, lift=0.0, fan=(0.088, 0.148), wave=0.010, wl=0.18, clump=0.0025, lvar=0.12, depth=0.014))
+                       off=0.004, lift=0.0, fan=(0.074, 0.150), wave=0.015, wl=0.18, clump=0.0025, lvar=0.12, depth=0.014))
     save(s, "storybook-waves")
 
     s = Style()  # poker-straight, part in front of the shoulders

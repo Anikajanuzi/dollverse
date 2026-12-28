@@ -221,9 +221,10 @@ fab = vec4(0.); fabGlow = vec3(0.);
   if (uTri > 0.5 && wz < .98) c = mix(printOn(pB, base), c, wz);
   vec2 p = wz > .5 ? pA : pB;
   float a = diffuseColor.a;
-  if (uKind == 3) { float t = sin((p.x*.8 + p.y) * 2100.); t = mix(t, 0., smoothstep(.0005,.002,fwidth(p.x + p.y))); c *= .92 + .10 * t; c = mix(c, vec3(dot(c, vec3(.33))) + .16, .38 * smoothstep(.45,.75, vn(vRest.xy * vec2(9.,4.)) ) * smoothstep(.1,.5,abs(vRest.y - .55) < .35 ? .6 : 0.)); }
+  if (uKind == 3) { float t = sin((p.x*.8 + p.y) * 2100.); t = mix(t, 0., smoothstep(.0005,.002,fwidth(p.x + p.y))); c *= .92 + .10 * t; c = mix(c, vec3(dot(c, vec3(.33))) + .16, .38 * smoothstep(.45,.75, vn(vRest.xy * vec2(9.,4.)) ) * exp(-pow((vRest.y - .74) / .15, 2.)) * smoothstep(-.02, .06, vRest.z)); }
   if (uKind == 5) { float b = brocade(p); c = mix(c, mix(uColC, vec3(1.,.93,.75), .3), b * .62); fab.r = -.12 * b; fab.g = .55 * b; }
   if (uKind == 2) { float r = sin(p.x * 900.); r = mix(r, 0., smoothstep(.001,.004,fwidth(p.x))); c *= .93 + .08 * r; }
+  c *= mix(1., .84, smoothstep(.72, 1., min(c.r, min(c.g, c.b))));  // white cloth keeps its folds under the key light
   if (uKind == 4) { c *= .82 + .18 * vn(p * 60.); }
   if (uKind == 9) { // tulle: denser where layers fold away from the eye
     float ndv = abs(dot(normalize(vViewPosition), normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)))));

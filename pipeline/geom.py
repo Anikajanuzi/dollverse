@@ -166,6 +166,22 @@ class Shell:
         self.p = cloth.soften(q, self.T, soft, rim > 0)
         return self
 
+    def patch(self, longest=0.16):
+        """Close the pin-holes a ragged cut can leave behind."""
+        for lp in loops_of(self.T):
+            q = self.p[lp]
+            if np.linalg.norm(np.roll(q, -1, 0) - q, axis=1).sum() < longest:
+                k = len(self.A)
+                self.A = np.vstack([self.A, self.A[lp].mean(0)]); self.p = np.vstack([self.p, q.mean(0)]); self.sway = np.append(self.sway, 0)
+                have = {(a, b) for t in self.T for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0]))}
+                a, b = lp, np.roll(lp, -1)
+                f = [(y, x, k) if (x, y) in have else (x, y, k) for x, y in zip(a, b)]
+                self.T = np.concatenate([self.T, np.array(f)])
+        nb = len(BONE_NAMES)
+        self.w, self.arm, self.base = self.A[:, 6:6 + nb], self.A[:, 6 + nb + 1], self.A[:, :3]
+        self.m = {q: self.A[:, 8 + nb + 3 * i:11 + nb + 3 * i] for i, q in enumerate(SM)}
+        return self
+
     def true_hems(self, sigma=3.0):
         """Iron out the stair-steps a cut leaves along the hems."""
         from scipy.ndimage import gaussian_filter1d

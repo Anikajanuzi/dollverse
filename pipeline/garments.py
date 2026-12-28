@@ -94,7 +94,7 @@ def armhole(s, neck):
     return f
 
 
-def puff(lo, hi, vol, kind, zone=0, base=0.006, relax=10, cuff=True, extra=0.36, pressure=8.0, trim="satin", neck=None):
+def puff(lo, hi, vol, kind, zone=0, base=0.006, relax=10, cuff=True, extra=0.36, pressure=8.0, trim="satin", neck=None, both=False):
     """Gathered sleeve: cut much wider than the arm, sewn in at both ends, filled with air."""
     out = []
     lo = max(lo, 0.03) if neck is None else lo
@@ -104,12 +104,13 @@ def puff(lo, hi, vol, kind, zone=0, base=0.006, relax=10, cuff=True, extra=0.36,
             return base + vol * np.sin(np.pi * t) ** 0.7
         start = armhole(s, neck) if neck is not None else lambda x, y, z, a: np.minimum(a - lo, s * x - 0.128)
         sh = Shell(start, lambda x, y, z, a: hi - a, side(s), offset=off, relax=relax)
-        sh.true_hems(4.0)
+        sh.patch().true_hems(4.0)
         sh.drape(extra, refine=2, pressure=pressure, gravity=0.6, frames=26, bend=6.0, soft=5).true_hems(6.0)
         sh.p = relax_open(sh.p, sh.T, 2)
         out.append(sh.mesh("puff", kind, zone))
         if cuff:
-            out.append(piping("cuff", max(sh.loops(), key=lambda l: l["arm"].mean()), 0.0032, trim, 2))
+            lp = sorted(sh.loops(), key=lambda l: -l["arm"].mean())
+            out += [piping("cuff", l, 0.0032, trim, 2) for l in (lp if both else lp[:1])]
     return out
 
 
@@ -165,8 +166,8 @@ def _():
                  lift=lambda a, t: 0.16 * t * np.cos(a) ** 8 * (np.cos(a) > 0))
     top = [l for l in b.loops() if l["p"][:, 1].mean() > 1.2][0]
     ms = [b.mesh("bodice", "brocade", 1), sk, over, piping("neck", top, 0.003, "gold", 2), beads("pearls", top, 0.0036, 0.013, "pearl", 2, out=0.004),
-          piping("hem", hem_ring(sk), 0.006, "gold", 2)]
-    ms += puff(0.0, 0.36, 0.036, "satin", 0)
+          piping("hem", hem_ring(sk), 0.006, "gold", 2), piping("overhem", hem_ring(over), 0.004, "gold", 2)]
+    ms += puff(0.04, 0.50, 0.046, "satin", 0, trim="gold", extra=0.20, pressure=10, both=True)
     P, T = [], []
     for i, y in enumerate((1.262, 1.225, 1.19, 1.155, 1.12)):
         t = ray(np.array([0, y, 0]), np.array([0, 0, 1.0]))
@@ -219,7 +220,7 @@ def _():
     # front panel
     ring = sk.grid
     n, r = ring
-    P = sk.p.reshape(n, r, 3); W = sk.w.reshape(n, r, -1); S = sk.attrs["sway"].reshape(n, r)
+    P = sk.p.reshape(n, r, 3); NR = sk.n.reshape(n, r, 3); W = sk.w.reshape(n, r, -1); S = sk.attrs["sway"].reshape(n, r)
     half = lambda j: 4 + 11 * j / (r - 1)
     M = 25
     pp, ww, ss, uu = [], [], [], []
@@ -228,8 +229,12 @@ def _():
             f = (i / (M - 1) * 2 - 1) * half(j)
             a, b_ = int(np.floor(f)), f - np.floor(f)
             g = lambda A: A[a % (n - 1), j] * (1 - b_) + A[(a + 1) % (n - 1), j] * b_
-            q = g(P); o = q * [1, 0, 1]; o = o / np.linalg.norm(o)
-            pp.append(q + o * 0.0075); ww.append(g(W)); ss.append(g(S)); uu.append([q[0], q[1]])
+            q = g(P); o = g(NR); o = o / np.linalg.norm(o)
+            pp.append(q + o * 0.0085); ww.append(g(W)); ss.append(g(S)); uu.append([q[0], q[1]])
+    for i in (0, M - 1):  # gold cord finishes both edges
+        e = np.array(pp)[i::M]
+        q, t_, _u = tube(e, 0.0038, 7)
+        ms.append(finish("panelcord", q, t_, "gold", 2, w=np.repeat(np.array(ww)[i::M], 7, 0), sway=np.repeat(np.array(ss)[i::M], 7)))
     mo = carry(np.array(pp), k=24, torso=True, soft=0.05)
     ms.append(Mesh("panel", np.array(pp), grid_tris(r, M), np.array(ww), uv=np.array(uu), material="brocade",
                    attrs={"sway": np.array(ss), "cov": np.stack([np.array(pp)[:, 1], np.full(len(pp), -0.25)], 1)}, morphs=mo, extras={"zone": 1}))
@@ -302,7 +307,10 @@ def cape(y1, flare, kind, zone, open_deg, trim, lining=True):
     a0 = np.radians(open_deg)
     A = np.linspace(a0, 2 * np.pi - a0, nu)
     P, W, S, UV = [], [], [], []
-    from hair import body_clear
+    def body_clear(y, a, gap):
+        d = np.array([np.sin(a), 0, np.cos(a)])
+        return float(ray(np.array([0, y, 0]), d)) + gap
+
     for i, a in enumerate(A):
         r_prev = 0
         for j in range(nv):

@@ -307,7 +307,7 @@ def enchanted():
         q = np.linspace(0, np.pi, 9)
         ol = np.concatenate([[[-k, -1.5 * k], [k, -1.5 * k]], np.stack([np.cos(q) * k, np.sin(q) * k * 1.2 + k * .4], 1)])
         c = np.r_[[[0, 0]], ol]; i = np.arange(1, len(c))
-        put((np.c_[c, 0 * c[:, 0]], np.stack([0 * i, i, np.roll(i, -1)], 1)), "#b8804e", "glow", at=(x + np.sin(a) * .02, y, z), yaw=a)
+        put((np.c_[c, 0 * c[:, 0]], np.stack([0 * i, i, np.roll(i, -1)], 1)), "#c79c74", "glow", at=(x + np.sin(a) * .02, y, z), yaw=a)
 
     def tower(x, z, r, h, y0=-4.0, roof=ROOF, col=STONE, rows=2, flag=True):
         put(lathe([(r * 1.12, y0), (r * 1.04, y0 + .6), (r, h - r * .6), (r * 1.10, h - r * .35), (r * 1.34, h), (r * 1.34, h + r * .42), (r * 1.20, h + r * .42), (r * 1.20, h + r * .30), (0, h + r * .30)], 22), col, "far", at=(x, 0, z))

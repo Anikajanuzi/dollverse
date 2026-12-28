@@ -114,14 +114,14 @@ def lashes(HM):
     k = np.arange(27)
     add(np.concatenate([e + outward(e) * 0.0004 - [0, 0.0010, 0], o]), np.concatenate([np.stack([k, k + 1, k + 29], 1), np.stack([k, k + 29, k + 28], 1)]))
     # tapered lashes
-    for ids, n, L0, L1, sgn in ((up, 40, 0.0050, 0.0125, 1), (lo, 0, 0.0012, 0.0024, -1)):
+    for ids, n, L0, L1, sgn in ((up, 45, 0.0052, 0.0140, 1), (lo, 0, 0.0012, 0.0024, -1)):
         for i, x in enumerate(np.linspace(-0.78 if sgn > 0 else -0.4, 0.97, n)):
             r = _lid(ids, np.array([x]))
             o = outward(r)[0]
             m3 = i % 3 - 1  # threes lean together into soft points
             ln = (L0 + (L1 - L0) * smooth(-0.8, 0.8, x)) * (1.0 if m3 == 0 else 0.80)
             lean = np.array([-m3 * 0.30, 0, 0])
-            side = np.array([0.00062 if sgn > 0 else 0.00035, 0, 0])
+            side = np.array([0.00078 if sgn > 0 else 0.00035, 0, 0])
             d0 = o * [0.3, 0.3, 1.0] + [0.25 * x + 0.1, 0.25 * sgn, 0]
             d1 = np.array([0.55 * x + 0.15, 1.1 * sgn, 0.25]) + lean
             pts = [r[0] + o * 0.0014]
