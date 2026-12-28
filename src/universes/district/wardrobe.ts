@@ -4,6 +4,8 @@ export const collections: Collection[] = [
   { id: "mall-saturday", name: "Mall Saturday", story: "Meet at the fountain. Wear something loud." },
   { id: "plaid-academy", name: "Plaid Academy", story: "Dress code: technically followed." },
   { id: "after-dark", name: "After Dark", story: "For the party on the roof.", unlock: { kind: "saveOutfit", count: 1, hint: "Save your first outfit to open this collection." } },
+  { id: "roller-disco", name: "Roller Disco", story: "Velour, ruffles and eight wheels. The floor lights up." },
+  { id: "sleepless-city", name: "Sleepless City", story: "Denim, faux fur and platforms, from the first train to the last." },
 ];
 
 const G = (id: string, name: string, slot: GarmentDef["slot"], category: GarmentDef["category"], collection: string, blurb: string, zones: string[], colors: string[], more: Partial<GarmentDef> = {}): GarmentDef =>
@@ -52,4 +54,15 @@ export const garments: GarmentDef[] = [
   G("heart-balloon", "Heart balloon", "held", "fantasy", "after-dark", "Hold on tight.", ["Balloon", "String and bow"], ["#ff4f88", "#ffffff"], M),
   G("neon-halo", "Neon halo", "head", "fantasy", "after-dark", "Definitely not from this mall.", ["Neon"], ["#ff9fe0"], { patternable: false }),
   G("bat-wings", "Bat wings", "fantasy", "fantasy", "after-dark", "Borrowed. She will give them back.", ["Membrane", "Bones"], ["#8d3fb8", "#2a1a24"], { patternable: false }),
+  G("velour-jacket", "Velour hoodie", "outer", "outerwear", "roller-disco", "Heart on the zip, hood on the back.", ["Velour", "Ribbing and cords", "Zip"], ["#ff7ab8", "#ffd6ea", "#f0cf78"]),
+  G("velour-flares", "Velour flares", "bottom", "bottoms", "roller-disco", "The other half of the set.", ["Velour", "Stripe and cords"], ["#ff7ab8", "#ffffff"]),
+  G("butterfly-top", "Butterfly top", "top", "tops", "roller-disco", "Tied behind the neck, wings outlined in stones.", ["Satin", "Edge and strings", "Rhinestones"], ["#6fd0f5", "#ff7ad0", "#ffffff"], { pattern: "iridescent" }),
+  G("rara-skirt", "Ra-ra skirt", "bottom", "bottoms", "roller-disco", "Every ruffle has its own opinion.", ["First and third ruffle", "Second ruffle", "Waistband"], ["#ff5fa8", "#ffc4e0", "#8d6be0"]),
+  G("roller-skates", "Roller skates", "shoes", "shoes", "roller-disco", "White boots, bubblegum wheels.", ["Boot", "Sole and laces", "Wheels"], ["#ffffff", "#ff9ccf", "#6fd0f5"], M),
+  G("denim-jacket", "Heart patch jacket", "outer", "outerwear", "sleepless-city", "Cropped, faded, signed by nobody famous.", ["Denim", "Stitching and patch", "Buttons"], ["#6f9ad8", "#ffb0d4", "#f0cf78"]),
+  G("denim-mini", "Frayed denim mini", "bottom", "bottoms", "sleepless-city", "She cut the hem herself.", ["Denim", "Belt", "Stitching and fray"], ["#5a86c8", "#ff7ab8", "#fff0d8"]),
+  G("slip-dress", "Satin slip dress", "dress", "dresses", "sleepless-city", "Lace at the top, lace at the knee.", ["Satin", "Lace", "Edge and bow"], ["#b48be8", "#ffe6fb", "#ffffff"]),
+  G("fluffy-coat", "Fluffy coat", "outer", "outerwear", "sleepless-city", "Entirely faux, entirely too much.", ["Fur", "Collar", "Lining"], ["#ff9ccf", "#ffd3e8", "#8d6be0"], M),
+  G("platform-sandals", "Candy platforms", "shoes", "shoes", "sleepless-city", "Two straps and a head start.", ["Straps", "Platform", "Buckle"], ["#ff5fa8", "#ffe0ef", "#f0cf78"], M),
+  G("mary-janes", "Heart buckle platforms", "shoes", "shoes", "sleepless-city", "Patent, stompy, sweet.", ["Patent", "Sole", "Hearts"], ["#2a1a24", "#fff0f8", "#f0cf78"], M),
 ];

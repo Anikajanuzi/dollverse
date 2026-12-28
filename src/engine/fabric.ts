@@ -146,11 +146,13 @@ export function makeFabric(kindName: string, o: FabricOptions) {
       .replace("#include <common>", "#include <common>\n" + FRAG_PARS + FABRIC_PARS)
       .replace("#include <color_fragment>", FABRIC_COLOR)
       .replace("#include <normal_fragment_maps>", FABRIC_NORMAL)
+      // tufts keep the normal of the coat beneath, or every second one would be lit from inside
+      .replace("#include <normal_fragment_begin>", kindName === "feather" ? "vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.0;" : "#include <normal_fragment_begin>")
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(roughness + fab.r, 0.04, 1.0);")
       .replace("#include <metalnessmap_fragment>", "float metalnessFactor = clamp(metalness + fab.g, 0.0, 1.0);")
       .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += fabGlow;");
   };
-  m.customProgramCacheKey = () => "fabric";
+  m.customProgramCacheKey = () => (kindName === "feather" ? "fabric-fur" : "fabric");
   return Object.assign(m, { u, kind: kindName });
 }
 export type FabricMaterial = ReturnType<typeof makeFabric>;

@@ -4,6 +4,8 @@ export const collections: Collection[] = [
   { id: "starlit-ball", name: "Starlit Ball", story: "Gowns cut for the night the whole castle dances." },
   { id: "swan-rehearsal", name: "Swan Rehearsal", story: "Tulle, ribbons and satin slippers from the mirror room." },
   { id: "fairy-midnight", name: "Fairy Midnight", story: "Wings and wishes, found only after dark.", unlock: { kind: "takePhoto", count: 1, hint: "Take your first photograph to open this collection." } },
+  { id: "rose-garden", name: "Rose Garden", story: "Tea at four, among the climbing roses. Gloves optional." },
+  { id: "winter-court", name: "Winter Court", story: "Fur, silver and velvet for the first snow of the year." },
 ];
 
 const G = (id: string, name: string, slot: GarmentDef["slot"], category: GarmentDef["category"], collection: string, blurb: string, zones: string[], colors: string[], more: Partial<GarmentDef> = {}): GarmentDef =>
@@ -50,4 +52,13 @@ export const garments: GarmentDef[] = [
   G("moon-bag", "Moon bag", "bag", "bags", "fairy-midnight", "A velvet crescent with a pocketful of stars.", ["Velvet", "Stars", "Chain"], ["#4a3f9a", "#ffe9a8", "#f0cf78"]),
   G("rose-wreath", "Rose wreath", "head", "accessories", "fairy-midnight", "Picked from the ballroom columns.", ["Roses", "Leaves"], ["#f08ab8", "#5d9a6a"], { patternable: false }),
   G("moon-pendant", "Moon pendant", "neck", "jewelry", "fairy-midnight", "Glows a little on clear nights.", ["Chain", "Stone"], ["#f0cf78", "#a8c8ff"], { patternable: false }),
+  G("moonlit-tutu", "Moonlit tutu", "dress", "dresses", "swan-rehearsal", "Long, soft and made for the second act.", ["Satin and first net", "Net and lace", "Stones and sash"], ["#e9eefc", "#cfdcff", "#a8c4f0"]),
+  G("petal-dress", "Petal dress", "dress", "dresses", "fairy-midnight", "Twenty-seven petals, still growing.", ["Petals", "Inner petals and blossom", "Vine"], ["#f58fbd", "#ffd9ea", "#6fae72"], M),
+  G("rosebud-dress", "Rosebud tea dress", "dress", "dresses", "rose-garden", "Lace petticoat, ribbon roses, very good manners.", ["Cotton", "Lace and petticoat", "Roses and sash"], ["#ffd3e2", "#fffaf4", "#e0567f"], { pattern: "floral" }),
+  G("lace-blouse", "Lace cascade blouse", "top", "tops", "rose-garden", "A waterfall of lace and one good brooch.", ["Cotton", "Lace", "Buttons and brooch"], ["#fff8f2", "#ffffff", "#e0567f"]),
+  G("tiered-skirt", "Garden party skirt", "bottom", "bottoms", "rose-garden", "Three tiers, one enormous bow.", ["First and third tier", "Second tier", "Lace and bow"], ["#f7a9c4", "#ffe3ec", "#fffaf4"], { pattern: "floral" }),
+  G("rose-flats", "Rose slippers", "shoes", "shoes", "rose-garden", "Quiet on gravel.", ["Satin", "Rose, strap and sole", "Leaves"], ["#f7a9c4", "#e0567f", "#7fae78"]),
+  G("frost-gown", "First frost gown", "dress", "dresses", "winter-court", "Silver snowflakes stitched all the way round.", ["Velvet", "Fur and stones", "Silver thread"], ["#5b86d6", "#f7fbff", "#e4e8f0"]),
+  G("snow-cloak", "Snow cloak", "outer", "outerwear", "winter-court", "Warm enough for a sleigh with no roof.", ["Velvet", "Fur", "Silver"], ["#e8f0ff", "#ffffff", "#e4e8f0"]),
+  G("ice-boots", "Laced ice boots", "shoes", "shoes", "winter-court", "Fur at the top, silver at the heel.", ["Satin", "Fur and laces", "Heel and sole"], ["#a8c4f0", "#ffffff", "#e4e8f0"], M),
 ];
