@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const panel = (p: Page) => p.locator(".panel");
+/** The first visit asks how to play. */
+const guest = async (p: Page) => { await p.goto("/"); await p.getByRole("button", { name: "Play as guest" }).click(); };
 async function enter(p: Page, world: string) { await p.locator(`.poster[data-world=${world}]`).click(); }
 async function make(p: Page, name: string, starter = 0) {
   await expect(p.locator(".newdoll")).toBeVisible(); await expect(p.locator(".loading")).toHaveCount(0);
@@ -12,7 +14,7 @@ const piece = (p: Page, name: string) => panel(p).locator(".piece", { hasText: n
 
 test("dress, undo, save, photograph, reload and continue", async ({ page }) => {
   const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/"); await enter(page, "enchanted"); await make(page, "Ada");
+  await guest(page); await enter(page, "enchanted"); await make(page, "Ada");
   await dock(page, "Wardrobe");
   await piece(page, "Moonrise").click(); await expect(piece(page, "Moonrise")).toHaveAttribute("aria-pressed", "true"); await expect(piece(page, "Rosewood")).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: "Undo" }).click(); await expect(piece(page, "Rosewood")).toHaveAttribute("aria-pressed", "true");
@@ -30,7 +32,7 @@ test("dress, undo, save, photograph, reload and continue", async ({ page }) => {
 });
 
 test("each world keeps its own progress", async ({ page }) => {
-  await page.goto("/"); await enter(page, "enchanted"); await make(page, "Ada", 1); await saved(page);
+  await guest(page); await enter(page, "enchanted"); await make(page, "Ada", 1); await saved(page);
   await page.getByRole("button", { name: "Choose another world" }).click(); await enter(page, "district"); await make(page, "Bee", 2);
   await dock(page, "Wardrobe"); await panel(page).getByRole("button", { name: "Bottoms" }).click(); await piece(page, "Super flares").click();
   await page.locator(".tag").click(); await page.getByRole("dialog").getByRole("button", { name: /^Ada/ }).click(); await expect(page.locator(".tag strong")).toHaveText("Ada"); // visits the other world, borrows clothes
@@ -39,7 +41,7 @@ test("each world keeps its own progress", async ({ page }) => {
 });
 
 test("creator, poses and turning the doll", async ({ page }, info) => {
-  await page.goto("/"); await enter(page, "district"); await make(page, "Cleo");
+  await guest(page); await enter(page, "district"); await make(page, "Cleo");
   await dock(page, "Look"); await piece(page, "Space buns").click(); await expect(piece(page, "Space buns")).toHaveAttribute("aria-pressed", "true");
   await panel(page).getByRole("button", { name: "Face", exact: true }).click(); await panel(page).getByLabel("Jaw").fill("0.6"); await panel(page).getByRole("button", { name: "Skin & shape" }).click(); await panel(page).getByRole("button", { name: "Skin #54301f" }).click();
   await dock(page, "Pose"); await panel(page).getByRole("button", { name: "Joyful" }).click(); await panel(page).getByRole("button", { name: "Golden hour" }).click(); await panel(page).getByRole("button", { name: "Runway", exact: true }).click(); await panel(page).getByRole("button", { name: "Close" }).click();

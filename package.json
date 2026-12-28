@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "build:preview": "STATIC_EXPORT=1 NEXT_PUBLIC_PREVIEW=1 NEXT_PUBLIC_ASSET_BASE=./assets next build",
+    "build:preview": "STATIC_EXPORT=1 NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_ANON_KEY= NEXT_PUBLIC_PREVIEW=1 NEXT_PUBLIC_ASSET_BASE=./assets next build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",

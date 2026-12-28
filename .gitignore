@@ -10,3 +10,5 @@ node_modules/
 out/
 test-results/
 .next-preview/
+!.env.example
+!.env.production

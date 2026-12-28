@@ -38,7 +38,7 @@ export function Wardrobe({ world }: { world: Universe }) {
           <section key={c.id} className="collection"><h3>{c.name}</h3><p>{locked ? locked.unlock!.hint : c.story}</p>
             <ul className="rail">{pieces.map((g) => { const on = outfit[g.slot]?.id === g.id; return (
               <li key={g.id}><button type="button" className="piece" aria-pressed={on} disabled={!!locked} title={g.blurb} onClick={() => { if (!on) sound.play("dress"); else sound.play("undo"); toggleItem(g.id); setFocus(on ? null : g.id); }}>
-                <img src={art(g.id)} alt="" loading="lazy" /><span>{g.name}</span>{locked && <Icon name="lock" size={24} />}</button></li>); })}</ul>
+                <img src={art(g.id)} alt="" /><span>{g.name}</span>{locked && <Icon name="lock" size={24} />}</button></li>); })}</ul>
           </section>); })}
         {now && (
           <section className="tailor" aria-label={`Change ${now.d.name}`}>
@@ -65,7 +65,7 @@ export function Creator({ world, director }: { world: Universe; director: Direct
       <Tabs label="What to change" value={part} onPick={pick} items={[{ id: "hair", name: "Hair" }, { id: "eyes", name: "Eyes" }, { id: "face", name: "Face" }, { id: "makeup", name: "Make-up" }, { id: "skin", name: "Skin & shape" }, { id: "magic", name: "Magic" }]} />
       <div className="scroll">
         {part === "hair" && <>
-          <ul className="rail">{world.hairStyles.map((h) => <li key={h}><button type="button" className="piece" aria-pressed={l.hairStyle === h} onClick={() => { sound.play("sparkle"); editLook({ hairStyle: h }); }}><img src={art(`hair-${h}`)} alt="" loading="lazy" /><span>{HAIR_NAMES[h]}</span></button></li>)}</ul>
+          <ul className="rail">{world.hairStyles.map((h) => <li key={h}><button type="button" className="piece" aria-pressed={l.hairStyle === h} onClick={() => { sound.play("sparkle"); editLook({ hairStyle: h }); }}><img src={art(`hair-${h}`)} alt="" /><span>{HAIR_NAMES[h]}</span></button></li>)}</ul>
           <Swatches label="Colour" colors={HAIRS} value={l.hairColor} onPick={(c, t) => edit("hair")(t ? { hairColor: c, hairTips: t } : { hairColor: c })} />
           <Swatches label="Tips" colors={HAIRS.map((h) => h[1])} value={l.hairTips} onPick={(c) => edit("tips")({ hairTips: c })} />
         </>}

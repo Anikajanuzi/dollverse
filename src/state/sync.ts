@@ -62,7 +62,7 @@ export function startSync() {
 export async function signIn(email: string, password: string, isNew: boolean) {
   if (!supabase) return;
   useAccount.setState({ busy: true, note: null });
-  const r = isNew ? await supabase.auth.signUp({ email, password }) : await supabase.auth.signInWithPassword({ email, password });
+  const r = isNew ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: location.origin } }) : await supabase.auth.signInWithPassword({ email, password });
   useAccount.setState({ busy: false, note: r.error ? r.error.message : isNew && !r.data.session ? "Almost there: open the link we sent to your email, then sign in." : null });
 }
 export async function signOut() { if (!supabase) return; await saveNow(); await supabase.auth.signOut(); }

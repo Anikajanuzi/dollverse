@@ -127,7 +127,7 @@ export function makeFabric(kindName: string, o: FabricOptions) {
     transparent: soft, depthWrite: !soft || kindName === "crystal", opacity: k.opacity ?? 1,
     clearcoat: k.coat ?? 0, clearcoatRoughness: 0.18, iridescence: k.irid ?? 0, iridescenceIOR: 1.6,
     sheen: k.sheen ?? 0, sheenRoughness: 0.45, sheenColor: new THREE.Color("#ffffff"), envMapIntensity: k.env ?? 0.8,
-    alphaTest: kindName === "lace" ? 0.4 : 0,
+    alphaTest: kindName === "lace" ? 0.4 : 0, forceSinglePass: true,
   });
   const u = {
     ...o.shared, ...makeHide(),

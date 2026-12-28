@@ -10,7 +10,9 @@ Last checked 28 December 2026.
 - Blinking, breathing, gaze, moving hair and skirts
 - Saved outfits, photo album, two collections that unlock
 - Saving in the browser; progress kept apart per world
-- Accounts, syncing and privacy between players, **tested against local copies of the Supabase services, not yet connected to a live project**
+- Accounts, syncing and privacy between players, tested against local copies of the Supabase services. The live project's tables exist and refuse strangers; **signing up on the live project has not been tried yet**
+- Guest play without an account; making an account later brings the guest's dolls along
+- Clear messages, with a way to retry, when a piece, a world or the graphics card fails
 - Mouse, touch and keyboard controls; layouts tested at 1100x700 and 390x780
 
 ## Known flaws
@@ -18,7 +20,8 @@ Last checked 28 December 2026.
 - Hair pulled back (prima bun, star ponytail) reads as a smooth cap from the front
 - Hands are simple, and fingers do not grip every accessory
 - The castle outside the ballroom windows is flat up close
-- Tested only on a software renderer; speed on real phones has not been measured
+- Tested only on a software renderer; speed on real computers and phones has not been measured
+- The hosted preview cannot reach Supabase, so accounts only work on a real web address
 
 ## Not built yet
 - Glamour World, Monster Academy, Ocean Kingdom, Galaxy World (shown locked)

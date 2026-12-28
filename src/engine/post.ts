@@ -12,7 +12,8 @@ export class Post {
   private u = {
     t: { value: null as THREE.Texture | null }, exposure: { value: 1 }, lift: { value: new THREE.Color("#1a1030") }, warmth: { value: 0 }, vignette: { value: 0.3 }, time: { value: 0 },
   };
-  enabled = true;
+  /** What the scene is drawn into; materials must be prepared for this target. */
+  get target() { return this.rt; }
 
   constructor() {
     this.quad = new FullScreenQuad(new THREE.ShaderMaterial({

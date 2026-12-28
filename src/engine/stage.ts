@@ -191,13 +191,16 @@ export class Stage {
     const pos = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld), dir = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld);
     pos.y = 2 * FLOOR_Y - pos.y; dir.y = -dir.y;
     c.position.copy(pos); c.up.set(0, 1, 0); c.lookAt(pos.clone().add(dir)); c.updateMatrixWorld(); c.updateProjectionMatrix();
-    // clip everything below the floor
-    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -FLOOR_Y - 0.002);
-    const old = r.clippingPlanes; r.clippingPlanes = [plane];
+    // Cut away everything below the floor by tilting the near plane. Global clipping planes would do the
+    // same but make every material compile a second time, which takes very long on Windows graphics drivers.
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -FLOOR_Y - 0.002).applyMatrix4(c.matrixWorldInverse), e = c.projectionMatrix.elements;
+    const q = new THREE.Vector4((Math.sign(plane.normal.x) + e[8]) / e[0], (Math.sign(plane.normal.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]);
+    const cut = new THREE.Vector4(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant); cut.multiplyScalar(2 / cut.dot(q));
+    e[2] = cut.x; e[6] = cut.y; e[10] = cut.z + 1; e[14] = cut.w;
     this.floor.visible = this.dais.visible = this.shafts.visible = this.parts.visible = false;
     const sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
     r.setRenderTarget(rt); r.clear(); r.render(scene, c); r.setRenderTarget(null);
-    r.shadowMap.autoUpdate = sh; r.clippingPlanes = old;
+    r.shadowMap.autoUpdate = sh;
     this.floor.visible = this.dais.visible = this.shafts.visible = this.parts.visible = true;
     f.uMirrorM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
     f.uMirror.value = rt.texture; f.uHas.value = 1;

@@ -34,3 +34,8 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
 }
 const DUST = Array.from({ length: 34 }, (_, i) => ({ left: `${(i * 61.8) % 100}%`, top: `${(i * 38.2 + (i % 5) * 9) % 100}%`, "--s": 0.5 + ((i * 7) % 10) / 8, animationDelay: `${-(i * 0.37) % 4}s` }) as React.CSSProperties);
 export const Dust = () => <div className="dust" aria-hidden="true">{DUST.map((s, i) => <i key={i} style={s} />)}</div>;
+
+/** Some places that embed the game silently block form submission, so buttons and Enter call the action themselves. */
+export function Form({ className, action, children }: { className?: string; action: () => void; children: ReactNode }) {
+  return <form className={className} onSubmit={(e) => e.preventDefault()} onKeyDown={(e) => { const t = e.target as HTMLElement; if (e.key === "Enter" && !e.nativeEvent.isComposing && t.tagName === "INPUT") { e.preventDefault(); action(); } }}>{children}</form>;
+}

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Character, Outfit } from "@/core/types";
-import { Doll } from "@/engine/doll";
+import { garmentPath, hairPath, loadModel } from "@/engine/assets";
+import { Doll, MissingPieces } from "@/engine/doll";
 import { Post } from "@/engine/post";
 import { Stage } from "@/engine/stage";
 import type { Universe } from "@/universes/types";
@@ -13,7 +14,10 @@ export interface Frame { left: number; right: number; top: number; bottom: numbe
 export class Director {
   doll?: Doll;
   frame: Frame = { left: 0, right: 0, top: 0, bottom: 0 };
-  onSettled?: () => void;
+  /** Nothing is drawn until the graphics driver has every material of the set ready. */
+  private open = false;
+  /** Set when the driver rejects a material, so the player is told instead of seeing a gap. */
+  onTrouble?: (detail: string) => void;
   /** 0 shows the whole outfit, 1 is a close-up of the face. */
   zoom = 0;
   private zoomNow = 0;
@@ -38,7 +42,8 @@ export class Director {
 
   constructor(private r: THREE.WebGLRenderer, private scene: THREE.Scene, private cam: THREE.PerspectiveCamera, private world: Universe, quality: "auto" | "high" | "low", private calm: boolean) {
     this.low = quality === "low"; this.auto = quality === "auto";
-    this.ratio = Math.min(devicePixelRatio || 1, this.low ? 1 : 2);
+    this.ratio = Math.min(devicePixelRatio || 1, this.low ? 1 : this.auto ? 1.5 : 2);
+    r.debug.onShaderError = (gl, program) => { const d = gl.getProgramInfoLog(program) || "unknown"; console.error("shader", d); this.onTrouble?.(d.slice(0, 160)); };
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping;
     this.stage = new Stage(world.set.file, world.set.floor, this.low); world.set.dress?.(this.stage);
     scene.background = null; scene.add(this.stage.root);
@@ -46,12 +51,27 @@ export class Director {
   }
   private auto: boolean;
 
+  /** Compiles an object's materials off the main thread where the browser can. */
+  private async prepare(o: THREE.Object3D) {
+    if (this.dead) return;
+    const seen: [THREE.Object3D, boolean][] = []; o.traverse((q) => { seen.push([q, q.visible]); q.visible = true; });
+    const old = this.r.getRenderTarget(); this.r.setRenderTarget(this.post.target);
+    const done = this.r.compileAsync(o, this.cam, this.scene); this.r.setRenderTarget(old);
+    for (const [q, v] of seen) q.visible = v;
+    await Promise.race([done, new Promise((ok) => setTimeout(ok, 90_000))]);
+  }
+  /** Fetches what a doll is about to wear while the player is still choosing. */
+  preload(hair: string, outfit: Outfit) { for (const p of [hairPath(hair), ...Object.values(outfit).map((w) => garmentPath(w!.id))]) void loadModel(p).catch(() => {}); }
+
   async load(report: (done: number) => void) {
-    let n = 0; const tick = <T,>(p: Promise<T>) => p.then((v) => { report(++n / 2); return v; });
+    let n = 0; const tick = <T,>(p: Promise<T>) => p.then((v) => { report(++n / 5); return v; });
     const [doll] = await Promise.all([tick(Doll.create()), tick(this.stage.loaded)]);
     if (this.dead) { doll.dispose(); return; }
     doll.revealColor.set(this.world.reveal); doll.setSlip(this.world.slip); doll.setStyle(this.world.artStyle, true);
-    doll.root.visible = false; this.doll = doll; this.scene.add(doll.root);
+    doll.root.visible = false; doll.prepare = (o) => this.prepare(o); this.scene.add(doll.root);
+    this.setBackdrop(undefined); await Promise.resolve();
+    await tick(this.prepare(this.stage.root)); await tick(this.prepare(doll.root)); if (this.dead) return;
+    this.doll = doll; this.open = true;
   }
 
   setBackdrop(id: string | undefined) {
@@ -63,15 +83,22 @@ export class Director {
     const d = this.doll; if (!d) return;
     if (!c) { d.root.visible = false; this.character = undefined; return; }
     const fresh = this.character !== c.id;
+    if (fresh) { d.root.visible = false; }
     if (this.lookKey !== c.look) { d.setLook(c.look); this.lookKey = c.look; }
+    if (d.animator.pose !== c.pose && d.animator.performing === "walk") d.animator.perform("none"); // a new pose shows at once
     d.animator.pose = c.pose; d.animator.expression = c.expression;
     const ids = Object.entries(outfit).map(([k, v]) => `${k}:${v!.id}`).sort().join(), changed = ids !== this.wornKey;
     const gained = ids.split(",").some((x) => x && !this.wornKey.includes(x));
     this.wornKey = ids; this.character = c.id;
     if (fresh) d.animator.yaw = 0;
-    await d.setOutfit(outfit, !fresh);
+    const lost: string[] = [];
+    await Promise.all([
+      d.setOutfit(outfit, !fresh).catch((e) => { if (e instanceof MissingPieces) lost.push(...e.ids); else throw e; }),
+      d.hairReady.catch((e) => { console.error("hair", e); lost.push(c.look.hairStyle); }),
+    ]).finally(() => { if (!this.dead && this.character === c.id) d.root.visible = true; }); // whatever happens, she appears
     if (this.dead || this.character !== c.id) return;
-    if (fresh) { d.root.visible = true; if (!this.calm) d.animator.perform("twirl"); this.onSettled?.(); }
+    if (lost.length) { this.wornKey = ""; throw new MissingPieces(lost); }
+    if (fresh) { if (!this.calm) d.animator.perform("twirl"); }
     else if (changed && gained) { d.animator.smileAt("happy", 1.8); if (!this.calm && this.zoomNow < 0.35 && d.animator.performing === "none") d.animator.perform("twirl"); }
   }
 
@@ -108,11 +135,17 @@ export class Director {
     a.look.set((this.pointer.x * 0.5 - yaw * 1.1) * seen, this.pointer.y * 0.4 * seen);
   }
 
+  /** Tries again after something did not load. */
+  retry(c: Character | undefined, outfit: Outfit) { this.doll?.retryHair(); return this.show(c, outfit); }
+
   frameTick(dt: number, w: number, h: number) {
+    if (!this.open) return;
     this.time += Math.min(dt, 0.1);
     if (this.auto) this.adapt(dt);
     const s = this.size;
     if (s.w !== w || s.h !== h || s.ratio !== this.ratio) { this.size = { w, h, ratio: this.ratio }; this.r.setPixelRatio(this.ratio); this.r.setSize(w, h, false); this.post.setSize(w, h, this.ratio, this.low ? 0 : 4); }
+    const tag = this.r.domElement.closest<HTMLElement>(".world")?.dataset; // for tests and support
+    if (tag) { const on = this.doll?.root.visible ? "shown" : "none", act = this.doll?.animator.performing ?? "none"; if (tag.doll !== on) tag.doll = on; if (tag.act !== act) tag.act = act; }
     this.gaze(); this.doll?.update(Math.min(dt, 0.1)); this.aim(w, h, dt);
     this.stage.update(this.time, h * this.ratio); this.stage.reflect(this.r, this.scene, this.cam);
     this.post.render(this.r, this.scene, this.cam, this.time);
@@ -120,8 +153,8 @@ export class Director {
 
   /** Lowers the resolution, then the mirror floor, when frames take too long. */
   private adapt(dt: number) {
-    if (++this.seen < 40 || dt > 0.6) return;
-    this.slow = this.slow * 0.96 + (dt > 1 / 34 ? 0.04 : 0);
+    if (++this.seen < 12) return;
+    this.slow = this.slow * 0.9 + (dt > 1 / 32 ? 0.1 : 0);
     if (this.slow < 0.62) return;
     this.slow = 0; this.seen = 0;
     if (this.ratio > 1) this.ratio = Math.max(1, this.ratio - 0.5); else if (this.stage.mirrored) this.stage.mirrored = false; else if (this.ratio > 0.7) this.ratio = 0.7;

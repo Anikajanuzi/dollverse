@@ -56,7 +56,9 @@ export class Animator {
     this.rest = { ankle: 0.066 };
   }
 
-  perform(p: Performance) { if (this.perf === "walk" && p !== "none") return; this.perf = p; this.pt = 0; }
+  /** Starts a performance straight away; whatever was playing blends out instead of snapping. */
+  perform(p: Performance) { if (this.perf === p && p !== "none" && this.pt < 0.4) return; const d = this.outYaw - this.yaw; this.left = Math.atan2(Math.sin(d), Math.cos(d)); this.perf = p; this.pt = 0; }
+  private left = 0;
   get performing() { return this.perf; }
   smileAt(kind: string, seconds: number) { this.react = { morphs: EXPRESSIONS[kind].morphs, until: this.t + seconds }; }
 
@@ -137,7 +139,7 @@ export class Animator {
     // root motion
     this.root.lerp(goal, this.perf === "walk" ? 1 : 1 - Math.exp(-dt * 6));
     this.yaw += this.spin * dt; this.spin *= Math.exp(-dt * 3.2);
-    const yaw = this.yaw + perfYaw; this.outYaw = yaw;
+    this.left *= Math.exp(-dt * 5); const yaw = this.yaw + perfYaw + this.left; this.outYaw = yaw;
 
     // secondary motion springs for hair, skirts, ribbons, earrings
     const vYaw = clamp((yaw - this.lastYaw) / Math.max(dt, 1e-3), -9, 9); this.lastYaw = yaw;

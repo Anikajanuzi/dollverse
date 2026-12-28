@@ -11,6 +11,9 @@ interface Worn { id: string; slot: Slot; model: Model; group: THREE.Group; fabri
 
 const VARIANT = new Set(["satin", "cotton", "knit", "velvet", "wool", "vinyl", "leather", "brocade", "sequin", "denim"]);
 
+/** Some pieces could not be loaded; everything else is on. */
+export class MissingPieces extends Error { constructor(readonly ids: string[]) { super(`could not load ${ids.join(", ")}`); } }
+
 /** The living doll: one skeleton that body, hair and any number of garments share.
  *  Framework-free so it can be reused outside React (thumbnails, tests). */
 export class Doll {
@@ -33,9 +36,10 @@ export class Doll {
   private style: Record<string, number> = {};
   private styleTarget: Record<string, number> = {};
   private want: { outfit: Outfit; look?: Look } = { outfit: {} };
-  private ticket = 0;
   revealColor = new THREE.Color("#fff2b0");
-  shadows = true;
+  /** Set by the host: resolves once the graphics driver can draw this object without stalling. */
+  prepare: (o: THREE.Object3D) => Promise<void> = async () => {};
+  private hairJob: Promise<void> = Promise.resolve();
 
   static async create() {
     const d = new Doll();
@@ -87,8 +91,12 @@ export class Doll {
     for (const e of [this.eyes.L, this.eyes.R]) { e.u.uC1.value.set(l.eyeColor); e.u.uC2.value.set(l.eyeColor2); e.u.uPupil.value = { round: 0, star: 1, heart: 2 }[l.pupil]; }
     this.lash.color.set(l.makeup.brow).multiplyScalar(0.18);
     if (this.hair) this.tintHair(l);
-    if (this.hair?.id !== l.hairStyle) void this.swapHair(l.hairStyle);
+    if (this.hair?.id !== l.hairStyle && this.wantHair !== l.hairStyle) this.hairJob = this.swapHair(this.wantHair = l.hairStyle);
   }
+  private wantHair = "";
+  /** Settles when the chosen hairstyle is on, or could not be loaded. */
+  get hairReady() { return this.hairJob; }
+  retryHair() { this.wantHair = ""; if (this.want.look) this.setLook(this.want.look); }
   private tintHair(l: Look) {
     const h = this.hair!;
     h.mat.color.set(l.hairColor); h.mat.u.uTip.value.set(l.hairTips);
@@ -104,36 +112,40 @@ export class Doll {
       if (p.material === "hair") group.add(this.mesh(p, mat));
       else { const f = makeFabric(p.material, { tri: true, wing: false, shared: this.shared }); ties.push(f); group.add(this.mesh(p, f)); }
     }
+    this.root.add(group); group.visible = false; await this.prepare(group); group.visible = true;
+    if (this.want.look?.hairStyle !== id) { this.discard(group, [mat, ...ties]); return; }
     if (this.hair) this.discard(this.hair.group, [this.hair.mat, ...this.hair.ties]);
     this.hair = { id, group, mat, ties, reveal: 3 };
     mat.u.uRevealColor.value.copy(this.revealColor);
-    this.tintHair(this.want.look); this.root.add(group); this.fitHat();
+    this.tintHair(this.want.look); this.fitHat();
   }
 
   /** Reconcile what is worn with `outfit`. Safe to call on every change; stale downloads are dropped. */
   async setOutfit(outfit: Outfit, animate = true): Promise<void> {
     this.want.outfit = outfit;
-    const ticket = ++this.ticket;
     for (const [slot, w] of this.worn) if (outfit[slot]?.id !== w.id && !outfit[slot]) this.takeOff(slot);
     this.refresh();
     const jobs = (Object.entries(outfit) as [Slot, NonNullable<Outfit[Slot]>][]).map(async ([slot, item]) => {
       if (this.worn.get(slot)?.id === item.id) { this.dye(this.worn.get(slot)!, item.colors, item.pattern); return; }
       const model = await loadModel(garmentPath(item.id));
+      if (this.want.outfit[slot]?.id !== item.id || this.worn.get(slot)?.id === item.id) return;
+      const made = this.make(slot, item.id, model, animate);
+      made.group.visible = false; this.root.add(made.group); await this.prepare(made.group); made.group.visible = true;
       const now = this.want.outfit[slot];
-      if (ticket !== this.ticket && now?.id !== item.id) return;
-      if (this.worn.get(slot)?.id === item.id) return;
+      if (now?.id !== item.id || this.worn.get(slot)?.id === item.id) { this.discard(made.group, made.fabrics.map((f) => f.m)); return; }
       if (this.worn.has(slot)) this.takeOff(slot);
-      this.putOn(slot, item.id, model, animate);
+      this.worn.set(slot, made);
       this.dye(this.worn.get(slot)!, (now ?? item).colors, (now ?? item).pattern);
       this.refresh();
       if (animate) this.onArrive?.(slot);
     });
-    const res = await Promise.allSettled(jobs);
-    const bad = res.find((r) => r.status === "rejected") as PromiseRejectedResult | undefined;
-    if (bad) throw bad.reason;
+    // one piece that fails must not keep the rest, or the doll, off the stage
+    const res = await Promise.allSettled(jobs), ids = Object.values(outfit).map((w) => w!.id);
+    const bad = res.flatMap((r, i) => { if (r.status === "fulfilled") return []; console.error("garment", ids[i], r.reason); return [ids[i]]; });
+    if (bad.length) throw new MissingPieces(bad);
   }
 
-  private putOn(slot: Slot, id: string, model: Model, animate: boolean) {
+  private make(slot: Slot, id: string, model: Model, animate: boolean): Worn {
     const group = new THREE.Group(), fabrics: Worn["fabrics"] = [], attached: Worn["attached"] = [];
     group.name = id;
     for (const part of model.parts) {
@@ -153,8 +165,7 @@ export class Doll {
         group.add(mesh);
       }
     }
-    this.root.add(group);
-    this.worn.set(slot, { id, slot, model, group, fabrics, reveal: animate ? 0 : 3, attached });
+    return { id, slot, model, group, fabrics, reveal: animate ? 0 : 3, attached };
   }
 
   private dye(w: Worn, colors: string[], pattern: Pattern) {
