@@ -286,7 +286,7 @@ def _():
 @garment("crooked-witch-hat")
 def _():
     def bend(a, p): q = p.copy(); h = smooth(.10, .32, p[..., 1]); q[..., 0] += .085 * h ** 1.6; q[..., 1] -= .035 * h ** 2; q[..., 2] -= .040 * h; q[..., 0] *= 1; r = 1 + .07 * np.sin(p[..., 1] * 95) * smooth(.05, .16, p[..., 1]); q[..., 0] = (q[..., 0] - .085 * h ** 1.6) * r + .085 * h ** 1.6; return q
-    ms, g0, g, c, ex = brimmed([[.0010, .330], [.014, .290], [.045, .170], [.082, .070], [.112, .0]], [[.112, 0], [.170, -.008], [.225, -.014], [.245, -.010]], (.04, -.10), "velvet", 0, lambda a, p: p + np.stack([0 * p[..., 0], .012 * np.sin(a * 3 + .6)[:, None] * smooth(.12, .24, np.hypot(p[..., 0], p[..., 2])), 0 * p[..., 0]], -1), f=bend)
+    ms, g0, g, c, ex = brimmed([[.0010, .330], [.014, .290], [.045, .170], [.082, .070], [.112, .0]], [[.112, 0], [.170, -.008], [.225, -.014], [.245, -.010]], (.04, -.10), "velvet", 0, lambda a, p: p + np.stack([0 * p[..., 0], .012 * np.sin(a * 3 + .6)[:, None] * smooth(.12, .24, np.hypot(p[..., 0], p[..., 2])), 0 * p[..., 0]], -1), f=bend, c=HAT_C + [0, -.030, -.004])
     j = 20; k = 0; ms += [hatband(g0, c, (21, 23), "satin", 1, .0105), H("edge", [tube(g[:, -1], .0030, 6, closed=True)[:2]], "satin", 1)]; z = np.array([0, .2, 1.0]); m = g0[0, 22] + [0, .002, .014]; a = np.linspace(-2.2, 2.2, 26); ms += [H("moon", put([tube(np.stack([-.022 * np.cos(a), .022 * np.sin(a), 0 * a], 1), .0068 * np.cos(a / 2.4 * np.pi / 2) ** .6 + .0006, 8)[:2]], m, z), "silver", 2), H("charms", [q for i, d in enumerate((.02, .045, .03)) for q in ([tube(np.array([g0[:, 0].mean(0) + [.006 * i - .006, 0, 0], g0[:, 0].mean(0) + [.006 * i - .006, -d, .004]]), .0009, 4)[:2]] + put([facet(star2(.010), .003)], g0[:, 0].mean(0) + [.006 * i - .006, -d - .008, .004], (0, 0, 1)))], "silver", 2)]; return ms, ex
 
 
@@ -331,7 +331,7 @@ def _():
 # ================================================================ DISCO FEVER
 @garment("disco-jumpsuit")
 def _():
-    b = body(halter(.120, .21, .22, 1.20, dw=.030), 1.02, off=.0070); p = pants("legs", "sequin", 1.045, .014, .0072, flare=.120, knee=.62); on(b, p); ms = [b.mesh("top", "sequin", 0), p.mesh("legs", "sequin", 0)] + edges(b, .0024, "gold", 1) + belt(1.060, .017, "gold", 1, .0135, False)
+    b = body(halter(.120, .21, .22, 1.20, dw=.030), 1.02, off=.0070); p = wide_legs("legs", "sequin", 1.045, .020, .0072, .085, .56); on(b, p); ms = [b.mesh("top", "sequin", 0), p.mesh("legs", "sequin", 0)] + edges(b, .0024, "gold", 1) + belt(1.060, .017, "gold", 1, .0135, False)
     return ms + [sewn("buckle", put([hoop(.024, .0046), gem((0, 0, .001), .011, 10, .6)], on_front(0, 1.060, .022), (0, 0, 1)), "gold", 1)], {"arms": 10, "hide": [torso(.05, 1.21)]}
 
 

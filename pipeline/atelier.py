@@ -457,10 +457,10 @@ def boxy(size, at=(0, 0, 0), exp=.25, n=36, m=20, **k):
     return rbox(np.asarray(at, float), size, exp=exp, n=n, m=m, **k)
 
 
-def slung(build, drop=.16, r=.0022, w=.040, strap_=("gold", 2), face=SIDE):
+def slung(build, drop=.16, r=.0022, w=.040, strap_=("gold", 2), face=SIDE, dip=.018):
     """A bag on a strap. build: [(name, local parts, kind, zone)], origin at the top of the bag."""
     c = BAG_AT + [0, -drop, 0]
-    return bag(BAG_AT, [B(n, put(p, c, face), k, z) for n, p, k, z in build] + [B("strap", [strap(BAG_AT, w, drop - .004, r)], *strap_)])
+    return bag(BAG_AT, [B(n, put(p, c, face), k, z) for n, p, k, z in build] + [B("strap", [strap(BAG_AT, w, drop + dip, r)], *strap_)])
 
 
 def disc(r, d, n=36): return pillow(circle(r, n)[:, :2], d, 4)

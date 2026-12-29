@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Character, Outfit } from "@/core/types";
+import { wornItems, type Character, type Outfit } from "@/core/types";
 import { garmentPath, hairPath, loadModel } from "@/engine/assets";
 import { Doll, MissingPieces } from "@/engine/doll";
 import { Post } from "@/engine/post";
@@ -72,7 +72,7 @@ export class Director {
     await Promise.race([done, new Promise((ok) => setTimeout(ok, 90_000))]);
   }
   /** Fetches what a doll is about to wear while the player is still choosing. */
-  preload(hair: string, outfit: Outfit) { for (const p of [hairPath(hair), ...Object.values(outfit).map((w) => garmentPath(w!.id))]) void loadModel(p).catch(() => {}); }
+  preload(hair: string, outfit: Outfit) { for (const p of [hairPath(hair), ...wornItems(outfit).map(([, w]) => garmentPath(w.id))]) void loadModel(p).catch(() => {}); }
 
   async load(report: (done: number) => void) {
     let n = 0; const tick = <T,>(p: Promise<T>) => p.then((v) => { report(++n / 5); return v; });
@@ -114,7 +114,7 @@ export class Director {
     if (this.lookKey !== c.look) { d.setLook(c.look); this.lookKey = c.look; }
     if (d.animator.pose !== c.pose && d.animator.performing === "walk") d.animator.perform("none"); // a new pose shows at once
     d.animator.pose = c.pose; d.animator.expression = c.expression;
-    const ids = Object.entries(outfit).map(([k, v]) => `${k}:${v!.id}`).sort().join(), changed = ids !== this.wornKey;
+    const ids = wornItems(outfit).map(([k, v]) => `${k}:${v.id}`).sort().join(), changed = ids !== this.wornKey;
     const gained = ids.split(",").some((x) => x && !this.wornKey.includes(x));
     this.wornKey = ids; this.character = c.id;
     if (fresh) d.animator.yaw = 0;

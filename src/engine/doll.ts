@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Look, Outfit, Pattern, Slot } from "@/core/types";
+import { wornItems, type Look, type Outfit, type Pattern, type Slot } from "@/core/types";
 import { LAYER } from "@/wardrobe/rules";
 import { Animator } from "./animator";
 import { HairCollider } from "./collider";
@@ -145,7 +145,7 @@ export class Doll {
     this.want.outfit = outfit;
     for (const [slot, w] of this.worn) if (outfit[slot]?.id !== w.id && !outfit[slot]) this.takeOff(slot);
     this.refresh();
-    const jobs = (Object.entries(outfit) as [Slot, NonNullable<Outfit[Slot]>][]).map(async ([slot, item]) => {
+    const jobs = wornItems(outfit).map(async ([slot, item]) => {
       if (this.worn.get(slot)?.id === item.id) { this.dye(this.worn.get(slot)!, item.colors, item.pattern); return; }
       const model = await loadModel(garmentPath(item.id));
       if (this.want.outfit[slot]?.id !== item.id || this.worn.get(slot)?.id === item.id) return;
@@ -160,7 +160,7 @@ export class Doll {
       if (animate) this.onArrive?.(slot);
     });
     // one piece that fails must not keep the rest, or the doll, off the stage
-    const res = await Promise.allSettled(jobs), ids = Object.values(outfit).map((w) => w!.id);
+    const res = await Promise.allSettled(jobs), ids = wornItems(outfit).map(([, w]) => w.id);
     const bad = res.flatMap((r, i) => { if (r.status === "fulfilled") return []; console.error("garment", ids[i], r.reason); return [ids[i]]; });
     if (bad.length) throw new MissingPieces(bad);
   }
@@ -207,7 +207,7 @@ export class Doll {
   private refresh() {
     const all = [...this.worn.values()];
     const boxes = (min: number): HideBox[] => all.filter((w) => LAYER[w.slot] > min && w.reveal >= 2.2).flatMap((w) => w.model.meta.hide ?? []);
-    setHide(this.bodySkin.u, boxes(0));
+    setHide(this.bodySkin.u, boxes(0).map((b) => (b.back === 2 ? { ...b, back: 1 } : b)));
     for (const w of all) { const h = boxes(LAYER[w.slot]); for (const f of w.fabrics) setHide(f.m.u, h); }
     const s = this.worn.get("shoes")?.model.meta;
     this.animator.shoes = { heel: s?.heel ?? 0, lift: s?.lift ?? 0 };

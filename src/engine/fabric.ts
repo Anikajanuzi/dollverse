@@ -11,6 +11,7 @@ export const makeShared = (): SharedUniforms => ({
   uTime: { value: 0 }, uSway: { value: new THREE.Vector3() }, uTwist: { value: 0 },
 });
 
+/** back: 1 hides only behind the arms; 2 also hides beside a long coat's opening (never the legs, which show between its edges). */
 export interface HideBox { y: [number, number]; arm: [number, number]; back?: number }
 export const MAX_HIDE = 10;
 export const makeHide = () => ({
@@ -75,7 +76,7 @@ bool hidden() {
   for (int i = 0; i < ${MAX_HIDE}; i++) {
     if (i >= uHideN) break;
     vec4 h = uHide[i];
-    if (vRest.y > h.x && vRest.y < h.y && vCov.y > h.z && vCov.y < h.w && (uHideBack[i] < 0.5 || vRest.z < 0.01)) return true;
+    if (vRest.y > h.x && vRest.y < h.y && vCov.y > h.z && vCov.y < h.w && (uHideBack[i] < 0.5 || vRest.z < 0.01 || (uHideBack[i] > 1.5 && abs(vRest.x) > 0.075))) return true;
   }
   return false;
 }

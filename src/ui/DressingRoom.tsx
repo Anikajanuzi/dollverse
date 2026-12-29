@@ -2,11 +2,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sound } from "@/audio/sound";
 import { useDoll, useGame, type Panel } from "@/state/game";
-import { universe, wardrobeOf } from "@/universes/registry";
+import { universe } from "@/universes/registry";
 import type { Director, Frame } from "@/view/director";
 import { World, type Trouble } from "@/view/World";
 import { art, Dialog, Form, Gloss, Round } from "./bits";
-import { Creator, Gallery, Outfits, Poses, Rooms, Wardrobe } from "./panels";
+import { Creator, Gallery, Outfits, Poses, Rooms } from "./panels";
+import { Wardrobe } from "./Wardrobe";
 
 const DOCK: { id: Exclude<Panel, null>; name: string }[] = [{ id: "wardrobe", name: "Wardrobe" }, { id: "creator", name: "Look" }, { id: "poses", name: "Pose" }, { id: "rooms", name: "Rooms" }, { id: "outfits", name: "Outfits" }, { id: "gallery", name: "Album" }];
 
@@ -30,7 +31,7 @@ export function DressingRoom({ onLeave, onAccount, onSettings }: { onLeave: () =
   const photo = () => { const d = director.current; if (!d) return; sound.play("shutter"); setSnap(d.photograph(900, 1080)); setFlash(true); setTimeout(() => setFlash(false), 450); };
   const onReady = useCallback(() => setReady(true), []), onError = useCallback((t: Trouble) => setError(t), []);
   const restart = (low = false) => { if (low) setSettings({ quality: "low" }); setError(null); setReady(false); setProgress(0); setAttempt((n) => n + 1); };
-  useEffect(() => { for (const s of wardrobeOf(world)) new Image().src = art(s.id); for (const h of world.hairStyles) new Image().src = art(`hair-${h}`); }, [world]);
+  useEffect(() => { for (const h of world.hairStyles) new Image().src = art(`hair-${h}`); }, [world]);
 
   return (
     <main className="room" data-panel={!!panel} data-world={world.id} style={world.theme as React.CSSProperties}>

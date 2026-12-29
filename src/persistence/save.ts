@@ -2,7 +2,7 @@ import type { SaveData } from "@/core/types";
 
 export const emptySave = (): SaveData => ({
   characters: {}, outfits: {}, photos: {}, progress: {}, tombstones: [],
-  settings: { music: 0.5, sfx: 0.7, muted: false, quality: "auto", updatedAt: 0 },
+  settings: { music: 0.5, sfx: 0.7, muted: false, quality: "auto", favorites: [], recent: [], petsMove: true, updatedAt: 0 },
 });
 
 type Stamped = { updatedAt: number };

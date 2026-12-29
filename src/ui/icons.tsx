@@ -34,6 +34,14 @@ const P: Record<string, React.ReactNode> = {
   accessories: <><path className="a" d="M16 16C10 8 4 8 4 11v10c0 3 6 3 12-5zM16 16c6-8 12-8 12-5v10c0 3-6 3-12-5z" /><circle className="b" cx="16" cy="16" r="3" /></>,
   glasses: <><path className="l" d="M2 13 5 9M30 13l-3-4M13 16c1-2 5-2 6 0" /><rect className="a" x="2" y="12" width="11.500" height="9" rx="3" /><rect className="a" x="18.500" y="12" width="11.500" height="9" rx="3" /></>,
   piercings: <><path className="l" d="M12 11a8 8 0 1 0 8 0" /><circle className="b" cx="16" cy="9" r="4.500" /></>,
+  all: <><rect className="a" x="4" y="4" width="10.500" height="10.500" rx="3" /><rect className="b" x="17.500" y="4" width="10.500" height="10.500" rx="3" /><rect className="b" x="4" y="17.500" width="10.500" height="10.500" rx="3" /><rect className="a" x="17.500" y="17.500" width="10.500" height="10.500" rx="3" /></>,
+  search: <><circle className="a" cx="13.500" cy="13.500" r="8.500" /><path className="l" d="m20 20 8 8" /></>,
+  heart: <path className="a" d="M16 28C2 18 4 6 11 6c3 0 5 3 5 3s2-3 5-3c7 0 9 12-5 22z" />,
+  loved: <path className="b" d="M16 28C2 18 4 6 11 6c3 0 5 3 5 3s2-3 5-3c7 0 9 12-5 22z" />,
+  recent: <><circle className="a" cx="16" cy="16" r="12" /><path className="l" d="M16 9v7l5 4" /></>,
+  storybook: <><path className="a" d="M16 8C12 4 7 4 3 5v20c4-1 9-1 13 3 4-4 9-4 13-3V5c-4-1-9-1-13 3z" /><path className="l" d="M16 8v20" /><path className="b" d="m22.500 10 1.200 3 3 .4-2.200 2 .6 3-2.600-1.500-2.600 1.500.6-3-2.200-2 3-.4z" /></>,
+  surprise: <><path className="a" d="M5 14h22v15H5z" /><path className="b" d="M3 9h26v6H3zM14 9h4v20h-4z" /><path className="l" d="M16 9C8 9 8 2 12 3c3 0 4 6 4 6s1-6 4-6c4-1 4 6-4 6" /></>,
+  startover: <><path className="l" d="M16 11V8c0-2 4-2 4-5" /><path className="a" d="M4 25c-2-2 0-4 3-6l9-7 9 7c3 2 5 4 3 6z" /></>,
   fantasy: <><path className="a" d="M15 17C10 4 2 3 3 11c0 5 6 6 12 6zM17 17C22 4 30 3 29 11c0 5-6 6-12 6z" /><path className="b" d="M15 18c-6 0-9 4-7 8s7-1 7-8zM17 18c6 0 9 4 7 8s-7-1-7-8z" /></>,
 };
 export function Icon({ name, size = 26 }: { name: string; size?: number }) { return <svg className="icon" viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">{P[name]}</svg>; }

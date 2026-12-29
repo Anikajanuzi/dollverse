@@ -281,7 +281,7 @@ def _():
 def _():
     b = Shell(above(1.080), jacket_open(.018, .046, 1.08, 1.45), scoop(.078, .05, .02), arms_to(.55), offset=.0150, relax=20, bridge=50, thick=.004); sk = open_front(skirt("robe", "satin", 1.105, .420, .080, folds=7, fold=.018, rows=26, n=220, zone=0, power=.8, clear=.022, legs=.55, sway=.6), 7, 12); on(b, sk); q = Cloth(sk); ms = [b.mesh("bodice", "satin", 0), sk] + bind("band", sk, 7, 12, .0100, "satin", 1) + hanging(.48, 1.62, .075, .125, "satin", 0, folds=3, fold=.004, sag=.16, power=.6, hem=(.0060, "satin", 1)); big = max(b.loops(), key=lambda l: len(l["p"])); k = np.where(big["p"][:, 1] > 1.10)[0]
     ms += [piping("collar", big, .0095, "satin", 1)]; r, n = ring_points(lambda a: 1.105, 120, off=.028); ms.append(finish("obi", *tube(r, .0260, 10, closed=True, flat=.20, up=n)[:2], "satin", 1)); puffs = lambda p, m, i: put([sphere((x, y, .002), s, 10, 6, (1, 1, .22)) for x, y, s in ((-.024, 0, .016), (0, .008, .022), (.024, 0, .017), (.006, -.004, .018), (-.010, -.004, .016))], p, m); ms += [q.sew("clouds", [(40, .42), (-52, .62), (95, .72), (-110, .40), (160, .62), (62, .88), (-24, .86), (-160, .84)], puffs, "satin", 2), sewn("bow", put(bow(.060, .030, 0), [0, 1.105, -on_front(0, 1.1)[2] - .040], (0, 0, -1)), "satin", 1)]
-    return ms, {"arms": 12, "hide": [sleeve(.05, .50), {"y": [.50, 1.40], "arm": [-9, .05], "back": 1}]}
+    return ms, {"arms": 12, "hide": [sleeve(.05, .50), {"y": [.50, 1.40], "arm": [-9, .05], "back": 2}]}
 
 
 @garment("slumber-camisole")
