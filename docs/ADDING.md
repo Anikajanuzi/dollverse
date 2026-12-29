@@ -7,7 +7,8 @@ You need Python with `bpy`, `numpy`, `scipy`, `Pillow` and `fonttools`, plus the
 ## A garment
 1. **Model it** in one of `pipeline/story_*.py`, as a function under `@garment("your-id")`. Return the list of meshes and a settings dictionary. The helpers are in `pipeline/atelier.py`: `body` for anything that hugs the doll, `skirt`, `hanging` sleeves, `ruffle`, `piping`, `slung` for bags, `sewn` for ornaments. Every part names a fabric (`satin`, `velvet`, `lace`, `sequin`, `denim`, `knit`, `gem`, `gold` and others) and a `zone`, which is the number of the colour it takes.
    - Shapes are cut from the doll's own body, in metres, with the ground at 0 and the waist near 1.09. They follow every pose and body shape without extra work.
-   - `clear` keeps a layer off the one below. `hide` lists what the garment covers, so skin and inner layers cannot poke through.
+   - `clear` keeps a layer off the one below. `hide` lists what the garment covers, so skin and inner layers cannot poke through. The game trims it by itself where the back is cut lower than the front, if there are more than 3.5 cm between the back's edge and any strap above it.
+   - The base layer painted on the doll turns into the lining of a dress and copies its colour, so give the chest and the hips at least one opaque part. To check a new piece, `window.lab.probe(shot)` in `/lab` counts base-layer pixels from eight sides; every number should be 0.
    - Hats: set `hat` in the settings to the height above which hair is hidden.
 2. **Build it**: `python3 pipeline/build.py your-id`, then `node pipeline/compress.mjs`.
 3. **Describe it** in the collection's file, `src/wardrobe/stories/<collection>.json`:

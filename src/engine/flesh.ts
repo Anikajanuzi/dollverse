@@ -16,7 +16,7 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
     tA: { value: masks.a }, tB: { value: masks.b }, tC: { value: masks.c }, tD: { value: masks.d }, tE: { value: masks.e }, tF: { value: masks.f },
     uRect: { value: new THREE.Vector3(masks.rect.w, masks.rect.y0, masks.rect.h) },
     uLips: c("#c0506a"), uShadow: c("#b48ad8"), uBlush: c("#e8788a"), uBrow: c("#4a2f22"), uPaint: c("#ffe9a8"), uSlip: c("#f6dfee"), uWarm: c("#d0523f"),
-    uAmt: { value: new THREE.Vector4(0.8, 0.5, 0.5, 0) }, uAmt2: { value: new THREE.Vector4(0, 0, 0, 0) }, uPaintSel: { value: new THREE.Vector3() }, uPaintSel2: { value: new THREE.Vector4() }, uShadow2: c("#b48ad8"), uMore: { value: new THREE.Vector3() }, uCami: { value: 1 }, uMidriff: { value: 0 }, uMouth: { value: new THREE.Vector2(...masks.mouth) }, uGloss: { value: 0.5 }, uLiner: { value: 0.6 },
+    uAmt: { value: new THREE.Vector4(0.8, 0.5, 0.5, 0) }, uAmt2: { value: new THREE.Vector4(0, 0, 0, 0) }, uPaintSel: { value: new THREE.Vector3() }, uPaintSel2: { value: new THREE.Vector4() }, uShadow2: c("#b48ad8"), uMore: { value: new THREE.Vector3() }, uCami: { value: 1 }, uMidriff: { value: 0 }, uLined: { value: new THREE.Vector2() }, uBare: { value: 0 }, uLinTop: c("#ffffff"), uLinHip: c("#ffffff"), uMouth: { value: new THREE.Vector2(...masks.mouth) }, uGloss: { value: 0.5 }, uLiner: { value: 0.6 },
   };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -24,7 +24,7 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
       .replace("#include <skinning_vertex>", "#include <skinning_vertex>\n" + VERT_MAIN + "\nvRestN = normal;");
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", "#include <common>\n" + FRAG_PARS + /* glsl */ `
-        varying vec3 vRestN; uniform sampler2D tA, tB, tC, tD, tE, tF; uniform vec4 uPaintSel2; uniform vec3 uShadow2, uMore; uniform vec3 uRect, uLips, uShadow, uBlush, uBrow, uPaint, uSlip, uWarm, uPaintSel; uniform vec4 uAmt, uAmt2; uniform vec2 uMouth; uniform float uGloss, uLiner, uCami, uMidriff; float slipM; float lipM; float wetM; float shim;`)
+        varying vec3 vRestN; uniform sampler2D tA, tB, tC, tD, tE, tF; uniform vec4 uPaintSel2; uniform vec3 uShadow2, uMore; uniform vec3 uRect, uLips, uShadow, uBlush, uBrow, uPaint, uSlip, uWarm, uPaintSel; uniform vec4 uAmt, uAmt2; uniform vec2 uMouth; uniform float uGloss, uLiner, uCami, uMidriff, uBare; uniform vec2 uLined; uniform vec3 uLinTop, uLinHip; float slipM; float lipM; float wetM; float shim;`)
       .replace("#include <color_fragment>", /* glsl */ `
         if (hidden()) discard;
         wetM = smoothstep(-.27, -.45, vCov.y) * smoothstep(.045, .035, length(vRest.xy - uMouth)) * step(.02, vRest.z); slipM = 0.; lipM = 0.; shim = 0.;
@@ -53,9 +53,12 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
           float strap = smoothstep(.0135, .0120, abs(ax - .080)) * step(vRest.y, 1.47) * step(1.3, vRest.y) * uCami;
           float leg = vRest.y - .865 - .32 * max(ax - .012, 0.);
           float in1 = smoothstep(-.0015,.0015, top - vRest.y) * smoothstep(-.0015,.0015, leg) * step(vCov.y, .0);
-          slipM = max(in1, strap) * (1. - uMidriff * smoothstep(1.03, 1.035, vRest.y)); float hem = (1. - smoothstep(.004,.006, abs(top - vRest.y - .004))) + (1. - smoothstep(.004,.006, abs(leg - .004)));
+          slipM = max(in1, strap) * (1. - uMidriff * smoothstep(.980, .985, vRest.y)); float hem = (1. - smoothstep(.004,.006, abs(top - vRest.y - .004))) + (1. - smoothstep(.004,.006, abs(leg - .004)));
           vec2 dq = vec2(atan(vRest.x, vRest.z) * .13, vRest.y) / .021; dq.x += .5 * mod(floor(dq.y), 2.); float dot_ = smoothstep(.17, .13, length(fract(dq) - .5));
-          sk = mix(sk, mix(uSlip, vec3(1.), max(.75 * clamp(hem, 0., 1.), .6 * dot_)), slipM);
+          // under a dress it is that dress's own lining: same colour, no dots or trim, and nothing at all on the back
+          slipM *= 1. - uBare * smoothstep(.975, .98, vRest.y) * (1. - smoothstep(.0, .006, vRest.z));
+          float low = 1. - smoothstep(1.028, 1.032, vRest.y);
+          sk = mix(sk, mix(mix(uSlip, vec3(1.), max(.75 * clamp(hem, 0., 1.), .6 * dot_)), mix(uLinTop, uLinHip, low), mix(uLined.x, uLined.y, low)), slipM);
         }
         diffuseColor.rgb = sk;`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, mix(.55, .16, uGloss), lipM); roughnessFactor = mix(roughnessFactor, .8, slipM); roughnessFactor = mix(roughnessFactor, .25, clamp(shim, 0., 1.));")
