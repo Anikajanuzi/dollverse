@@ -23,9 +23,9 @@ def starfish2d(r, n=5, waist=.42):
 
 
 def wave2d(r):
-    """One curling wave."""
-    a = np.linspace(0, 4.4, 26); s = np.stack([.30 - np.cos(a) * .42 * (1 - a / 7.5), .42 + np.sin(a) * .42 * (1 - a / 7.5)], 1)[::-1]; o = np.r_[[[-1, -.35], [1, -.35], [.95, .1], [.86, .42], [.66, .72], [.34, .90], [-.02, .84], [-.34, .58], [-.62, .16], [-1, -.12]]]
-    return np.r_[o[:9], o[9:]] * r if len(s) == 0 else o * r
+    """One wave about to break: a tall back, a curling crest and a foot that runs out in front."""
+    a, b = np.radians(np.linspace(205, 12, 26)), np.radians(np.linspace(18, 262, 28)); k = np.linspace(1, .66, 28)
+    return np.r_[[[-1.25, -.74]], np.c_[np.cos(a), np.sin(a)], np.c_[.30 + np.cos(b) * .64, -.06 + np.sin(b) * .64], [[.62, -.66], [1.25, -.74]]] * r
 
 
 def seahorse2d(r):

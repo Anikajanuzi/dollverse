@@ -15,7 +15,7 @@ stam = lambda r: lambda q, m, i: put([tube(np.array([[0, 0, 0], [r * .25, r * .3
 # ================================================================ SURF CLUB
 @garment("big-wave-rashguard")
 def _():
-    b = body(climb(lambda x, y, z, a: 1.448 - y, .100, 1.45), 1.165, arms=1.05, off=.0062, relax=8); on(b); g = lambda x, y: at(x, y, .0085); ms = [b.mesh("guard", "vinyl", 0)] + [piping("hem", l, .0036, "satin", 1) for l in b.loops()]
+    b = body(climb(lambda x, y, z, a: 1.448 - y, .100, 1.45), 1.165, arms=1.05, off=.0080, relax=20, loose=True, fit=.03); on(b); g = lambda x, y: at(x, y, .0085); ms = [b.mesh("guard", "vinyl", 0)] + [piping("hem", l, .0036, "satin", 1) for l in b.loops()]
     for k, z in ((0, 1), (1, 2)): ms.append(sewn("wave", [tube(np.array([g(x, 1.235 - .020 * k + .014 * np.sin(x * 42 + k)) for x in np.linspace(-.100, .100, 40)]), .0052 - .0014 * k, 6, flat=.4)[:2]], "satin", z))
     return ms + [sewn("sun", put([pillow(circle(.022, 26)[:, :2], .003, 3)], g(-.030, 1.305), (0, 0, 1)), "satin", 2), sewn("big", put([WV(.034, .004)], g(.018, 1.300) + [0, 0, .002], (0, 0, 1)), "satin", 1)], {"hide": [torso(1.20, 1.40), sleeve(-.1, .96)]}
 
@@ -128,7 +128,7 @@ def _():
 
 @garment("angelfish-top")
 def _():
-    b = body(climb(square(1.310, .088, 1.35), .106), 1.110, off=.0066, arms=.10); on(b); ms = [b.mesh("top", "satin", 0)] + [piping("edge", l, .0032, "satin", 2) for l in b.loops()]
+    b = body(climb(square(1.310, .088, 1.35), .106), 1.110, off=.0076, arms=.10, relax=22, loose=True, fit=.01); on(b); ms = [b.mesh("top", "satin", 0)] + [piping("edge", l, .0032, "satin", 2) for l in b.loops()]
     for s in (1, -1):
         r = np.array([on_arm(t, 0, .010)[0] * [s, 1, 1] for t in np.linspace(-.18, .30, 5)]); e = r + np.array([[s * .010, .070, -.010], [s * .060, .125, -.030], [s * .130, .105, -.045], [s * .150, .020, -.045], [s * .085, -.040, -.020]]); ms += fin(r, e, "sleeve", "tulle", 1, 7, .010, out=(0, .3, 1.0), sway=(.02, .35), w="upperArm" + ("L" if s > 0 else "R"), ray_kind="satin", ray_zone=2, rr=.0020)
     return ms + [sewn("stripes", [tube(np.array([at(x, y0 + .010 * np.cos(x * 30), .0085) for x in np.linspace(-.102, .102, 30)]), .0065, 7, flat=.3)[:2] for y0 in (1.265, 1.215, 1.165)], "satin", 1)], {"hide": [torso(1.13, 1.28)]}
@@ -234,8 +234,8 @@ def ripples(c, vs, r=.0024, kind="silver", zone=2, n=9, amp=.022): return c.line
 
 @garment("moon-tide-gown")
 def _():
-    b = body(vv := climb(vee(1.200, .30, .008), .104, 1.36), 1.080, off=.0064, arms=.14); a_ = skirt("under", "satin", 1.095, .014, .270, folds=9, fold=.030, power=1.25, rows=34, n=190, zone=0, legs=.28, clear=.008, sway=.9); o = skirt("over", "tulle", 1.098, .090, .330, folds=9, fold=.030, power=1.15, rows=30, n=190, zone=1, legs=.28, clear=.018, sway=1.1, lift=lambda a, t: .16 * t ** 1.4 * np.abs(np.cos(a * 1.5)) ** 1.5); outside(o, a_, .006); on(b, a_); c, d = Cloth(a_), Cloth(o)
-    foam = c.sew("foam", [(np.random.default_rng(k).uniform(0, 360), .90 + .095 * np.random.default_rng(k + 999).random() ** .6) for k in range(300)], lambda q, m, i: [sphere(q + m * .002, .0050 + .0055 * ((i * .381) % 1), 8, 6)], "pearl", 2); ms = [b.mesh("bodice", "satin", 0), a_, o, foam, ripples(c, (.46, .58, .69, .79, .87)), W1(1.090, .0070, "silver", 2, .0150)] + edges(b, .0028, "silver", 2); ms += [sewn("moon", put([cut(moon2d(.032), .005)], at(0, 1.092, .024), (0, 0, 1), roll=np.pi / 2), "silver", 2), d.sew("stars", scatter(40, .12, .92, 4, 1.4), stars(.0095), "gem", 2), fronts([s * (.022 + .011 * k) for s in (1, -1) for k in range(5)], [1.235 + .034 * k for _ in (1, -1) for k in range(5)], lambda q: [sphere((0, 0, 0), .0042, 8, 6)], "pearl", 2)]; return ms, {"arms": 18, "hide": [torso(.08, 1.18)]}
+    b = body(vv := climb(vee(1.200, .30, .008), .104, 1.36), 1.080, off=.0074, arms=.14, relax=22, loose=True, fit=.01); a_ = skirt("under", "satin", 1.095, .014, .270, folds=9, fold=.030, power=1.25, rows=34, n=190, zone=0, legs=.28, clear=.008, sway=.9); o = skirt("over", "tulle", 1.098, .090, .330, folds=9, fold=.030, power=1.15, rows=30, n=190, zone=1, legs=.28, clear=.013, sway=1.1, lift=lambda a, t: .16 * t ** 1.4 * np.abs(np.cos(a * 1.5)) ** 1.5); outside(o, a_, .006); on(b, a_); c, d = Cloth(a_), Cloth(o)
+    foam = c.sew("foam", [(np.random.default_rng(k).uniform(0, 360), .90 + .095 * np.random.default_rng(k + 999).random() ** .6) for k in range(300)], lambda q, m, i: [sphere(q + m * .002, .0050 + .0055 * ((i * .381) % 1), 8, 6)], "pearl", 2); ms = [b.mesh("bodice", "satin", 0), a_, o, foam, ripples(c, (.46, .58, .69, .79, .87)), W1(1.094, .0080, "pearl", 2, .0190)] + edges(b, .0028, "silver", 2); ms += [sewn("moon", put([cut(moon2d(.032), .005)], at(0, 1.092, .036), (0, 0, 1), roll=np.pi / 2), "silver", 2), d.sew("stars", scatter(40, .12, .92, 4, 1.4), stars(.0095), "gem", 2), fronts([s * (.022 + .011 * k) for s in (1, -1) for k in range(5)], [1.235 + .034 * k for _ in (1, -1) for k in range(5)], lambda q: [sphere((0, 0, 0), .0042, 8, 6)], "pearl", 2)]; return ms, {"arms": 18, "hide": [torso(.08, 1.18)]}
 
 
 @garment("foam-cape")
@@ -263,7 +263,7 @@ def _():
     P, a, p, top, out, ax = crown_of(lambda a: .010 + .012 * np.exp(-(a / .8) ** 2), arc=1.35, wire=.0026); W_, S = [], []; n = len(p)
     for i, r in ((48, .038), (36, .029), (60, .029), (26, .021), (70, .021), (17, .015), (79, .015)):
         s = 1 if i <= 48 else -1; W_ += put([cut(wave2d(r) * [s, 1], .0042)], top[i] + ax * r * .28, out[i], up=ax); S.append(sphere(top[i] + ax * (r * 1.45), .0032 + r * .06, 10, 8))
-    return [H("band", P, "silver", 0), H("waves", W_, "gem", 1), H("foam", S + [sphere(p[i] + out[i] * .003, .0032, 8, 6) for i in range(4, n - 3, 4)], "pearl", 2)], NO
+    return [H("band", P, "silver", 0), H("waves", W_, "vinyl", 1), H("foam", S + [sphere(p[i] + out[i] * .003, .0032, 8, 6) for i in range(4, n - 3, 4)], "pearl", 2)], NO
 
 
 @garment("moon-phase-choker")
@@ -277,12 +277,12 @@ def _():
 
 @garment("moonrise-drops")
 def _():
-    return ear([("moons", shift([cut(moon2d(.0125), .0026)], (0, -.016, 0)), "silver", 0), ("drops", shift([pillow(drop2d(.0095), .0050, 5)], (.002, -.036, .001)) + [tube(np.array([[.002, -.016, 0], [.002, -.028, .001]]), .0006, 4)[:2]], "gem", 1), ("stars", [sphere((0, 0, .001), .0030, 9, 7)], "pearl", 1)])
+    return ear([("moons", shift([cut(moon2d(.0125), .0026)], (0, -.016, 0)), "pearl", 0), ("drops", shift([pillow(drop2d(.0095), .0050, 5)], (.002, -.036, .001)) + [tube(np.array([[.002, -.016, 0], [.002, -.028, .001]]), .0006, 4)[:2]], "gem", 1), ("stars", [sphere((0, 0, .001), .0030, 9, 7)], "pearl", 1)])
 
 
 @garment("water-slippers")
 def _():
-    L, ms, ex = pump("crystal", 0, th=.42, T=.005, r=(.015, .0060), point=.010); q = [np.array([on_shin(.088 + .030 * u + .012 * np.sin(e * 3 + u * 2), e, .0048)[0] for e in np.linspace(0, PI2, 60, endpoint=False)]) for u in (0, 1)]; return ms + pair([piece("ripple", *merge([tube(x, .0026, 6, closed=True)[:2] for x in q]), "silver", 1), piece("wave", *on_toe(L, [cut(wave2d(.021), .005)] + [sphere((.014 * np.cos(i * 1.3) - .004, -.010 + .004 * np.sin(i * 2), .004), .0028, 7, 5) for i in range(5)], .110, .052), "pearl", 2)]), ex
+    L, ms, ex = pump("crystal", 0, th=.42, T=.005, r=(.015, .0060), point=.010); q = [np.array([on_shin(.088 + .030 * u + .012 * np.sin(e * 3 + u * 2), e, .0048)[0] for e in np.linspace(0, PI2, 60, endpoint=False)]) for u in (0, 1)]; return pair(ms + [piece("ripple", *merge([tube(x, .0026, 6, closed=True)[:2] for x in q]), "silver", 1), piece("wave", *on_toe(L, [cut(wave2d(.021), .005)] + [sphere((.014 * np.cos(i * 1.3) - .004, -.010 + .004 * np.sin(i * 2), .004), .0028, 7, 5) for i in range(5)], .110, .052), "pearl", 2)]), ex
 
 
 @garment("tide-wings")

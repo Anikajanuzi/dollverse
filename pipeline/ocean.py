@@ -195,9 +195,9 @@ def _():
 def _():
     M = []
     for s in (1, -1):
-        for x0, y0, sc in ((.047, 1.606, 1.55), (.060, 1.590, 1.05)):
-            a = np.linspace(0, 4.3, 26); r = .0066 * sc * (1 - a / 5.6); pts = [(s * (x0 + np.cos(a_ + 2.6) * r_), y0 + np.sin(a_ + 2.6) * r_) for a_, r_ in zip(a, r)][::-1] + [(s * (x0 - .0066 * sc + .004 * u), y0 + .0030 - .0150 * u * sc) for u in np.linspace(.2, 1, 6)]; q = np.array(skin_line(pts, .0008)); M.append(through("wave", [tube(q, .0016 * np.sin(np.linspace(.35, 2.9, len(q))) ** .5, 6)[:2]], "satin", 0, q[12]))
-        for i in range(3): p, n = face_at(s * (.040 + .0075 * i), 1.5985 - .0035 * i + .012 * (i == 9)); M.append(through("dot", [sphere(p + n * .0002, .0013 - .0002 * i, 8, 6)], "satin", 0, p))
+        for row, (y0, n_) in enumerate(((1.6060, 3), (1.5975, 2), (1.5895, 1))):
+            for i in range(n_):
+                x0 = .0375 + .0112 * (i + row * .5); a = np.linspace(np.pi * 1.04, np.pi * 1.96, 12); q = np.array(skin_line([(s * (x0 + .0052 * np.cos(u)), y0 + .0014 * i + .0062 * np.sin(u)) for u in a], .0006)); M.append(through("wave", [tube(q, .0013 * np.sin(np.linspace(.45, 2.7, 12)) ** .5, 6)[:2]], "satin", 0, q[6])); p, n = face_at(s * x0, y0 + .0014 * i - .0008); M.append(through("dot", [sphere(p + n * .0002, .0011, 7, 5)], "satin", 0, p))
     for i, (x, y, r) in enumerate(((0, 1.7010, .0030), (.0095, 1.6990, .0021), (-.0095, 1.6990, .0021), (.0180, 1.6945, .0015), (-.0180, 1.6945, .0015))): p, n = face_at(x, y); M.append(through("dot", put([pillow(drop2d(r * 1.6), r * .5, 4)], p + n * .0003, n), "gem", 1, p))
     return M, NO
 

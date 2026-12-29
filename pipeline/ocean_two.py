@@ -12,7 +12,7 @@ fans = lambda r, big_=1.0: lambda q, m, i: put(shell3(r * (1 if i % 2 else big_)
 RING = lambda q, r, kind, zone, **k: finish("ring", *tube(q, r, 8, closed=True, **k)[:2], kind, zone)
 
 
-def ring_beads(q, r, step=1): return [sphere(p, r, 10, 8) for p in q[::step]]
+def ring_beads(q, r, step=1): return [sphere(p, r, 7, 5) for p in q[::step]]
 
 
 def scalloped(name, kind, y0, y1, flare, n=12, depth=.035, zone=0, **k):
@@ -38,7 +38,7 @@ def ribbed(c, n, v0=.06, v1=.98, spread=.42, per=5, r=.0020, kind="satin", zone=
 @garment("pearl-court-gown")
 def _():
     b = body(sweetheart(1.300, .024, .03), 1.080, dip=.05, off=.0068, bridge=60); T_ = [scalloped(f"tier{i}", "satin", 1.095, y, f, 12, .040, 0, folds=12, fold=.016, power=.72, clear=.008 + .005 * (2 - i), rows=30 if i == 0 else 22) for i, (y, f) in enumerate(((.045, .400), (.400, .350), (.720, .262)))]; on(b, T_[0]); C = [Cloth(t) for t in T_]; ms = [b.mesh("bodice", "satin", 0)] + T_ + [ribbed(c, 12, zone=1, kind="satin") for c in C]
-    for c, t in zip(C, T_): h = hem_ring(t); ms.append(finish("pearlhem", *merge(ring_beads(h["p"] + h["n"] * .004, .0068, 2)), "pearl", 2, w=np.repeat(h["w"][::2], len(sphere((0, 0, 0), 1, 10, 8)[0]), 0), sway=np.repeat(h["sway"][::2], len(sphere((0, 0, 0), 1, 10, 8)[0])), morphs={k: np.repeat(v[::2], len(sphere((0, 0, 0), 1, 10, 8)[0]), 0) for k, v in h["m"].items()}))
+    for c, t in zip(C, T_): h = hem_ring(t); ms.append(finish("pearlhem", *merge(ring_beads(h["p"] + h["n"] * .004, .0068, 2)), "pearl", 2, w=np.repeat(h["w"][::2], len(sphere((0, 0, 0), 1, 7, 5)[0]), 0), sway=np.repeat(h["sway"][::2], len(sphere((0, 0, 0), 1, 7, 5)[0])), morphs={k: np.repeat(v[::2], len(sphere((0, 0, 0), 1, 7, 5)[0]), 0) for k, v in h["m"].items()}))
     ms += [W1(1.090, .0085, "gold", 2, .0170), piping("top", neckline(b), .0034, "gold", 2), sewn("shells", [g for s in (1, -1) for x, y, r, roll in ((s * .098, 1.292, .040, -s * .55), (s * .062, 1.262, .030, -s * .35)) for g in put(shell3(r), at(x, y, .014), (s * .55, .1, 1), roll=roll)] + put(shell3(.036), at(0, 1.236, .012), (0, 0, 1)), "pearl", 1), sewn("rope", [sphere(at(x, 1.195 - .045 * np.sin((x + .075) / .15 * np.pi), .011), .0048, 9, 7) for x in np.linspace(-.075, .075, 17)] + put(shell3(.034), at(0, 1.090, .026), (0, 0, 1)), "pearl", 2)]; return ms, {"arms": 24, "hide": [torso(.10, 1.24)]}
 
 
@@ -68,7 +68,7 @@ def _():
 
 @garment("high-tide-robe")
 def _():
-    b = Shell(above(1.085), jacket_open(.030, .070, 1.08, 1.46), scoop(.090, .07, .02), arms_to(.62), offset=.0170, relax=20, bridge=60, thick=.004); sk = open_front(skirt("train", "velvet", 1.110, .020, .260, folds=9, fold=.024, rows=30, n=240, zone=0, power=1.1, clear=.028, legs=.35, sway=.8), 24, 58); on(b, sk); c = Cloth(sk); ms = [b.mesh("robe", "velvet", 0), sk] + bind("edge", sk, 24, 58, .0052, "gold", 2) + hanging(.45, 1.75, .062, .150, "velvet", 0, folds=6, fold=.010, sag=.24, hem=(.0045, "gold", 2)) + hanging(.45, 1.70, .055, .135, "satin", 1, folds=6, fold=.010, sag=.21, clear=.004)
+    b = Shell(above(1.085), jacket_open(.030, .070, 1.08, 1.46), scoop(.090, .07, .02), arms_to(.62), offset=.0170, relax=20, bridge=60, thick=.004); sk = open_front(skirt("train", "velvet", 1.110, .020, .260, folds=9, fold=.024, rows=30, n=240, zone=0, power=.72, clear=.034, legs=.35, sway=.8), 24, 58); on(b, sk); c = Cloth(sk); ms = [b.mesh("robe", "velvet", 0), sk] + bind("edge", sk, 24, 58, .0052, "gold", 2) + hanging(.45, 1.75, .062, .150, "velvet", 0, folds=6, fold=.010, sag=.24, hem=(.0045, "gold", 2)) + hanging(.45, 1.70, .055, .135, "satin", 1, folds=6, fold=.010, sag=.21, clear=.004)
     ms += [piping("front", l, .0046, "gold", 2) for l in b.loops() if len(l["p"]) > 60 and l["arm"].mean() < .3]; w_ = lambda q, m, i: put([cut(wave2d(.034 if i % 2 else .044), .005)], q + m * .002, m); return ms + [c.sew("waves", [(d, .90) for d in np.linspace(68, 292, 12)] + [(d, .72) for d in np.linspace(80, 280, 9)], w_, "satin", 1), c.sew("foam", [(d, .965) for d in np.linspace(62, 298, 34)], dot(.0062), "pearl", 1), W1(1.098, .0065, "gold", 2, .0310) if False else c.sew("clasp", [(27, .02), (-27, .02)], fans(.034), "gold", 2)], {"arms": 20, "hide": [sleeve(.05, .55), {"y": [.70, 1.34], "arm": [-9, .05], "back": 1}]}
 
 
@@ -134,7 +134,7 @@ def _():
     if hp is not None:
         h = np.asarray(hp.p); lo, hi = h[np.argmin(h[:, 1])], h[h[:, 1] > h[:, 1].max() - .004].mean(0); ax = hi - lo; ax_l = np.linalg.norm(ax); ax /= ax_l
         for i, u in enumerate(np.linspace(.12, .92, 7)): c = lo + ax * ax_l * u; e = np.linspace(0, PI2, 20, endpoint=False); x = np.cross(ax, [0, 0, 1.0]); x /= np.linalg.norm(x); y = np.cross(ax, x); r = .0072 + .0115 * u; R_.append(tube(c + (np.cos(e)[:, None] * x + np.sin(e)[:, None] * y) * r, .0030 + .0014 * u, 6, closed=True)[:2])
-    return ms[:0] + [m for m in ms] + pair([piece("whorls", *merge(R_), "pearl", 2)] if R_ else []) + pair([piece("shell", *on_toe(L, shell3(.020), .112, .048), "pearl", 2)]), ex
+    return pair(ms + ([piece("whorls", *merge(R_), "pearl", 2)] if R_ else []) + [piece("shell", *on_toe(L, shell3(.020), .112, .048), "pearl", 2)]), ex
 
 
 @garment("pearl-cuffs")
@@ -167,7 +167,7 @@ def _():
 
 @garment("plunder-corset")
 def _():
-    b = body(square(1.285, .088, 1.27), 1.035, dip=.055, off=.0072, bridge=50); on(b); return [b.mesh("corset", "leather", 0)] + edges(b, .0034, "gold", 2, 1.0) + [sewn("straps", wide_straps(1.285, .080, .0095), "leather", 1) if False else sewn("straps", [shoulder_strap(s, .080, r=.0050) for s in (1, -1)], "leather", 1)] + [seam([(s * (.040 + .012 * (y - 1.05) / .2), y) for y in np.linspace(1.255, 1.05, 18)], .0030, "satin", 1, .010) for s in (1, -1)] + lacing(1.245, 1.060, 6, .022, "satin", 1) + [sewn("coins", [g for s in (1, -1) for i in range(5) for g in put(COIN(.0092), at(s * (.066 + .004 * i), 1.075 + .032 * i, .010), (s * .5, 0, 1))], "gold", 2)], {"hide": [torso(1.06, 1.24)]}
+    b = body(sweetheart(1.302, .024, .03), 1.035, dip=.055, off=.0072, bridge=50); on(b); return [b.mesh("corset", "leather", 0)] + edges(b, .0034, "gold", 2, 1.0) + [sewn("straps", wide_straps(1.285, .080, .0095), "leather", 1) if False else sewn("straps", [shoulder_strap(s, .080, r=.0050) for s in (1, -1)], "leather", 1)] + [seam([(s * (.040 + .012 * (y - 1.05) / .2), y) for y in np.linspace(1.255, 1.05, 18)], .0030, "satin", 1, .010) for s in (1, -1)] + lacing(1.245, 1.060, 6, .022, "satin", 1) + [sewn("coins", [g for s in (1, -1) for i in range(5) for g in put(COIN(.0092), at(s * (.066 + .004 * i), 1.075 + .032 * i, .010), (s * .5, 0, 1))], "gold", 2)], {"hide": [torso(1.06, 1.24)]}
 
 
 @garment("deckhand-breeches")
@@ -197,7 +197,7 @@ def _():
 @garment("tricorn-hat")
 def _():
     f = lambda a, p: p + np.stack([0 * p[..., 0], (.074 * np.abs(np.cos(1.5 * (a - np.pi) + 0)) ** 1.0)[:, None] * smooth(.112, .185, np.hypot(p[..., 0], p[..., 2])), 0 * p[..., 0]], -1) * [1, 1, 1] - np.stack([p[..., 0] * .34, 0 * p[..., 0], p[..., 2] * .34], -1) * ((np.abs(np.cos(1.5 * (a - np.pi)))) ** 1.0)[:, None, None] * smooth(.112, .185, np.hypot(p[..., 0], p[..., 2]))[..., None]
-    ms, g0, g, c, ex = brimmed([[.001, .070], [.070, .066], [.100, .045], [.112, .005]], [[.112, .005], [.150, .002], [.200, .004]], wave=f); pl = [plume(g[70, 8] + [0, .012, 0], .19, 2.35, -.06, .020, .10), plume(g[72, 8] + [0, .012, 0], .15, 2.75, -.05, .017, .08)]; bd = g0[4, 18] + [0, .006, .030]
+    ms, g0, g, c, ex = brimmed([[.001, .070], [.070, .066], [.100, .045], [.116, -.022]], [[.116, -.022], [.152, -.020], [.200, -.014]], wave=f); ex = {**ex, "hat": 1.738}; pl = [plume(g[70, 8] + [0, .012, 0], .19, 2.35, -.06, .020, .10), plume(g[72, 8] + [0, .012, 0], .15, 2.75, -.05, .017, .08)]; bd = g0[4, 18] + [0, .006, .030]
     return ms + [H("braid", [tube(g[:, -1], .0038, 7, closed=True)[:2]] + put(COIN(.0190), g[6, 12] + [.004, .024, .018], (.3, .2, 1)), "gold", 1), hatband(g0, c, (20,), "satin", 1), H("plumes", pl, "feather", 2)], ex
 
 
@@ -249,7 +249,7 @@ def _():
     b = body(halter(.112, .22, .27, 1.13), 1.050, off=.0064, bridge=50); sk = skirt("skirt", "velvet", 1.075, .016, .190, folds=9, fold=.034, power=2.6, rows=38, n=180, zone=0, legs=.55, clear=.0082, sway=.7); reshape(sk, lambda a, y: (y, 1 - .13 * smooth(.85, .52, y) * smooth(.14, .45, y) + .40 * smooth(.32, 0, y) * (np.cos(a) < 0) * np.cos(a) ** 2)); on(b, sk); c = Cloth(sk); W_ = [(np.linspace(0, 360, 260), v + .020 * np.sin(np.radians(np.linspace(0, 360, 260)) * 7 + i)) for i, v in enumerate((.70, .79, .88, .965))]; ov = skirt("veil", "tulle", .520, .030, .330, folds=15, fold=.030, rows=18, n=200, zone=1, power=.85, legs=.5, clear=.004, sway=1.0); outside(ov, sk, .007)
     ms = [b.mesh("bodice", "velvet", 0), sk, ov] + edges(b, .0024, "glow", 2) + [lights(c, W_), c.sew("lamps", scatter(64, .10, .97, 5, 1.6), lambda q, m, i: [sphere(q + m * .003, .0030 + .0022 * ((i * .618) % 1), 8, 6)], "glow", 2)]; P = []; K = []
     for i in range(7): a = (i - 3) * .28; P.append(tube(np.array([at(.004 * (i - 3), 1.095, .012) + np.array([np.sin(a) * .16 * u, -.10 * u - .10 * u * u, .030 * np.sin(u * 2)]) for u in np.linspace(0, 1, 12)]), .0016 * np.linspace(1.4, .6, 12), 5)[:2]); K.append(sphere(P[-1][0][-5:].mean(0), .0070, 11, 8))
-    return ms + [sewn("threads", P, "satin", 1, sway=.18), sewn("bulbs", K, "glow", 2, sway=.18), sewn("knot", put(shell3(.026), at(0, 1.098, .016), (0, 0, 1)), "satin", 1)], {"arms": 12, "hide": [torso(.10, 1.12)]}
+    return ms + [sewn("threads", P, "satin", 1, sway=.18), sewn("bulbs", K, "glow", 2, sway=.18), sewn("knot", put(shell3(.026), at(0, 1.098, .020), (0, 0, 1)), "satin", 1), W1(1.066, .0120, "velvet", 0, .0110)], {"arms": 12, "hide": [torso(.10, 1.12)]}
 
 
 @garment("moon-jelly-dress")
