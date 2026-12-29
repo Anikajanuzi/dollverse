@@ -13,7 +13,7 @@ import { Director, type Frame } from "./director";
 /** Milliseconds the curtains need to close; the same as in globals.css. */
 const CURTAIN = 650;
 export type DirectorRef = RefObject<Director | null>;
-export interface Trouble { message: string; detail?: string; slow?: boolean }
+export interface Trouble { message: string; detail?: string; slow?: boolean; /** What "Try again" does, when it is not dressing the doll. */ again?: () => void }
 interface Props { world: Universe; director: DirectorRef; frame: Frame; onProgress: (n: number) => void; onReady: () => void; onBusy: (b: boolean) => void; onError: (t: Trouble) => void; /** The name of the room she is walking to, or null once she is there. */ onTravel: (room: string | null) => void; retry: number }
 
 function Scene({ world, director, frame, onProgress, onReady, onBusy, onError, onTravel, retry }: Props) {
@@ -37,7 +37,7 @@ function Scene({ world, director, frame, onProgress, onReady, onBusy, onError, o
     onTravel(room.name);
     const walk = setTimeout(() => d.setBackdrop(b.id).then(() => live && onTravel(null)).catch((e) => {
       console.error(e); if (!live) return; onTravel(null); useGame.getState().setBackdrop(d.place.backdrop);
-      onError({ message: `${room.name} could not be opened. Please try again.`, detail: String(e?.message ?? e).replace(/https?:\S*\//g, "").slice(0, 160) });
+      onError({ message: `${room.name} could not be opened. Please try again.`, detail: String(e?.message ?? e).replace(/https?:\S*\//g, "").slice(0, 160), again: () => useGame.getState().setBackdrop(b.id) });
     }), CURTAIN);
     return () => { live = false; clearTimeout(walk); };
   }, [backdrop, loaded, quality, world, director, onTravel, onError]);
