@@ -52,6 +52,7 @@ function Scene({ world, director, frame, onProgress, onReady, onBusy, onError, o
     }).finally(() => { clearTimeout(wait); if (mine === turn.current) onBusy(false); onProgress(1); onReady(); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, doll, outfit, retry]);
+  const petsMove = useGame((g) => g.save.settings.petsMove); useEffect(() => { if (director.current) director.current.petsMove = petsMove; }, [petsMove, loaded, director]);
   useFrame((_s, dt) => director.current?.frameTick(dt, size.width, size.height), 1); // priority 1: the director renders
   return null;
 }

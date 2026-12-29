@@ -107,6 +107,8 @@ export interface Settings {
   recent: string[];
   /** Whether pets move about or sit still. */
   petsMove: boolean;
+  /** What the player called each kind of pet, so a returning one keeps its name. */
+  petNames: Record<string, string>;
   updatedAt: number;
 }
 

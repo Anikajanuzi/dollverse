@@ -268,5 +268,11 @@ export class Doll {
     return r;
   }
   bonePosition(n: string, out = new THREE.Vector3()) { return this.bones[n].getWorldPosition(out); }
+  /** How far the clothes reach to the side near the floor, in metres. */
+  girth() {
+    let w = 0.16;
+    for (const o of this.root.children) o.traverse((q) => { const m = q as THREE.Mesh; if (!m.isMesh || !m.visible) return; const g = m.geometry; if (g.userData.girth === undefined) { const p = g.attributes.position; let far = 0; if (p) for (let i = 0; i < p.count; i += 3) if (p.getY(i) < 0.7) far = Math.max(far, Math.abs(p.getX(i))); g.userData.girth = far; } w = Math.max(w, g.userData.girth as number); });
+    return Math.min(0.9, w);
+  }
   dispose() { this.collider.dispose(); for (const s of [...this.worn.keys()]) this.takeOff(s); if (this.hair) this.discard(this.hair.group, [this.hair.mat, ...this.hair.ties]); this.skin.dispose(); this.bodySkin.dispose(); }
 }

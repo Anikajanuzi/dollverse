@@ -14,7 +14,7 @@ let before = 0, after = 0;
 for (const f of files) {
   const p = join(root, f), size = statSync(p).size, doc = await io.read(p); before += size;
   if (!doc.getRoot().listExtensionsUsed().some((e) => e.extensionName === "EXT_meshopt_compression")) {
-    if (f.startsWith("sets")) await doc.transform(weld(), reorder({ encoder: MeshoptEncoder }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8, pattern: /^(POSITION|NORMAL|COLOR_0|TANGENT)$/ }));
+    if (/^(sets|pets)/.test(f)) await doc.transform(weld(), reorder({ encoder: MeshoptEncoder }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8, pattern: /^(POSITION|NORMAL|COLOR_0|TANGENT)$/ }));
     doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: f.startsWith("sets") ? EXTMeshoptCompression.EncoderMethod.QUANTIZE : EXTMeshoptCompression.EncoderMethod.QUANTIZE });
     await io.write(p, doc);
   }

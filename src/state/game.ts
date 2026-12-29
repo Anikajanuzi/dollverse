@@ -1,14 +1,15 @@
 import { create } from "zustand";
 import { DEFAULT_LOOK, mergeLook, type LookPatch } from "@/core/looks";
-import type { Character, Outfit, Pattern, SaveData, Settings, Slot, WornItem } from "@/core/types";
+import type { Character, Outfit, Pattern, Pet, SaveData, Settings, Slot, WornItem } from "@/core/types";
 import { garment, universe } from "@/universes/registry";
+import { newPet, petDef } from "@/pets";
 import { emptySave } from "@/persistence/save";
 import { defaultItem, remove, wear } from "@/wardrobe/rules";
 import { surprise } from "@/wardrobe/surprise";
 import type { GarmentDef } from "@/wardrobe/types";
 
 type Snapshot = { look: Character["look"]; outfit: Outfit };
-export type Panel = "wardrobe" | "creator" | "poses" | "rooms" | "outfits" | "gallery" | null;
+export type Panel = "wardrobe" | "pets" | "creator" | "poses" | "rooms" | "outfits" | "gallery" | null;
 export type SaveState = "idle" | "saving" | "saved" | "error";
 
 interface Game {
@@ -41,6 +42,10 @@ interface Game {
   /** Takes everything off. The pet stays. */
   startOver: () => void;
   toggleFavorite: (id: string) => void;
+  /** Brings a pet along, or sends it home. */
+  setPet: (id: string | null) => void;
+  editPet: (p: Partial<Omit<Pet, "id" | "name">>, group?: string) => void;
+  namePet: (name: string) => void;
   dye: (slot: Slot, zone: number, color: string) => void;
   setPattern: (slot: Slot, p: Pattern) => void;
   undo: () => void;
@@ -132,6 +137,17 @@ export const useGame = create<Game>((set, get) => {
       if (!on) set((g) => ({ save: { ...g.save, settings: { ...g.save.settings, recent: [id, ...g.save.settings.recent.filter((r) => r !== id)].slice(0, 40), updatedAt: now() } } }));
     },
     surpriseMe: (pool, theme) => change((s) => ({ ...s, outfit: surprise(pool, s.outfit, theme) })),
+    setPet: (id) => change((s) => {
+      const { pet, ...rest } = s.outfit; if (!id) return pet ? { ...s, outfit: rest } : s;
+      const d = petDef(id); if (!d) return s; // a new pet takes over the collar of the one before
+      return { ...s, outfit: { ...rest, pet: { ...newPet(d, get().save.settings.petNames[id]), ...(pet ? { charm: pet.charm, charmColor: pet.charmColor } : {}) } } };
+    }),
+    editPet: (p, group = "") => change((s) => (s.outfit.pet ? { ...s, outfit: { ...s.outfit, pet: { ...s.outfit.pet, ...p } } } : s), group && `pet:${group}`),
+    namePet: (name) => {
+      const c = doll(), { world } = get(), pet = c && world ? c.outfits[world]?.pet : undefined; if (!pet) return; const n = name.slice(0, 24);
+      change((s) => ({ ...s, outfit: { ...s.outfit, pet: { ...s.outfit.pet!, name: n } } }), "pet:name");
+      set((g) => ({ save: { ...g.save, settings: { ...g.save.settings, petNames: { ...g.save.settings.petNames, [pet.id]: n.trim() }, updatedAt: now() } } }));
+    },
     startOver: () => change((s) => (Object.keys(s.outfit).some((k) => k !== "pet") ? { ...s, outfit: s.outfit.pet ? { pet: s.outfit.pet } : {} } : s)),
     toggleFavorite: (id) => set((g) => { const f = g.save.settings.favorites; return { save: { ...g.save, settings: { ...g.save.settings, favorites: f.includes(id) ? f.filter((x) => x !== id) : [id, ...f], updatedAt: now() } } }; }),
     takeOff: (slot) => change((s) => (s.outfit[slot] ? { ...s, outfit: remove(s.outfit, slot) } : s)),
@@ -147,7 +163,7 @@ export const useGame = create<Game>((set, get) => {
       const id = uid(); set((g) => ({ save: { ...g.save, outfits: { ...g.save.outfits, [id]: { id, name: name.trim().slice(0, 60) || "My outfit", universe: world, outfit: c.outfits[world] ?? {}, thumb, updatedAt: now() } } } }));
       unlock("saveOutfit");
     },
-    wearOutfit: (id) => { const o = get().save.outfits[id]; if (o) change((s) => ({ ...s, outfit: o.outfit })); },
+    wearOutfit: (id) => { const o = get().save.outfits[id]; if (o) change((s) => ({ ...s, outfit: s.outfit.pet && !o.outfit.pet ? { ...o.outfit, pet: s.outfit.pet } : o.outfit })); },
     deleteOutfit: (id) => bury("outfits", id),
     addPhoto: (src, caption) => {
       const { world } = get(), id = uid(); if (!world) return;

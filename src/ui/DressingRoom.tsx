@@ -1,15 +1,16 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sound } from "@/audio/sound";
-import { useDoll, useGame, type Panel } from "@/state/game";
+import { useDoll, useGame, useOutfit, type Panel } from "@/state/game";
 import { universe } from "@/universes/registry";
 import type { Director, Frame } from "@/view/director";
 import { World, type Trouble } from "@/view/World";
 import { art, Dialog, Form, Gloss, Round } from "./bits";
 import { Creator, Gallery, Outfits, Poses, Rooms } from "./panels";
+import { Pets } from "./Pets";
 import { Wardrobe } from "./Wardrobe";
 
-const DOCK: { id: Exclude<Panel, null>; name: string }[] = [{ id: "wardrobe", name: "Wardrobe" }, { id: "creator", name: "Look" }, { id: "poses", name: "Pose" }, { id: "rooms", name: "Rooms" }, { id: "outfits", name: "Outfits" }, { id: "gallery", name: "Album" }];
+const DOCK: { id: Exclude<Panel, null>; name: string }[] = [{ id: "wardrobe", name: "Wardrobe" }, { id: "pets", name: "Pets" }, { id: "creator", name: "Look" }, { id: "poses", name: "Pose" }, { id: "rooms", name: "Rooms" }, { id: "outfits", name: "Outfits" }, { id: "gallery", name: "Album" }];
 
 function useWide() { const [w, set] = useState(true); useEffect(() => { const q = matchMedia("(min-width: 800px)"), f = () => set(q.matches); f(); q.addEventListener("change", f); return () => q.removeEventListener("change", f); }, []); return w; }
 
@@ -18,7 +19,8 @@ export function DressingRoom({ onLeave, onAccount, onSettings }: { onLeave: () =
   const past = useGame((g) => g.past.length), future = useGame((g) => g.future.length), { undo, redo, open, addPhoto, saveOutfit, setSettings } = useGame.getState();
   const director = useRef<Director | null>(null), wide = useWide(), [progress, setProgress] = useState(0), [ready, setReady] = useState(false), [error, setError] = useState<Trouble | null>(null), [attempt, setAttempt] = useState(0), [busy, setBusy] = useState(false), [retry, setRetry] = useState(0), [travel, setTravel] = useState<string | null>(null);
   const [dolls, setDolls] = useState(false), [making, setMaking] = useState(false), [snap, setSnap] = useState<string | null>(null), [flash, setFlash] = useState(false), [naming, setNaming] = useState<string | null>(null);
-  const frame = useMemo<Frame>(() => (wide ? { left: 0.07, right: panel ? 0.34 : 0.02, top: 0.03, bottom: 0.03 } : { left: 0, right: 0, top: 0.08, bottom: panel ? 0.5 : 0.12 }), [wide, panel]);
+  const pet = !!useOutfit().pet;
+  const frame = useMemo<Frame>(() => (wide ? { left: pet ? 0.13 : 0.07, right: panel ? 0.34 : 0.02, top: 0.03, bottom: 0.03 } : { left: 0, right: 0, top: 0.08, bottom: panel ? 0.5 : 0.12 }), [wide, panel, pet]);
   const creating = making || (ready && !doll);
 
   useEffect(() => { sound.playTune(world.music); return () => sound.playTune(null); }, [world]);
@@ -47,7 +49,7 @@ export function DressingRoom({ onLeave, onAccount, onSettings }: { onLeave: () =
       {panel && doll && (
         <aside className="frame panel" aria-label={DOCK.find((d) => d.id === panel)!.name}><div className="inner">
           <header><h2>{DOCK.find((d) => d.id === panel)!.name}</h2><Round icon="close" label="Close" onClick={() => open(null)} /></header>
-          {panel === "wardrobe" && <Wardrobe world={world} director={director} />}{panel === "creator" && <Creator world={world} director={director} />}{panel === "poses" && <Poses world={world} director={director} onPhoto={photo} />}
+          {panel === "wardrobe" && <Wardrobe world={world} director={director} />}{panel === "pets" && <Pets director={director} />}{panel === "creator" && <Creator world={world} director={director} />}{panel === "poses" && <Poses world={world} director={director} onPhoto={photo} />}
           {panel === "rooms" && <Rooms world={world} director={director} />}
           {panel === "outfits" && <Outfits world={world} onSave={() => setNaming(director.current?.photograph(300, 400, true) ?? "")} />}{panel === "gallery" && <Gallery onPhoto={photo} />}
         </div></aside>
