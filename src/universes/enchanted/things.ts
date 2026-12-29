@@ -25,7 +25,7 @@ export const THINGS: Thing[] = [
       id: `butterfly${i}`, name: "", at: [0, h, 0], scale: 1.25, lasts: 5, burst: { shape: "star", color: "#fff0b0", from: [0, 0, 0] }, onTap: () => sound.play("sparkle"),
       move: ({ part, root, home, t, since }) => {
         const k = since < 5 ? Math.sin(Math.min(1, since / 5) * Math.PI) : 0, w = t * (0.16 + 0.03 * (i % 4)) * (i % 2 ? 1 : -1) + a, rr = r * (1 - 0.45 * k);
-        const x = Math.sin(w) * rr, z = Math.cos(w) * rr * 0.62 - 0.72; root.position.set(home.x + x, home.y + 0.10 * Math.sin(t * 0.9 + i * 2) + 0.28 * k + 0.02 * Math.sin(t * 9 + i), home.z + z);
+        const x = Math.sin(w) * rr, z = Math.cos(w) * rr * 0.55 - 1.05; root.position.set(home.x + x, home.y + 0.10 * Math.sin(t * 0.9 + i * 2) + 0.28 * k + 0.02 * Math.sin(t * 9 + i), home.z + z);
         root.rotation.set(-0.35 - 0.3 * k, w + (i % 2 ? Math.PI / 2 : -Math.PI / 2), 0.15 * Math.sin(t + i)); const f = 0.55 + 0.75 * Math.sin(t * (9 + 5 * k) + i * 1.7); part("wingL").rotation.z = f; part("wingR").rotation.z = -f;
       },
     };
