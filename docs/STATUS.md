@@ -3,19 +3,20 @@
 Last checked 29 December 2026.
 
 ## Works and is tested
-- World selection, four playable worlds, themed loading screens. Every world has a large card that leans towards the pointer; the two unbuilt ones react to a tap and say they cannot be entered
+- World selection, five playable worlds, themed loading screens. Every world has a large card that leans towards the pointer; the unbuilt one reacts to a tap and says it cannot be entered
 - Making, renaming, switching and deleting dolls; skin, face, eyes, make-up, hair, body shape, height, fairy ears, face paint
-- **535 things to wear: 510 garments and accessories and 25 hairstyles.** 225 of them belong to the twenty story collections, which hang in every world; none of those is a recolour of another. By drawer: dresses 63, bottoms 42, tops 34, outerwear 42, shoes 42, accessories 116, jewellery 75, bags 35, magic 23, creature 13, glasses 13, piercings 12
+- **636 things to wear: 606 garments and accessories and 30 hairstyles.** 225 of them belong to the twenty story collections, which hang in every world; none of those is a recolour of another. By drawer: dresses 71, bottoms 50, tops 42, outerwear 47, shoes 48, accessories 137, jewellery 89, bags 41, magic 27, creature 28, glasses 13, piercings 12
 - The wardrobe has a drawer for everything, search, collection storybooks, colour dots, hearts, a list of what was worn lately, a surprise outfit button and a start over button
 - 25 pets that stand beside the doll, with names, dyeable coats, 8 things to wear, idle movement that can be switched off, and a cuddle. The pet is saved as part of the outfit
 - Several piercings can be worn together, layering rules, recolouring, 10 fabric patterns, undo and redo
 - Turn, zoom, 21 poses, 15 expressions, twirl, runway walk, transformation
-- 28 places, each with its own set and at least two lights (57 lights in all). Enchanted Kingdom: Royal ballroom, Rose garden, Fairy forest, Swan theatre, Princess tower, Underwater palace, Winter village, Magical library, Ballet studio. Fashion District: Style loft, Mega mall, Rooftop party, Design studio, Roller arcade, 2004 bedroom. Glamour World: Dream bedroom, Walk-in closet, Pool terrace, Premiere night, Paris street, Sunny beach, Hollywood dressing room. Monster Academy: Coffin locker hall, Potions lab, Crypt dorm, Graveyard courtyard, Creepy café, Full moon ball. The game remembers the room and the light
-- Things in the room that answer when touched: kitten, music box, harp and butterflies; puppy, boombox, gumball machine, disco ball and lava lamp; bluebird, singing toadstools, swan and rocking horse; photo booth, fireworks, sewing machine and jukebox; in Glamour World a poodle, a cat, a flamingo and eleven toys; in Monster Academy twenty more, among them a baby bat, a slime, a haunted locker, a cauldron, a snapping plant and a coffin jukebox
+- 34 places, each with its own set and at least two lights (69 lights in all). Enchanted Kingdom: Royal ballroom, Rose garden, Fairy forest, Swan theatre, Princess tower, Underwater palace, Winter village, Magical library, Ballet studio. Fashion District: Style loft, Mega mall, Rooftop party, Design studio, Roller arcade, 2004 bedroom. Glamour World: Dream bedroom, Walk-in closet, Pool terrace, Premiere night, Paris street, Sunny beach, Hollywood dressing room. Monster Academy: Coffin locker hall, Potions lab, Crypt dorm, Graveyard courtyard, Creepy café, Full moon ball. Ocean Kingdom: Castle gates, Clam shell bedroom, Sunken ship, Glowing deep, Coral concert, Mermaid cove. The game remembers the room and the light
+- Things in the room that answer when touched: kitten, music box, harp and butterflies; puppy, boombox, gumball machine, disco ball and lava lamp; bluebird, singing toadstools, swan and rocking horse; photo booth, fireworks, sewing machine and jukebox; in Glamour World a poodle, a cat, a flamingo and eleven toys; in Monster Academy twenty more, among them a baby bat, a slime, a haunted locker, a cauldron, a snapping plant and a coffin jukebox; in Ocean Kingdom eighteen, among them a baby dolphin, a pufferfish, a baby octopus, a clam choir, a treasure chest and a crab with maracas
 - Glamour World: 78 pieces in 6 collections (2 unlock), 3 hairstyles of its own
 - Monster Academy: 85 pieces in 7 collections (Phantom Prom unlocks with the first photo), 5 hairstyles, 6 starting dolls. Horns or ears, a tail, fangs and face markings each have a place of their own, so they can be worn together and with everything else
-- 25 hairstyles, 12 one-tap make-up looks, two-tone eyeshadow, highlighter, coloured lashes, 8 kinds of face paint, two different eyes
-- Every world prints its own pattern on its menus and buttons: quilted satin, tartan, polka dots, cobwebs with bats and moons
+- Ocean Kingdom: 96 pieces in 7 collections (Moon Tide unlocks with the first saved outfit), 5 hairstyles, 6 starting dolls. Six mermaid tails take the place of her legs, and shoes and stockings wait underneath
+- 30 hairstyles, 12 one-tap make-up looks, two-tone eyeshadow, highlighter, coloured lashes, 8 kinds of face paint, two different eyes
+- Every world prints its own pattern on its menus and buttons: quilted satin, tartan, polka dots, cobwebs with bats and moons, fish scales with shells and pearls
 - Blinking, breathing, gaze, moving hair and skirts
 - Saved outfits, photo album, collections that unlock
 - Saving in the browser; progress kept apart per world
@@ -36,6 +37,7 @@ Last checked 29 December 2026.
 - Mirrors in the closet, the ballet studio and the Hollywood dressing room are painted glass and do not reflect the doll
 - Seven of the eight newest places borrow their playthings from other rooms, and the Underwater palace has none yet
 - Pets stand beside the doll; they do not walk with the doll on the runway or sit in the doll's arms
+- A mermaid tail stands on its fin: she sways and poses in it, but the walk and the runway still use her steps, so the tail stays quite straight
 - Snake locks are hair in the shape of small snakes; they sway but do not move by themselves
 - Horns and animal ears sit at fixed places on the head, so very big hairstyles and hats can cover them, and tails can pass through wide skirts
 

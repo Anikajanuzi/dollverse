@@ -2,7 +2,7 @@
 type Fx = "tap" | "dress" | "sparkle" | "whoosh" | "shutter" | "unlock" | "undo" | "enter";
 type Tune = { bpm: number; steps: number; melody: (number | null)[]; bass: number[]; chords: number[][]; lead: OscillatorType; drums: boolean };
 
-export type TuneName = "waltz" | "bounce" | "shimmer" | "creep";
+export type TuneName = "waltz" | "bounce" | "shimmer" | "creep" | "tide";
 
 const N = null;
 /** Notes are semitones from A4. All tunes were written for this game. */
@@ -26,6 +26,12 @@ const TUNES: Record<TuneName, Tune> = {
     bpm: 196, steps: 4, lead: "triangle", drums: true,
     melody: [0, N, 3, N, 2, 3, N, N, 0, N, -1, N, 0, N, N, N, 0, N, 3, N, 5, 6, N, 5, 3, N, 2, N, -1, N, N, N, 8, N, 7, N, 5, N, 3, N, 5, N, 3, N, 2, N, 0, N, -1, N, 2, N, 5, N, 4, 5, 3, 2, N, -1, 0, N, N, N],
     bass: [-24, -24, -24, -17, -24, -24, -19, -17, -16, -16, -19, -19, -17, -17, -24, -24], chords: [[-9, -5, 0], [-9, -5, 0], [-9, -5, 0], [-10, -5, -1], [-9, -5, 0], [-9, -6, 0], [-7, -4, 0], [-10, -5, -1], [-9, -4, 0], [-9, -4, 0], [-7, -4, 0], [-7, -4, 0], [-10, -7, -1], [-10, -7, -1], [-9, -5, 0], [-9, -5, 0]],
+  },
+  tide: {
+    bpm: 152, steps: 3, lead: "sine", drums: false,
+    melody: [N, 5, 9, 12, N, 9, 14, N, 12, 9, N, 5, 7, N, 10, 14, N, 10, 12, N, N, 9, N, N, N, 5, 9, 12, N, 17, 16, N, 14, 12, N, 9, 10, N, 14, 12, N, 7, 9, N, 7, 5, N, N, 2, N, 5, 9, N, 5, 10, N, 9, 5, N, 2, 0, N, 4, 7, N, 10, 9, N, N, 12, N, N, 14, N, 12, 10, N, 9, 7, N, 5, 4, N, 0, 5, N, 9, 12, N, 9, 5, N, N, N, N, N],
+    bass: [-16, -12, -19, -16, -14, -21, -16, -12, -16, -12, -9, -16, -14, -21, -16, -16, -19, -19, -23, -23, -21, -21, -16, -12, -23, -14, -21, -21, -16, -12, -16, -16],
+    chords: [[-7, -3, 0], [-7, -3, 0], [-7, -3, 2], [-7, -3, 0], [-7, -2, 2], [-9, -5, -2], [-7, -3, 0], [-7, -3, 0], [-7, -3, 0], [-7, -3, 0], [-3, 0, 5], [-7, -3, 0], [-7, -2, 2], [-9, -5, -2], [-7, -3, 0], [-7, -3, 0], [-7, -3, 2], [-7, -3, 2], [-7, -2, 2], [-7, -2, 2], [-9, -5, 0], [-9, -5, -2], [-7, -3, 0], [-7, -3, 0], [-7, -2, 2], [-7, -2, 2], [-9, -5, -2], [-9, -5, -2], [-7, -3, 0], [-7, -3, 0], [-7, -3, 0], [-7, -3, 0]],
   },
 };
 const hz = (n: number) => 440 * 2 ** (n / 12);
@@ -78,8 +84,8 @@ class Sound {
   }
   /** Plays a run of notes, in semitones from A4, like a chime. */
   chime(ns: number[], gap: number, vol: number) { if (!this.ctx || this.ctx.state !== "running") return; const t = this.ctx.currentTime; ns.forEach((n, i) => { this.note(hz(n), t + i * gap, 1.3, vol, "sine", this.fx!); this.note(hz(n + 12), t + i * gap, 0.5, vol * 0.3, "triangle", this.fx!); }); }
-  /** Two small animals, synthesised. */
-  voice(k: "meow" | "woof" | "squeak" | "caw" | "boo") {
+  /** Animals and other small voices, synthesised. */
+  voice(k: "meow" | "woof" | "squeak" | "caw" | "boo" | "dolphin" | "conch" | "puff" | "maracas" | "choir") {
     if (!this.ctx || this.ctx.state !== "running") return; const c = this.ctx, t = c.currentTime;
     const cry = (at: number, dur: number, path: [number, number, number], vol: number) => {
       const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = "sawtooth"; f.type = "bandpass"; f.Q.value = 2.2;
@@ -90,6 +96,11 @@ class Sound {
     if (k === "squeak") for (const d of [0, 0.13, 0.24]) cry(t + d, 0.09, [1500, 2300, 1700], 0.16);
     else if (k === "caw") for (const d of [0, 0.3]) { cry(t + d, 0.24, [560, 640, 380], 0.34); this.noise(t + d, 0.18, 0.08, 1500, this.fx!, 900); }
     else if (k === "boo") cry(t, 0.95, [330, 520, 240], 0.3);
+    else if (k === "dolphin") { for (let i = 0; i < 7; i++) this.noise(t + i * 0.045, 0.02, 0.16, 5200, this.fx!); for (const [d, a, b, e] of [[0.36, 1500, 2900, 2100], [0.62, 1800, 3300, 1500]] as const) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(a, t + d); o.frequency.exponentialRampToValueAtTime(b, t + d + 0.10); o.frequency.exponentialRampToValueAtTime(e, t + d + 0.22); g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.10, t + d + 0.03); g.gain.exponentialRampToValueAtTime(0.0004, t + d + 0.24); o.connect(g).connect(this.fx!); o.start(t + d); o.stop(t + d + 0.26); } }
+    else if (k === "conch") for (const [d, l, n] of [[0, 1.3, -17], [1.35, 1.9, -12]] as const) { cry(t + d, l, [hz(n) * 0.94, hz(n), hz(n) * 0.98], 0.42); this.note(hz(n), t + d, l, 0.16, "triangle", this.fx!); }
+    else if (k === "puff") { this.noise(t, 0.35, 0.22, 500, this.fx!, 2400); this.note(260, t, 0.35, 0.16, "sine", this.fx!, 760); this.note(760, t + 2.9, 0.8, 0.12, "sine", this.fx!, 220); }
+    else if (k === "maracas") for (let i = 0; i < 20; i++) { this.noise(t + i * 0.3, 0.05, 0.20, 6500, this.fx!); if (i % 2) this.noise(t + i * 0.3 + 0.15, 0.04, 0.12, 7500, this.fx!); if (i % 4 === 0) this.note(hz([3, 7, 10, 7, 3][i / 4]), t + i * 0.3, 0.6, 0.10, "triangle", this.fx!); }
+    else if (k === "choir") for (let i = 0; i < 6; i++) for (const n of [[-9, -5, 3], [-4, 0, 3], [-2, 2, 5], [-9, -5, 3], [-4, 0, 8], [-9, -2, 7]][i]) { this.note(hz(n), t + i * 0.88, 1.05, 0.07, "sine", this.fx!); this.note(hz(n) * 1.004, t + i * 0.88, 1.0, 0.05, "triangle", this.fx!); }
     else if (k === "meow") { cry(t, 0.42, [620, 880, 560], 0.32); } else for (const d of [0, 0.2]) { cry(t + d, 0.13, [420, 520, 210], 0.5); this.noise(t + d, 0.07, 0.12, 900, this.fx!, 400); }
   }
   /** Four bars of a dance beat. */
