@@ -6,7 +6,7 @@ import type { Pattern } from "@/core/types";
 import { EXPRESSIONS, POSES } from "@/engine/poses";
 import { useDoll, useGame, useOutfit } from "@/state/game";
 import { collection, garment, homeOf, wardrobeOf } from "@/universes/registry";
-import type { Universe } from "@/universes/types";
+import { placeOf, type Universe } from "@/universes/types";
 import type { DirectorRef } from "@/view/World";
 import { CATEGORIES, type Category } from "@/wardrobe/types";
 import { art, Gloss, Round, Slider, Swatches, Tabs } from "./bits";
@@ -106,7 +106,7 @@ export function Creator({ world, director }: { world: Universe; director: Direct
 }
 
 export function Poses({ world, director, onPhoto }: { world: Universe; director: DirectorRef; onPhoto: () => void }) {
-  const doll = useDoll(), backdrop = useGame((g) => g.save.progress[world.id]?.backdrop) ?? world.backdrops[0].id, { setPose, setExpression, setBackdrop } = useGame.getState();
+  const doll = useDoll(), { setPose, setExpression } = useGame.getState();
   if (!doll) return null;
   const perform = (k: "twirl" | "walk" | "transform") => { const d = director.current; if (!d) return; d.zoom = 0; sound.play(k === "transform" ? "enter" : "whoosh"); d.doll?.animator.perform(k); };
   return (
@@ -114,8 +114,19 @@ export function Poses({ world, director, onPhoto }: { world: Universe; director:
       <div className="acts"><Gloss icon="twirl" onClick={() => perform("twirl")}>Twirl</Gloss><Gloss icon="walk" onClick={() => perform("walk")}>Runway</Gloss><Gloss icon="magic" onClick={() => perform("transform")}>Transform</Gloss><Gloss icon="camera" tone="alt" onClick={onPhoto}>Photo</Gloss></div>
       <h3>Pose</h3><div className="fabrics">{world.poses.map((p) => <button type="button" key={p} aria-pressed={doll.pose === p} onClick={() => { sound.play("tap"); setPose(p); }}>{POSES[p].name}</button>)}</div>
       <h3>Expression</h3><div className="fabrics">{Object.entries(EXPRESSIONS).map(([id, e]) => <button type="button" key={id} aria-pressed={doll.expression === id} onClick={() => { sound.play("tap"); setExpression(id); }}>{e.name}</button>)}</div>
-      <h3>In this room</h3><div className="fabrics">{world.things.filter((q) => q.name).map((q) => <button type="button" key={q.id} onClick={() => { const d = director.current; if (d) { d.zoom = 0; d.touch(q.id); } }}>{q.name}</button>)}</div>
-      <h3>Backdrop</h3><ul className="views">{world.backdrops.map((b) => <li key={b.id}><button type="button" aria-pressed={backdrop === b.id} onClick={() => { sound.play("whoosh"); setBackdrop(b.id); }}><img src={art(`mood-${world.id}-${b.id}`)} alt="" /><span>{b.name}</span></button></li>)}</ul>
+    </div>
+  );
+}
+
+export function Rooms({ world, director }: { world: Universe; director: DirectorRef }) {
+  const { room, backdrop } = placeOf(world, useGame((g) => g.save.progress[world.id]?.backdrop)), { setBackdrop } = useGame.getState();
+  const toys = room.things.filter((q) => q.name);
+  return (
+    <div className="scroll">
+      <h3>Where to?</h3>
+      <ul className="views doors">{world.rooms.map((r) => <li key={r.id}><button type="button" aria-pressed={r === room} onClick={() => { if (r === room) return; sound.play("enter"); setBackdrop(r.backdrops[0].id); }}><img src={art(`mood-${world.id}-${r.backdrops[0].id}`)} alt="" /><span>{r.name}</span></button></li>)}</ul>
+      {room.backdrops.length > 1 && <><h3>Light and weather</h3><div className="fabrics" role="group" aria-label="Light and weather">{room.backdrops.map((b) => <button type="button" key={b.id} aria-pressed={b === backdrop} onClick={() => { sound.play("whoosh"); setBackdrop(b.id); }}>{b.name}</button>)}</div></>}
+      {toys.length > 0 && <><h3>Play in this room</h3><div className="fabrics">{toys.map((q) => <button type="button" key={q.id} onClick={() => { const d = director.current; if (d) { d.zoom = 0; d.touch(q.id); } }}>{q.name}</button>)}</div></>}
     </div>
   );
 }

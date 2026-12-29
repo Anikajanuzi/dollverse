@@ -12,7 +12,7 @@ export function WorldSelect({ onEnter, onAccount, onSettings }: { onEnter: (id: 
   const [aim, setAim] = useState(save.lastUniverse ?? UNIVERSES[0].id), star = UNIVERSES.find((u) => u.id === aim) ?? UNIVERSES[0];
   return (
     <main className="select">
-      {UNIVERSES.map((u) => <div key={u.id} className="skyline" data-on={u.id === star.id} style={{ backgroundImage: `url(${art(`mood-${u.id}-${u.backdrops[0].id}`)})` }} aria-hidden="true" />)}
+      {UNIVERSES.map((u) => <div key={u.id} className="skyline" data-on={u.id === star.id} style={{ backgroundImage: `url(${art(`mood-${u.id}-${u.rooms[0].backdrops[0].id}`)})` }} aria-hidden="true" />)}
       <Dust />
       <div className="corner"><Round icon={muted ? "mute" : "sound"} label={muted ? "Turn sound on" : "Mute sound"} onClick={() => setSettings({ muted: !muted })} /><Round icon="view" label="Settings" onClick={onSettings} /><Round icon="account" label={email ? "Your account" : "Sign in"} onClick={onAccount} /></div>
       <h1 className="logo"><span data-text="Dollverse">Dollverse</span><small>Which story are you in tonight?</small></h1>

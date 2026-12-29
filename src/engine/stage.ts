@@ -12,8 +12,11 @@ export interface Mood {
   particles: "fireflies" | "snow" | "petals" | "confetti" | "stars" | "bubbles"; particleColor: string;
   env: number; stars: number; moon: number;
 }
-export interface FloorSpec { a: string; b: string; line: string; pattern: "medallion" | "checker"; gloss: number; radius: number; dais: number; daisColor: string }
+export interface FloorSpec { a: string; b: string; line: string; pattern: (typeof FLOORS)[number]; gloss: number; radius: number; dais: number; daisColor: string;
+  /** How bright the floor's own colour is; matte floors such as grass need more. */ light?: number;
+  /** What is drawn on the dais. */ mark?: (typeof MARKS)[number] }
 
+const FLOORS = ["medallion", "checker", "planks", "grass", "paving", "terrazzo"] as const, MARKS = ["star", "rings", "boards", "moss"] as const;
 const FLOOR_Y = -0.14;
 const NOISE = /* glsl */ `
 float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -118,9 +121,9 @@ export class Stage {
   private makeFloor(f: FloorSpec) {
     const m = new THREE.ShaderMaterial({
       uniforms: { ...this.u, uA: { value: new THREE.Color(f.a) }, uB: { value: new THREE.Color(f.b) }, uL: { value: new THREE.Color(f.line) }, uTint: { value: new THREE.Color() }, uLevel: { value: 1 }, uGloss: { value: f.gloss }, uR: { value: f.radius },
-        uMirror: { value: null as THREE.Texture | null }, uMirrorM: { value: new THREE.Matrix4() }, uHas: { value: 0 }, uPat: { value: f.pattern === "medallion" ? 0 : 1 } },
+        uMirror: { value: null as THREE.Texture | null }, uMirrorM: { value: new THREE.Matrix4() }, uHas: { value: 0 }, uPat: { value: FLOORS.indexOf(f.pattern) }, uOwn: { value: f.light ?? 1 } },
       vertexShader: "varying vec3 w; varying vec4 mv; uniform mat4 uMirrorM; void main(){ vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; mv = uMirrorM * p; gl_Position = projectionMatrix * viewMatrix * p; }",
-      fragmentShader: /* glsl */ `${NOISE} varying vec3 w; varying vec4 mv; uniform vec3 uA, uB, uL, uTint; uniform float uLevel, uGloss, uR, uHas; uniform int uPat; uniform sampler2D uMirror;
+      fragmentShader: /* glsl */ `${NOISE} varying vec3 w; varying vec4 mv; uniform vec3 uA, uB, uL, uTint; uniform float uLevel, uGloss, uR, uHas, uOwn; uniform int uPat; uniform sampler2D uMirror;
         float ln(float d, float t){ float a = fwidth(d) * 1.2; return 1. - smoothstep(t - a, t + a, abs(d)); }
         void main(){ vec2 p = w.xz; float r = length(p), a = atan(p.x, p.y); if (r > uR + .05 && p.y < 1.) discard;
           float vein = pow(1. - abs(fbm(p * 1.4 + fbm(p * 2.3)) * 2. - 1.), 9.);
@@ -129,11 +132,16 @@ export class Stage {
             float k = floor((a / 6.28318 + 1.) * 24.), ring = floor(r / .72); float chk = mod(k + ring, 2.); c = mix(uA, uB, chk);
             float petal = abs(sin(a * 8.)) * .26 + 2.35; gold = max(ln(r - petal, .012), max(ln(r - 2.75, .016), max(ln(r - 3.9, .014), ln(r - 2.02, .02))));
             gold = max(gold, ln(fract((a / 6.28318 + 1.) * 24.) - .0, .0) ); c = mix(c, uA * 1.05, smoothstep(petal + .01, petal - .01, r) * .8);
+          } else if (uPat == 2) { float b = floor(p.x / .17), o = h2(vec2(b, 3.)) * 3., e = floor((p.y + o) / 1.7), k = h2(vec2(b, e)); float grain = n2(vec2(p.x * 46. + k * 40., p.y * 2.2 + k * 9.));
+            c = mix(uA, uB, k * .75 + .25 * grain) * (.88 + .2 * grain); gold = max(ln(abs(fract(p.x / .17) - .5) - .5, .012), ln(abs(fract((p.y + o) / 1.7) - .5) - .5, .0015)); vein = 0.;
+          } else if (uPat == 3) { float big = fbm(p * .9), fine = n2(p * 60.) * .5 + n2(p * 26.) * .5; c = mix(uB, uA, clamp(big * .7 + fine * .55, 0., 1.)); c *= .8 + .35 * fine; float fl = h2(floor(p * 7.)); vec2 fo = fract(p * 7.) - .5; c = mix(c, uL, step(.93, fl) * smoothstep(.13, .09, length(fo + (vec2(h2(floor(p * 7.) + 2.), h2(floor(p * 7.) + 5.)) - .5) * .5))); vein = 0.;
+          } else if (uPat == 4) { float row = floor(p.y / .42); vec2 g = vec2(p.x / .58 + .5 * mod(row, 2.), p.y / .42); vec2 q = abs(fract(g) - .5); float k = h2(floor(g) + 1.7); c = mix(uA, uB, k * .8) * (.86 + .22 * fbm(p * 6.)); gold = max(smoothstep(.465, .485, q.x), smoothstep(.45, .475, q.y)); vein = 0.;
+          } else if (uPat == 5) { c = uA; for (int i = 0; i < 3; i++) { float s = 9. + 7. * float(i); vec2 g = p * s + float(i) * 3.3, id = floor(g); float k = h2(id + float(i)); vec2 o = vec2(h2(id + 1.3), h2(id + 4.1)) - .5; float d = length((fract(g) - .5 - o * .5) * vec2(1., .7 + k)); c = mix(c, k > .66 ? uB : (k > .33 ? uL : uA * .8), smoothstep(.22, .17, d) * step(.45, h2(id + 8.))); } gold = max(ln(abs(fract(p.x / 1.9 + .5) - .5) - .5, .003), ln(abs(fract(p.y / 1.9 + .5) - .5) - .5, .003)); vein *= .3;
           } else { vec2 g = p / .62; float chk = mod(floor(g.x + .5) + floor(g.y + .5), 2.); c = mix(uA, uB, chk); gold = max(ln(abs(fract(g.x + .5) - .5) - .5, .008), ln(abs(fract(g.y + .5) - .5) - .5, .008)); }
           c = mix(c, c * .72, vein * .55); c = mix(c, uL, gold * .85);
           float ao = mix(.38, 1., smoothstep(1.80, 2.35, r)) * mix(1., .42, smoothstep(uR * .72, uR, r));
           float pool = exp(-r * r * .055);
-          vec3 lit = c * uTint * uLevel * ao * (.10 + .24 * pool);
+          vec3 lit = c * uTint * uLevel * uOwn * ao * (.10 + .24 * pool);
           vec3 V = normalize(cameraPosition - w); float fr = .10 + .90 * pow(1. - max(V.y, 0.), 4.);
           if (uHas > .5) { vec2 uv = mv.xy / mv.w; vec3 s = vec3(0.); float bl = .0022 + .010 * smoothstep(1.8, 6., r) ; vec2 j = (vec2(n2(p * 34.), n2(p * 34. + 9.)) - .5) * .004;
             for (int i = 0; i < 9; i++) { float t = float(i) * 2.4; s += texture2D(uMirror, uv + j + vec2(cos(t), sin(t)) * bl * sqrt(float(i) / 9.) * vec2(1., 2.4)).rgb; }
@@ -148,11 +156,14 @@ export class Stage {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0, envMapIntensity: 0.5 });
     const c = new THREE.Color(f.daisColor), l = new THREE.Color(f.line);
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { dC: { value: c }, dL: { value: l } });
+      Object.assign(s.uniforms, { dC: { value: c }, dL: { value: l }, dM: { value: MARKS.indexOf(f.mark ?? "star") } });
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 dP;").replace("#include <begin_vertex>", "#include <begin_vertex>\ndP = position.xy;");
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec2 dP; uniform vec3 dC, dL; ${NOISE}`).replace("#include <color_fragment>", /* glsl */ `
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec2 dP; uniform vec3 dC, dL; uniform int dM; ${NOISE}`).replace("#include <color_fragment>", /* glsl */ `
         { float r = length(dP), a = atan(dP.x, dP.y); float w = fwidth(r) * 1.2; vec3 c = dC * (1. - .16 * pow(1. - abs(fbm(dP * 2.2 + fbm(dP * 3.)) * 2. - 1.), 8.));
           float star = .62 + .34 * pow(abs(cos(a * 4.)), 6.); float g = 0.; g = max(g, 1. - smoothstep(.007, .007 + w, abs(r - star))); g = max(g, 1. - smoothstep(.006, .006 + w, abs(r - 1.22))); g = max(g, 1. - smoothstep(.010, .010 + w, abs(r - 1.36)));
+          if (dM == 1) { star = .8; g = max(1. - smoothstep(.006, .006 + w, abs(r - 1.22)), 1. - smoothstep(.012, .012 + w, abs(r - 1.36))); g = max(g, 1. - smoothstep(.006, .006 + w, abs(r - .8))); }
+          if (dM == 2) { float b = floor(dP.x / .15), k = h2(vec2(b, 5.)), gr = n2(vec2(dP.x * 50. + k * 30., dP.y * 2.4 + k * 8.)); c = dC * (.80 + .16 * k + .16 * gr); g = smoothstep(.47, .49, abs(fract(dP.x / .15) - .5)) * .8; star = 0.; g = max(g, 1. - smoothstep(.012, .012 + w, abs(r - 1.42))); }
+          if (dM == 3) { float m = fbm(dP * 3.), n = n2(dP * 48.); c = dC * (.62 + .5 * m + .26 * n); g = step(.95, h2(floor(dP * 9.))) * smoothstep(.16, .1, length(fract(dP * 9.) - .5)); star = 0.; }
           c = mix(c, c * vec3(.94, .80, .93), smoothstep(star + w, star - w, r) * .6); c = mix(c, dL, g * .9); diffuseColor.rgb *= c; }`);
     };
     const o = new THREE.Mesh(new THREE.CircleGeometry(f.dais, 96), m); o.rotation.x = -Math.PI / 2; o.position.y = 0.002; o.receiveShadow = true; return o;

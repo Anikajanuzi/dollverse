@@ -9,6 +9,7 @@ import { Doll } from "@/engine/doll";
 import { Post } from "@/engine/post";
 import { Stage } from "@/engine/stage";
 import { universe } from "@/universes/registry";
+import { placeOf } from "@/universes/types";
 
 export interface Shot { touch?: string[]; after?: number; look?: LookPatch; outfit?: Outfit; pose?: string; expression?: string; style?: Record<string, number>; yaw?: number; at?: [number, number, number]; dist?: number; fov?: number; w: number; h: number; hideDoll?: boolean; bg?: string | null; settle?: number; look2?: [number, number]; set?: string; mood?: string; cam?: [number, number, number] }
 
@@ -46,9 +47,9 @@ export default function Lab() {
           doll.root.children.forEach((c) => { c.visible = !s.hideDoll || worn.has(c.name) || c.type === "Bone"; });
           if (s.cam) { cam.position.set(...s.cam); cam.lookAt(...at); }
           if (s.set) {
-            const un = universe(s.set);
+            const { room: un, backdrop: m } = placeOf(universe(s.set), s.mood);
             if (!stage || stageOf !== un.id) { stage?.root.removeFromParent(); stage = new Stage(un.set.file, un.set.floor); un.set.dress?.(stage); scene.add(stage.root); stageOf = un.id; }
-            const m = un.backdrops.find((q) => q.id === s.mood) ?? un.backdrops[0]; stage.setMood(m.mood); await stage.loaded; await Promise.resolve(); stage.root.visible = true; for (const l of [key, rim, rim2, fill]) l.visible = false;
+            stage.setMood(m.mood); await stage.loaded; await Promise.resolve(); stage.root.visible = true; for (const l of [key, rim, rim2, fill]) l.visible = false;
             stage.applyEnvironment(r, scene);
             if (thingsOf !== un.id) { things?.dispose(); things = new Things(un.set.file, un.things, false); scene.add(things.root); thingsOf = un.id; }
             await things!.loaded; things!.setNarrow(s.w / s.h < 0.8); things!.setPixels(s.h); things!.update(3, 0.02); for (const id of s.touch ?? []) things!.touch(id); for (let q = 0; q < (s.after ?? 0.8) * 50; q++) things!.update(3 + q / 50, 0.02); stage.update(clock, s.h); post.set(m.grade); post.setSize(s.w, s.h, 1); scene.background = null;

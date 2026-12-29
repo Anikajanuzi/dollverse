@@ -5,7 +5,19 @@ import type { FloorSpec, Mood, Stage } from "@/engine/stage";
 import type { Thing } from "@/engine/things";
 import type { Collection, GarmentDef } from "@/wardrobe/types";
 
+/** One light a room can be seen in. Its id is what a save remembers, so it must be unique within the world. */
 export interface Backdrop { id: string; name: string; mood: Mood; grade: Grade }
+
+/** A place the doll can be dressed in: its own 3D set, floor and playthings, seen in one or more lights. */
+export interface Room {
+  id: string;
+  name: string;
+  /** The model file is fetched only when the player walks in. */
+  set: { file: string; floor: FloorSpec; dress?: (s: Stage) => void };
+  /** Things in the room that answer when touched. */
+  things: Thing[];
+  backdrops: Backdrop[];
+}
 
 export interface Starter { name: string; look: LookPatch; outfit: Outfit; pose: string; expression: string }
 
@@ -20,10 +32,8 @@ export interface Universe {
   artStyle: Record<string, number>;
   /** CSS custom properties applied to the interface, and the lettering of its titles. */
   theme: Record<`--${string}`, string>;
-  set: { file: string; floor: FloorSpec; dress?: (s: Stage) => void };
-  /** Things in the room that answer when touched. */
-  things: Thing[];
-  backdrops: Backdrop[];
+  /** The first room is where a new player starts. */
+  rooms: Room[];
   collections: Collection[];
   garments: GarmentDef[];
   hairStyles: string[];
@@ -38,5 +48,11 @@ export interface Universe {
 
 /** Worlds that are designed but not built. They are shown as sealed, never as playable. */
 export interface UpcomingUniverse { id: string; name: string; tagline: string; colors: [string, string, string]; motif: "heels" | "bat" | "shell" | "planet" }
+
+/** Where a saved backdrop is: the room and the light. Unknown ids lead to the world's first room. */
+export function placeOf(u: Universe, backdrop: string | undefined): { room: Room; backdrop: Backdrop } {
+  for (const room of u.rooms) for (const b of room.backdrops) if (b.id === backdrop) return { room, backdrop: b };
+  return { room: u.rooms[0], backdrop: u.rooms[0].backdrops[0] };
+}
 
 export type { Look };

@@ -6,7 +6,7 @@ import { emptySave } from "@/persistence/save";
 import { defaultItem, remove, wear } from "@/wardrobe/rules";
 
 type Snapshot = { look: Character["look"]; outfit: Outfit };
-export type Panel = "wardrobe" | "creator" | "poses" | "outfits" | "gallery" | null;
+export type Panel = "wardrobe" | "creator" | "poses" | "rooms" | "outfits" | "gallery" | null;
 export type SaveState = "idle" | "saving" | "saved" | "error";
 
 interface Game {

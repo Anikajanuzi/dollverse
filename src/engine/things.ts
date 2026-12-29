@@ -4,10 +4,12 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { BASE } from "./assets";
 
 /** What a thing gets to work with each frame. `since` is seconds since it was last touched, Infinity before that. */
-export interface Act { part: (name: string) => THREE.Object3D; root: THREE.Object3D; home: THREE.Vector3; t: number; dt: number; since: number; count: number; calm: boolean; light: (level: number, turn: number) => void }
+export interface Act { part: (name: string) => THREE.Object3D; root: THREE.Object3D; home: THREE.Vector3; t: number; dt: number; since: number; count: number; calm: boolean; light: (level: number, turn: number) => void; spark: (from: [number, number, number], shape: "heart" | "star" | "note", color: string) => void }
 /** One thing in a room that answers when touched. A world lists its own; the engine knows none of them. */
 export interface Thing {
   id: string;
+  /** The model file it lives in, when it visits from another room: `<from>-things.glb`. */
+  from?: string;
   /** What the player is told it does. */
   name: string;
   at: [number, number, number]; yaw?: number; scale?: number;
@@ -41,7 +43,8 @@ export class Things {
   }
 
   private async load(file: string) {
-    const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${BASE}/sets/${file}-things.glb`);
+    const files = [...new Set(this.defs.map((d) => d.from ?? file))], loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const scenes = new Map(await Promise.all(files.map(async (f) => [f, (await loader.loadAsync(`${BASE}/sets/${f}-things.glb`)).scene] as const)));
     if (this.dead) return;
     const std = (o: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial({ vertexColors: true, ...o });
     const mats: Record<string, THREE.Material> = {
@@ -55,7 +58,7 @@ export class Things {
     };
     (mats.glow as THREE.MeshBasicMaterial).color.setScalar(1.5);
     for (const def of this.defs) {
-      const root = g.scene.getObjectByName(def.id) as THREE.Group | undefined; if (!root) { console.error("missing thing", def.id); continue; }
+      const root = scenes.get(def.from ?? file)!.getObjectByName(def.id) as THREE.Group | undefined; if (!root) { console.error("missing thing", def.id); continue; }
       const parts = new Map<string, THREE.Object3D>();
       root.traverse((o) => {
         if (o.userData.part) parts.set(o.userData.part as string, o);
@@ -100,7 +103,7 @@ export class Things {
   update(t: number, dt: number) {
     for (const l of this.live) {
       l.since += dt;
-      l.def.move({ part: (n) => l.parts.get(n) ?? l.root, root: l.root, home: l.home, t: this.calm ? 0 : t, dt, since: l.since < l.def.lasts ? l.since : Infinity, count: l.count, calm: this.calm, light: (a, b) => this.light(a, b) });
+      l.def.move({ part: (n) => l.parts.get(n) ?? l.root, root: l.root, home: l.home, t: this.calm ? 0 : t, dt, since: l.since < l.def.lasts ? l.since : Infinity, count: l.count, calm: this.calm, light: (a, b) => this.light(a, b), spark: (f, s, c) => this.burst(new THREE.Vector3(...f).multiplyScalar(l.def.scale ?? 1).add(l.root.position), s, c) });
     }
     const { at, v, life, mesh } = this.bits; let any = false;
     for (let i = 0; i < MAX; i++) if (life[i] > 0) { any = true; life[i] = Math.max(0, life[i] - dt / 1.6); v[i].y -= dt * 0.35; v[i].multiplyScalar(1 - dt * 0.9); at[i * 3] += v[i].x * dt; at[i * 3 + 1] += v[i].y * dt; at[i * 3 + 2] += v[i].z * dt; }

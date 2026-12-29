@@ -7,19 +7,21 @@ import { HAIR_NAMES } from "@/core/looks";
 import { MissingPieces } from "@/engine/doll";
 import { useDoll, useGame, useOutfit } from "@/state/game";
 import { garment } from "@/universes/registry";
-import type { Universe } from "@/universes/types";
+import { placeOf, type Universe } from "@/universes/types";
 import { Director, type Frame } from "./director";
 
+/** Milliseconds the curtains need to close; the same as in globals.css. */
+const CURTAIN = 650;
 export type DirectorRef = RefObject<Director | null>;
 export interface Trouble { message: string; detail?: string; slow?: boolean }
-interface Props { world: Universe; director: DirectorRef; frame: Frame; onProgress: (n: number) => void; onReady: () => void; onBusy: (b: boolean) => void; onError: (t: Trouble) => void; retry: number }
+interface Props { world: Universe; director: DirectorRef; frame: Frame; onProgress: (n: number) => void; onReady: () => void; onBusy: (b: boolean) => void; onError: (t: Trouble) => void; /** The name of the room she is walking to, or null once she is there. */ onTravel: (room: string | null) => void; retry: number }
 
-function Scene({ world, director, frame, onProgress, onReady, onBusy, onError, retry }: Props) {
+function Scene({ world, director, frame, onProgress, onReady, onBusy, onError, onTravel, retry }: Props) {
   const gl = useThree((s) => s.gl), scene = useThree((s) => s.scene), camera = useThree((s) => s.camera), size = useThree((s) => s.size);
   const quality = useGame((g) => g.save.settings.quality), backdrop = useGame((g) => g.save.progress[world.id]?.backdrop);
   const doll = useDoll(), outfit = useOutfit(), [loaded, setLoaded] = useState(0), turn = useRef(0), tried = useRef(retry);
   useEffect(() => {
-    const d = new Director(gl, scene, camera as PerspectiveCamera, world, quality, matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const d = new Director(gl, scene, camera as PerspectiveCamera, world, quality, matchMedia("(prefers-reduced-motion: reduce)").matches, backdrop);
     director.current = d; let live = true;
     d.onTrouble = (detail) => live && onError({ message: "Your graphics card could not draw part of this scene.", detail, slow: true });
     d.load((n) => live && onProgress(n * 0.95)).then(() => live && setLoaded((n) => n + 1)).catch((e) => { console.error(e); if (live) onError({ message: "This world could not be loaded.", detail: String(e?.message ?? e).replace(/https?:\S*\//g, "").slice(0, 160) }); });
@@ -28,7 +30,17 @@ function Scene({ world, director, frame, onProgress, onReady, onBusy, onError, r
     return () => { live = false; gl.domElement.removeEventListener("webglcontextlost", lost); if (director.current === d) director.current = null; d.dispose(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [world, quality]);
-  useEffect(() => { director.current?.setBackdrop(backdrop); }, [backdrop, loaded, quality, world, director]);
+  useEffect(() => {
+    const d = director.current; if (!d || !loaded) return;
+    const { room, backdrop: b } = placeOf(world, backdrop); let live = true;
+    if (d.place.room === room.id) { void d.setBackdrop(b.id); onTravel(null); return; }
+    onTravel(room.name);
+    const walk = setTimeout(() => d.setBackdrop(b.id).then(() => live && onTravel(null)).catch((e) => {
+      console.error(e); if (!live) return; onTravel(null); useGame.getState().setBackdrop(d.place.backdrop);
+      onError({ message: `${room.name} could not be opened. Please try again.`, detail: String(e?.message ?? e).replace(/https?:\S*\//g, "").slice(0, 160) });
+    }), CURTAIN);
+    return () => { live = false; clearTimeout(walk); };
+  }, [backdrop, loaded, quality, world, director, onTravel, onError]);
   useEffect(() => { if (director.current) director.current.frame = frame; }, [frame, loaded, director]);
   useEffect(() => {
     const d = director.current; if (!loaded || !d) return;
