@@ -1,3 +1,4 @@
+import type { TuneName } from "@/audio/sound";
 import type { Look, Outfit } from "@/core/types";
 import type { LookPatch } from "@/core/looks";
 import type { Grade } from "@/engine/post";
@@ -44,7 +45,7 @@ export interface Universe {
   reveal: string;
   /** Colour of the doll's built-in slip. */
   slip: string;
-  music: "waltz" | "bounce" | "shimmer";
+  music: TuneName;
 }
 
 /** Worlds that are designed but not built. Their cards move and answer, but always say the world is not ready. */

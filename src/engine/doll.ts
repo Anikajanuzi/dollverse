@@ -22,7 +22,7 @@ function reach(o: THREE.Object3D) {
 }
 
 /** Too small, or too high, for hair to rest on. */
-const SMALL = new Set<Slot>(["face", "helix", "nose", "septum", "brow", "lip", "navel", "clip", "waist", "wrist"]);
+const SMALL = new Set<Slot>(["face", "helix", "nose", "septum", "brow", "lip", "navel", "clip", "waist", "wrist", "horns", "tail", "fangs", "marks"]);
 
 /** Some pieces could not be loaded; everything else is on. */
 export class MissingPieces extends Error { constructor(readonly ids: string[]) { super(`could not load ${ids.join(", ")}`); } }

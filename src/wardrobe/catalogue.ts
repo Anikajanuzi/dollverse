@@ -40,7 +40,7 @@ export interface Entry {
 }
 const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 /** What people call the things in a slot, whatever the piece itself is named. */
-const ALSO: Partial<Record<Slot, string>> = { outer: "coat jacket", shoes: "shoes", neck: "necklace", ears: "earrings", hands: "gloves", bag: "bag handbag purse", head: "hat headwear hair", face: "glasses", held: "prop hold", back: "wings back", scarf: "scarf", waist: "belt", wrist: "bracelet", legs: "socks tights stockings", clip: "hair", bottom: "bottoms", top: "top", dress: "dress" };
+const ALSO: Partial<Record<Slot, string>> = { outer: "coat jacket", shoes: "shoes", neck: "necklace", ears: "earrings", hands: "gloves", bag: "bag handbag purse", head: "hat headwear hair", face: "glasses", held: "prop hold", back: "wings back", scarf: "scarf", waist: "belt", wrist: "bracelet", legs: "socks tights stockings", clip: "hair", horns: "horns ears monster", tail: "tail monster", fangs: "teeth fangs monster", marks: "stitches scales monster", bottom: "bottoms", top: "top", dress: "dress" };
 
 export function describe(def: GarmentDef, collectionName = ""): Entry {
   return {
