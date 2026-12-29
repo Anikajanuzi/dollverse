@@ -1,0 +1,233 @@
+{
+ "id": "enchanted-garden",
+ "name": "Enchanted Garden",
+ "story": "Fairy clothes, grown rather than sewn.",
+ "items": [
+  {
+   "id": "foxglove-dress",
+   "name": "Foxglove dress",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Three rings of petals, still wet with dew.",
+   "zones": [
+    "Outer petals",
+    "Inner petals",
+    "Stems and dew"
+   ],
+   "colors": [
+    "#b987e8",
+    "#f3b8e0",
+    "#8fc07a"
+   ]
+  },
+  {
+   "id": "dandelion-dress",
+   "name": "Dandelion dress",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Three hundred seeds. Please do not blow.",
+   "zones": [
+    "Seeds and tulle",
+    "Stem",
+    "Bloom"
+   ],
+   "colors": [
+    "#fffdf4",
+    "#9cc47a",
+    "#f7cf4a"
+   ]
+  },
+  {
+   "id": "leaf-bodice",
+   "name": "Leaf bodice",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "Every leaf laid over the last, like tiles on a roof.",
+   "zones": [
+    "Leaves",
+    "Veins",
+    "Edge"
+   ],
+   "colors": [
+    "#7fb662",
+    "#dcefa8",
+    "#4e8a4a"
+   ],
+   "tags": [
+    "corset"
+   ]
+  },
+  {
+   "id": "tulip-skirt",
+   "name": "Tulip skirt",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "Two great petals that cross in front.",
+   "zones": [
+    "Outer petal",
+    "Inner petal",
+    "Edge and stem"
+   ],
+   "colors": [
+    "#ff9a6a",
+    "#f7c04a",
+    "#6faa62"
+   ],
+   "tags": [
+    "mini"
+   ]
+  },
+  {
+   "id": "swallowtail-wings",
+   "name": "Swallowtail wings",
+   "slot": "back",
+   "category": "fantasy",
+   "blurb": "Long-tailed, amber and a little proud.",
+   "zones": [
+    "Wings",
+    "Edge",
+    "Eye spots"
+   ],
+   "colors": [
+    "#ffb45a",
+    "#3a2430",
+    "#8fd8ff"
+   ],
+   "patternable": false,
+   "tags": [
+    "wings"
+   ]
+  },
+  {
+   "id": "dragonfly-wings",
+   "name": "Dragonfly wings",
+   "slot": "back",
+   "category": "fantasy",
+   "blurb": "Four narrow panes of sky.",
+   "zones": [
+    "Wings",
+    "Veins",
+    "Tips"
+   ],
+   "colors": [
+    "#8fe0e8",
+    "#c8f0a8",
+    "#ff8ac8"
+   ],
+   "patternable": false,
+   "tags": [
+    "wings"
+   ]
+  },
+  {
+   "id": "toadstool-cap",
+   "name": "Toadstool cap",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "One size fits most sprites. A ladybird lives on it.",
+   "zones": [
+    "Cap",
+    "Spots and gills",
+    "Ladybird"
+   ],
+   "colors": [
+    "#e0405a",
+    "#fff8ee",
+    "#2a1a24"
+   ],
+   "tags": [
+    "hat"
+   ]
+  },
+  {
+   "id": "vine-sandals",
+   "name": "Vine sandals",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "They climbed up by themselves.",
+   "zones": [
+    "Vine",
+    "Sole",
+    "Flower"
+   ],
+   "colors": [
+    "#7fb662",
+    "#b98a5a",
+    "#ffb0d8"
+   ],
+   "tags": [
+    "flats"
+   ]
+  },
+  {
+   "id": "petal-collar",
+   "name": "Petal collar",
+   "slot": "neck",
+   "category": "jewelry",
+   "blurb": "Two rows of petals, worn like a ruff.",
+   "zones": [
+    "Petals",
+    "Pearls",
+    "Flower"
+   ],
+   "colors": [
+    "#f7b4d4",
+    "#fff6ee",
+    "#f7cf4a"
+   ]
+  },
+  {
+   "id": "dewdrop-earrings",
+   "name": "Dewdrop earrings",
+   "slot": "ears",
+   "category": "jewelry",
+   "blurb": "Three drops rolling off a leaf.",
+   "zones": [
+    "Leaf",
+    "Dew",
+    "Gold"
+   ],
+   "colors": [
+    "#7fb662",
+    "#d8f4ff",
+    "#f0cf78"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "snail-bag",
+   "name": "Snail bag",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "In no hurry whatsoever.",
+   "zones": [
+    "Shell",
+    "Snail",
+    "Spiral"
+   ],
+   "colors": [
+    "#f0a0b8",
+    "#e8d0a8",
+    "#f0cf78"
+   ]
+  },
+  {
+   "id": "vine-armlets",
+   "name": "Vine armlets",
+   "slot": "wrist",
+   "category": "jewelry",
+   "blurb": "Twice round the arm, with three small flowers.",
+   "zones": [
+    "Vine",
+    "Leaves",
+    "Flowers"
+   ],
+   "colors": [
+    "#d8c070",
+    "#7fb662",
+    "#ffb0d8"
+   ],
+   "patternable": false
+  }
+ ]
+}

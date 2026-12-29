@@ -1,0 +1,231 @@
+{
+ "id": "the-2004-closet",
+ "name": "The 2004 Closet",
+ "story": "Low rise, high shine and a phone that flips.",
+ "items": [
+  {
+   "id": "hankie-hem-dress",
+   "name": "Hankie hem dress",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Four points at the hem and butterflies on the way down.",
+   "zones": [
+    "Satin",
+    "Under layer",
+    "Butterflies"
+   ],
+   "colors": [
+    "#ff8ac0",
+    "#ffd0a0",
+    "#fff0c8"
+   ],
+   "tags": [
+    "halter"
+   ]
+  },
+  {
+   "id": "layered-lace-cami",
+   "name": "Layered lace cami",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "Two tops at once, as was the law.",
+   "zones": [
+    "Satin",
+    "Lace and vest",
+    "Ribbon"
+   ],
+   "colors": [
+    "#8ac4f0",
+    "#ffffff",
+    "#f08ab4"
+   ]
+  },
+  {
+   "id": "denim-corset-top",
+   "name": "Denim corset top",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "Topstitched, with six silver buttons.",
+   "zones": [
+    "Denim",
+    "Stitching",
+    "Buttons"
+   ],
+   "colors": [
+    "#5a86c4",
+    "#f0c878",
+    "#e4e8f0"
+   ],
+   "tags": [
+    "corset"
+   ]
+  },
+  {
+   "id": "tube-top",
+   "name": "Ribbed tube top",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "Stays up by confidence.",
+   "zones": [
+    "Knit",
+    "Ribs"
+   ],
+   "colors": [
+    "#ff5a9a",
+    "#ffffff"
+   ],
+   "tags": [
+    "crop"
+   ]
+  },
+  {
+   "id": "star-zip-hoodie",
+   "name": "Star zip hoodie",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Three sequin stars, one kangaroo pocket.",
+   "zones": [
+    "Jersey",
+    "Rib and lining",
+    "Stars and zip"
+   ],
+   "colors": [
+    "#f7a0cc",
+    "#ffffff",
+    "#e4e8f0"
+   ],
+   "tags": [
+    "hoodie"
+   ]
+  },
+  {
+   "id": "rhinestone-lowrise",
+   "name": "Rhinestone jeans",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "A swirl of stones up each leg.",
+   "zones": [
+    "Denim",
+    "Stitching",
+    "Stones"
+   ],
+   "colors": [
+    "#5f8fd0",
+    "#f0c878",
+    "#ffffff"
+   ],
+   "tags": [
+    "jeans"
+   ]
+  },
+  {
+   "id": "cargo-mini",
+   "name": "Cargo mini",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "Four pockets, all of them full of lip gloss.",
+   "zones": [
+    "Cotton",
+    "Belt and flaps",
+    "Snaps"
+   ],
+   "colors": [
+    "#9aa06a",
+    "#7a8050",
+    "#e4e8f0"
+   ],
+   "tags": [
+    "mini"
+   ]
+  },
+  {
+   "id": "newsboy-cap",
+   "name": "Newsboy cap",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Slouched to one side on purpose.",
+   "zones": [
+    "Wool",
+    "Band",
+    "Button"
+   ],
+   "colors": [
+    "#8a6a8a",
+    "#5a3a5a",
+    "#f0cf78"
+   ],
+   "tags": [
+    "hat"
+   ]
+  },
+  {
+   "id": "logo-shoulder-bag",
+   "name": "Little shoulder bag",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "Tucked right under the arm.",
+   "zones": [
+    "Bag",
+    "Flap and strap",
+    "Clasp"
+   ],
+   "colors": [
+    "#ffc0dc",
+    "#ff8ac0",
+    "#f0cf78"
+   ]
+  },
+  {
+   "id": "platform-flipflops",
+   "name": "Platform flip-flops",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "Four centimetres of foam and a plastic flower.",
+   "zones": [
+    "Sole",
+    "Stripe and strap",
+    "Flower"
+   ],
+   "colors": [
+    "#ff8ac0",
+    "#ffffff",
+    "#f7cf4a"
+   ],
+   "tags": [
+    "sandals"
+   ]
+  },
+  {
+   "id": "butterfly-hip-belt",
+   "name": "Butterfly hip belt",
+   "slot": "waist",
+   "category": "jewelry",
+   "blurb": "Five butterflies on a chain.",
+   "zones": [
+    "Chain",
+    "Wings"
+   ],
+   "colors": [
+    "#e4e8f0",
+    "#8ac4ff"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "tinted-heart-hoops",
+   "name": "Heart hoops",
+   "slot": "ears",
+   "category": "jewelry",
+   "blurb": "Plastic, enormous, perfect.",
+   "zones": [
+    "Hoops",
+    "Stones"
+   ],
+   "colors": [
+    "#ff5a9a",
+    "#ffffff"
+   ],
+   "patternable": false
+  }
+ ]
+}

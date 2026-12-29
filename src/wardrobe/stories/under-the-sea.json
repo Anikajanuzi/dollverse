@@ -1,0 +1,230 @@
+{
+ "id": "under-the-sea",
+ "name": "Under the Sea",
+ "story": "Washed in on the tide: scales, coral and an unreasonable number of pearls.",
+ "items": [
+  {
+   "id": "coral-reef-gown",
+   "name": "Coral reef gown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Sequins to the knee, then three fins of tulle.",
+   "zones": [
+    "Sequins",
+    "Fins and pearls",
+    "Coral"
+   ],
+   "colors": [
+    "#2fb8b0",
+    "#a8f0e4",
+    "#ff7a6a"
+   ],
+   "tags": [
+    "mermaid",
+    "gown"
+   ]
+  },
+  {
+   "id": "jellyfish-dress",
+   "name": "Jellyfish dress",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "It glows a little, and the ribbons drift.",
+   "zones": [
+    "Bell",
+    "Veil and ribbons",
+    "Lights"
+   ],
+   "colors": [
+    "#b8a0ff",
+    "#f0d8ff",
+    "#fff0b8"
+   ]
+  },
+  {
+   "id": "shell-top",
+   "name": "Scallop top",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "Two shells and a string of pearls over each shoulder.",
+   "zones": [
+    "Band",
+    "Shells",
+    "Gold"
+   ],
+   "colors": [
+    "#7fd8d0",
+    "#ffe0ea",
+    "#f0cf78"
+   ],
+   "tags": [
+    "crop"
+   ]
+  },
+  {
+   "id": "siren-tail-skirt",
+   "name": "Siren tail skirt",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "Three hundred scales that end in a fin.",
+   "zones": [
+    "Scales",
+    "Fin",
+    "Pearls"
+   ],
+   "colors": [
+    "#2a9ab8",
+    "#9cecf0",
+    "#fff6ee"
+   ],
+   "tags": [
+    "mermaid",
+    "maxi"
+   ]
+  },
+  {
+   "id": "fishing-net-shrug",
+   "name": "Fishing net shrug",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Borrowed from a very polite fisherman.",
+   "zones": [
+    "Net",
+    "Cord",
+    "Starfish"
+   ],
+   "colors": [
+    "#f4ead4",
+    "#d8c49a",
+    "#ff9a6a"
+   ],
+   "tags": [
+    "shrug"
+   ]
+  },
+  {
+   "id": "seashell-crown",
+   "name": "Seashell crown",
+   "slot": "head",
+   "category": "jewelry",
+   "blurb": "Five scallops on a gold band.",
+   "zones": [
+    "Gold",
+    "Shells",
+    "Pearls"
+   ],
+   "colors": [
+    "#f0cf78",
+    "#ffd8e4",
+    "#fff6ee"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "pearl-net-necklace",
+   "name": "Pearl net",
+   "slot": "neck",
+   "category": "jewelry",
+   "blurb": "Four rows of pearls, knotted like a net.",
+   "zones": [
+    "Pearls",
+    "Net"
+   ],
+   "colors": [
+    "#fff6ee",
+    "#f0cf78"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "starfish-earrings",
+   "name": "Starfish earrings",
+   "slot": "ears",
+   "category": "jewelry",
+   "blurb": "They only move when nobody looks.",
+   "zones": [
+    "Starfish",
+    "Gold"
+   ],
+   "colors": [
+    "#ff9a6a",
+    "#f0cf78"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "conch-bag",
+   "name": "Conch bag",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "Hold it to one ear.",
+   "zones": [
+    "Shell",
+    "Lip and pearls",
+    "Strap"
+   ],
+   "colors": [
+    "#ffb8a0",
+    "#ffe8e0",
+    "#f0cf78"
+   ]
+  },
+  {
+   "id": "lagoon-sandals",
+   "name": "Lagoon sandals",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "A clear heel and a shell on each toe.",
+   "zones": [
+    "Straps",
+    "Shells and pearls",
+    "Heel"
+   ],
+   "colors": [
+    "#3fc0c0",
+    "#ffe6f0",
+    "#d8f4ff"
+   ],
+   "tags": [
+    "heels"
+   ]
+  },
+  {
+   "id": "fin-gloves",
+   "name": "Fin gloves",
+   "slot": "hands",
+   "category": "accessories",
+   "blurb": "Sequins with a fin down each arm.",
+   "zones": [
+    "Sequins",
+    "Fin",
+    "Ribs"
+   ],
+   "colors": [
+    "#2fb8b0",
+    "#a8f0e4",
+    "#fff6ee"
+   ],
+   "tags": [
+    "gloves"
+   ]
+  },
+  {
+   "id": "tide-trident",
+   "name": "Tide trident",
+   "slot": "held",
+   "category": "accessories",
+   "blurb": "For pointing at waves until they behave.",
+   "zones": [
+    "Gold",
+    "Pearl",
+    "Ribbon"
+   ],
+   "colors": [
+    "#f0cf78",
+    "#fff6ee",
+    "#3fc0c0"
+   ]
+  }
+ ]
+}
