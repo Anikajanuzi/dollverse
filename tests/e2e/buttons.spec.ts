@@ -31,6 +31,13 @@ for (const world of ["enchanted", "district"]) test(`every button does something
   for (let i = 0; i < await drawers.count(); i++) { await drawers.nth(i).click(); n += await pressAll(page, `wardrobe ${await drawers.nth(i).innerText()}`, dead); }
   await dock(page, "Look"); for (let i = 0; i < await drawers.count(); i++) { await drawers.nth(i).click(); n += await pressAll(page, `look ${await drawers.nth(i).innerText()}`, dead); }
   await dock(page, "Pose"); n += await pressAll(page, "pose", dead);
+  await dock(page, "Rooms"); const doors = page.locator(".panel .doors button");
+  for (let i = 0; i < await doors.count(); i++) { // every light and every plaything, in every room
+    await doors.nth(i).click(); await expect(doors.nth(i)).toHaveAttribute("aria-pressed", "true"); await expect(page.locator(".travel[data-shut=true]")).toHaveCount(0);
+    for (const b of await page.locator(".panel .fabrics").first().getByRole("button").all()) { await b.click(); await expect(b).toHaveAttribute("aria-pressed", "true"); n++; }
+    for (const b of await page.locator(".panel .fabrics").last().getByRole("button").all()) { const was = await page.locator(".world").getAttribute("data-touched"); await b.click(); await expect(page.locator(".world")).not.toHaveAttribute("data-touched", was ?? ""); n++; }
+  }
+  await dock(page, "Pose");
   for (const a of ["Runway", "Twirl", "Transform"]) { await page.locator(".panel").getByRole("button", { name: a, exact: true }).click(); await expect(page.locator(".world")).toHaveAttribute("data-act", { Twirl: "twirl", Runway: "walk", Transform: "transform" }[a]!); n++; }
   await page.locator(".panel").getByRole("button", { name: "Photo", exact: true }).click(); await page.getByRole("button", { name: "Throw away" }).click(); await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Take a photo" }).first().click(); await page.getByLabel("Caption").press("Enter"); await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -56,6 +63,13 @@ test("a piece that will not load is named, and can be tried again", async ({ pag
   await start(page, "enchanted"); await create(page);
   await expect(page.locator(".toast")).toContainText("Could not load: Rosewood gown"); await expect(page.locator(".world")).toHaveAttribute("data-doll", "shown");
   broken = false; await page.getByRole("button", { name: "Try again" }).click(); await expect(page.locator(".toast")).toHaveCount(0); await expect(page.locator(".busy")).toHaveCount(0); await page.waitForTimeout(1500); await expect(page.locator(".toast")).toHaveCount(0);
+});
+
+test("a room that will not load leaves the doll where they are", async ({ page }) => {
+  let broken = true; await page.route("**/sets/garden.glb", (r) => (broken ? r.abort() : r.continue()));
+  await start(page, "enchanted"); await create(page); await dock(page, "Rooms");
+  await page.locator(".panel").getByRole("button", { name: "Rose garden" }).click(); await expect(page.locator(".toast")).toBeVisible(); await expect(page.locator(".travel[data-shut=true]")).toHaveCount(0); await expect(page.locator(".world")).toHaveAttribute("data-room", "ballroom");
+  broken = false; await page.getByRole("button", { name: "Try again" }).click(); await expect(page.locator(".world")).toHaveAttribute("data-room", "garden"); await expect(page.locator(".toast")).toHaveCount(0);
 });
 
 test("slow downloads and a graphics failure are announced", async ({ page }) => {

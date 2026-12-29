@@ -572,11 +572,17 @@ def main(which, samples=64, build=None, floor=None, world=None, far=MOONLIT):
     lit = lit.reshape(-1, 4)[:, :3]
     # one light pass of neighbour averaging hides sampling noise without losing form
     e = np.empty(len(me.edges) * 2, np.int64); me.edges.foreach_get("vertices", e); e = e.reshape(-1, 2)
+    # panels that meet flush share their light too, or the seams between them show
+    pos, nor, own = (np.empty(len(me.vertices) * k, np.float32) for k in (3, 3, 4))
+    me.vertices.foreach_get("co", pos); me.vertex_normals.foreach_get("vector", nor); me.color_attributes["Color"].data.foreach_get("color", own)
+    key = np.round(np.concatenate([pos.reshape(-1, 3) * 1000, nor.reshape(-1, 3) * 5, own.reshape(-1, 4)[:, :3] * 50], 1)).astype(np.int32)
+    seam = np.unique(key, axis=0, return_inverse=True)[1].ravel(); many = np.bincount(seam)
     for _ in range(4):
         acc, n = lit.copy(), np.ones(len(lit))
         for x, y in ((0, 1), (1, 0)):
             np.add.at(acc, e[:, x], lit[e[:, y]]); np.add.at(n, e[:, x], 1)
         lit = acc / n[:, None]
+        lit = np.stack([np.bincount(seam, lit[:, i])[seam] / many[seam] for i in range(3)], 1)
     k = float(np.percentile(lit.max(1), 99)); print("range", k)
     export(which, obs, {"matte": np.clip(lit / k, 0, 1)}, k, far)
 
