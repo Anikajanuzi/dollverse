@@ -60,6 +60,19 @@ export default function Lab() {
           } else { if (stage) stage.root.visible = false; for (const l of [key, rim, rim2, fill]) l.visible = true; r.render(scene, cam); }
           return r.domElement.toDataURL("image/webp", 0.9);
         },
+        /** Counts how much of the built-in slip can be seen from eight sides (below the head, where hair flickers), by changing its colour and comparing. */
+        async probe(s: Shot) {
+          await api.shot(s); const at = s.at ?? [0, 0.9, 0], d = s.dist ?? 4.4, c = document.createElement("canvas"); c.width = s.w; c.height = s.h; const g = c.getContext("2d", { willReadFrequently: true })!;
+          const grab = (slip: string) => { doll.setSlip(slip); r.render(scene, cam); g.drawImage(r.domElement, 0, 0); return g.getImageData(0, 0, s.w, s.h); };
+          const seen: number[] = [], views: string[] = [], where: number[][] = [];
+          for (let i = 0; i < 8; i++) {
+            const q = (i * Math.PI) / 4; cam.position.set(at[0] + Math.sin(q) * d, at[1] + 0.08 * d, at[2] + Math.cos(q) * d); cam.lookAt(...at); r.shadowMap.needsUpdate = true;
+            const a = grab("#00c000"), b = grab("#c000c0"); let n = 0;
+            for (let k = Math.floor(s.h * 0.2) * s.w * 4; k < a.data.length; k += 4) if (Math.abs(a.data[k] - b.data[k]) + Math.abs(a.data[k + 1] - b.data[k + 1]) + Math.abs(a.data[k + 2] - b.data[k + 2]) > 60) { n++; where.push([i, (k / 4) % s.w, Math.floor(k / 4 / s.w)]); }
+            seen.push(n); views.push(r.domElement.toDataURL("image/webp", 0.8));
+          }
+          return { seen, views, where };
+        },
       };
       (window as unknown as { lab: typeof api }).lab = api;
     })().catch((e) => console.error("lab", e));
