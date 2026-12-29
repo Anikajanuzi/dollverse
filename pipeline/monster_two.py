@@ -209,9 +209,17 @@ def wraps(ys, r=.0100, off=.0085, kind="cotton", zone=0, seed=0):
 
 @garment("bandage-gown")
 def _():
-    b = body(square(1.312, .080, 1.36), 1.050, off=.0062); sk = skirt("skirt", "cotton", 1.070, .020, .120, folds=7, fold=.022, power=1.8, rows=36, n=170, zone=0, legs=.55, clear=.0085, sway=.6, lift=lambda a, t: .62 * smooth(.45, 1, t) * np.exp(-((((a + np.pi) % PI2) - np.pi - .45) / .34) ** 2)); on(b, sk); c = Cloth(sk); q, n = ring_points(lambda a: 1.072 - .020 * np.cos(a), 150, off=.0165)
+    b = body(square(1.312, .080, 1.36), 1.050, off=.0062); sk = skirt("skirt", "cotton", 1.070, .020, .120, folds=7, fold=.022, power=1.8, rows=36, n=170, zone=0, legs=.55, clear=.018, sway=.6, lift=lambda a, t: .62 * smooth(.45, 1, t) * np.exp(-((((a + np.pi) % PI2) - np.pi - .45) / .34) ** 2)); on(b, sk); c = Cloth(sk); q, n = ring_points(lambda a: 1.072 - .020 * np.cos(a), 150, off=.0245)
     ms = [b.mesh("bodice", "cotton", 0), sk, wraps(np.arange(1.105, 1.300, .026), .0135, .0092), c.lines("wrapped", [(np.linspace(0, 360, 180), v + .035 * np.sin(np.radians(np.linspace(0, 360, 180)) + v * 20)) for v in np.arange(.10, .92, .085)], .0075, "cotton", 0, flat=.22), finish("girdle", *tube(q, .0150, 10, closed=True, flat=.25, up=n)[:2], "gold", 1), piping("neck", neckline(b), .0044, "gold", 1), piping("hem", hem_ring(sk), .0036, "gold", 1)]
-    ms += [sewn("panel", [boxy((.030, .150, .0030), at(-.018, .915, .010), .12)], "satin", 2), sewn("scarab", put(scarab(1.35), q[0] + n[0] * .010, n[0]), "gem", 2), sewn("bars", [tube(np.array([at(-.018 + x, y, .0145) for x in (-.030, 0, .030)]), .0028, 5)[:2] for y in (.780, .820, .860, .900, .940, .980)], "gold", 1)]; return ms, {"arms": 10, "hide": [torso(.775, 1.28)]}
+    P = np.asarray(sk.p); front = lambda x, y: P[(np.abs(P[:, 0] - x) < .040) & (np.abs(P[:, 1] - y) < .030), 2].max()  # the sash hangs on the skirt, not on the body under it
+    ys = np.linspace(1.062, .820, 16); W = np.linspace(-.030, .030, 5); zs = np.maximum.accumulate([max(front(-.018 + x, y) for x in W) for y in ys]) + .012; G = np.array([[[-.018 + x, y, z] for x in W] for y, z in zip(ys, zs)]).reshape(-1, 3); T = grid_tris(16, 5); sash = [(np.r_[G, G - [0, 0, .0025]], np.r_[T, T[:, ::-1] + len(G)])]
+    ms += [sewn("panel", sash, "satin", 2), sewn("scarab", put(scarab(1.35), q[0] + n[0] * .010, n[0]), "gem", 2), sewn("bars", [tube(np.array([[-.018 + x, y, np.interp(-y, -ys, zs) + .001] for x in (-.031, 0, .031)]), .0028, 5)[:2] for y in (.835, .870, .905, .940, .975)], "gold", 1)]
+    from scipy.spatial import cKDTree
+    for m in ms:  # sash and bars move with the cloth they lie on
+        if m.name in ("panel", "bars"):
+            k = cKDTree(P).query(m.p)[1]; m.w = np.asarray(sk.w)[k]
+            for q in ("attrs", "morphs"): setattr(m, q, {n: np.asarray(v)[k] for n, v in (getattr(sk, q) or {}).items()})
+    return ms, {"arms": 10, "hide": [torso(.672, 1.28)]}
 
 
 def scarab(s=1.0):
