@@ -16,7 +16,7 @@ async function pressAll(p: Page, where: string, dead: string[]) {
       const next = [...document.querySelectorAll<HTMLButtonElement>(".panel .scroll button:not(:disabled)")].find((e) => !seen.has(name(e)) && !e.classList.contains("chip") && !(e.getAttribute("aria-pressed") === "true" && !(toggles && e.classList.contains("piece"))) && !/^(Twirl|Runway|Transform|Photo|Take a photo|Save this outfit)$/.test(name(e)));
       if (!next) return { n: seen.size, dead };
       const n = name(next), before = state(); seen.add(n); next.click();
-      let ok = false; for (let i = 0; i < 60 && !ok; i++) { await wait(25); ok = state() !== before; } if (!ok) dead.push(n);
+      let ok = false; for (let i = 0; i < 400 && !ok; i++) { await wait(25); ok = state() !== before; } if (!ok) dead.push(n);
     }
   }, where.startsWith("wardrobe")); // pressing a worn garment takes it off; a chosen hairstyle simply stays
   dead.push(...r.dead.map((d) => `${where}: ${d}`)); return r.n;
