@@ -89,7 +89,7 @@ def veil(a, y0, y1, R, low, zone=1, kind="wing", rays=6, wave=.016, L=None, r=.0
 
 
 TAIL = {"arms": 8, "hide": [torso(-1, 1.030)]}
-SHELLS = lambda c, n, r, zone=2, v=.035, kind="pearl": c.sew("waist", [(k * 360 / n, v) for k in range(n)], lambda q, m, i: put(shell3(r * (.74 if i % 2 else 1)), q + m * .008, m), kind, zone)
+SHELLS = lambda c, n, r, zone=2, v=.035, kind="pearl": c.sew("waist", [(k * 360 / n, v) for k in range(n)], lambda q, m, i: put(shell3(r * (.74 if i % 2 else 1)), q + m * .012, m), kind, zone)
 
 
 @garment("moonscale-tail")
@@ -101,14 +101,14 @@ def _():
 @garment("betta-tail")
 def _():
     sk = tailskin("satin", 0, end=.042); on(sk); c = Cloth(sk); ms = [sk, scaled(c, 26, 48, .02, .955, "satin", 0)]
-    for k, a in enumerate((.95, -.95, 1.75, -1.75, 2.55, -2.55, np.pi)): ms += veil(a, .56 - .05 * (k // 2), .13, .33 + .04 * (k // 2), .012, 1)
-    ms += fluke(span=.30, up=.09, rays=7); ms += hipfins(.88, .17, .20, rays=7); a = np.linspace(0, 360, 200)
+    for k, a in enumerate((.95, -.95, 1.75, -1.75, 2.55, -2.55, np.pi)): ms += veil(a, .56 - .05 * (k // 2), .13, .33 + .04 * (k // 2), .012, 1, "tulle")
+    ms += fluke(span=.30, up=.09, rays=7, kind="tulle"); ms += hipfins(.88, .17, .20, "tulle", rays=7); a = np.linspace(0, 360, 200)
     return ms + [c.lines("pearls", [(a, .10 + .028 * np.cos(np.radians(a) * 6))], .0026, "gold", 2), c.sew("drops", [(k * 60, .145) for k in range(6)] + [(k * 60 + 30, .085) for k in range(6)], lambda q, m, i: put([sphere((0, 0, .002), .0072 if i < 6 else .0050, 10, 8)], q, m), "pearl", 2)], TAIL
 
 
 def patches(seed, cut_=.18):
     """Large soft islands of colour, like a koi's back."""
-    g = np.random.default_rng(seed); A_ = [(g.uniform(-180, 180), g.uniform(.05, .95), g.uniform(26, 52), g.uniform(.05, .13)) for _ in range(15)]
+    g = np.random.default_rng(seed); A_ = [(g.uniform(-180, 180), g.uniform(.05, .95), g.uniform(26, 52), g.uniform(.05, .13)) for _ in range(26)]
     return lambda d, v: max(np.exp(-(((d - a + 180) % 360 - 180) / w) ** 2 - ((v - b) / h) ** 2) for a, b, w, h in A_) > cut_ + .4
 
 
@@ -142,7 +142,7 @@ def _():
 
 @garment("octopus-skirt")
 def _():
-    sk = skirt("cap", "satin", 1.070, .800, .045, folds=8, fold=.010, rows=20, n=160, zone=0, power=1.0, legs=0, clear=.010, sway=.12); on(sk); c = Cloth(sk); A_, SA, B_, SB = [], [], [], []
+    sk = skirt("cap", "satin", 1.070, .800, .045, folds=8, fold=.010, rows=20, n=160, zone=0, power=1.0, legs=0, clear=.010, sway=.12, lift=lambda a, t: -.075 * t ** 2 * np.abs(np.sin(a * 4)) ** .7); on(sk); c = Cloth(sk); A_, SA, B_, SB = [], [], [], []
     for i in range(8):
         a = (i + .5) * PI2 / 8; d = np.array([np.sin(a), 0, np.cos(a)]); sd = np.array([np.cos(a), 0, -np.sin(a)]); g = 1 if i % 2 else -1; k = np.linspace(0, 1, 80); R0 = np.array([.128, 0, .118]); rad = .02 + .02 * np.sin(k * np.pi) + (.24 + .05 * (i % 3)) * smooth(.40, .92, k); y = .860 * (1 - smooth(-.10, .66, k)) + .040 - .012 * k; tip = smooth(.72, 1, k); ang = tip * 5.4; cr = .085 * smooth(.74, .84, k)
         q = d * R0 * 1.0 + d * rad[:, None] + sd * (g * .035 * np.sin(k * 6.5) * smooth(.15, .6, k))[:, None] + np.outer(y, [0, 1, 0]); L = np.linspace(.085, .012, 80); q = q + d * (np.sin(ang) * L * tip)[:, None] * .9 + np.outer((1 - np.cos(ang)) * L * smooth(0, .3, tip), [0, 1, 0]); q = gaussian_filter1d(q, 1.5, axis=0, mode="nearest"); r = .056 * (1 - k) ** .85 + .0055; q[:, 1] = np.maximum(q[:, 1], r + .002); s_ = .55 * k ** 1.6
@@ -195,8 +195,8 @@ def _():
 def _():
     M = []
     for s in (1, -1):
-        for x0, y0, sc in ((.050, 1.604, 1.0), (.058, 1.590, .72)):
-            a = np.linspace(0, 4.3, 26); r = .0066 * sc * (1 - a / 5.6); pts = [(s * (x0 + np.cos(a_ + 2.6) * r_), y0 + np.sin(a_ + 2.6) * r_) for a_, r_ in zip(a, r)][::-1] + [(s * (x0 - .0066 * sc + .004 * u), y0 + .0030 - .0150 * u * sc) for u in np.linspace(.2, 1, 6)]; q = np.array(skin_line(pts, .0008)); M.append(through("wave", [tube(q, .0010 * np.sin(np.linspace(.35, 2.9, len(q))) ** .5, 6)[:2]], "satin", 0, q[12]))
+        for x0, y0, sc in ((.047, 1.606, 1.55), (.060, 1.590, 1.05)):
+            a = np.linspace(0, 4.3, 26); r = .0066 * sc * (1 - a / 5.6); pts = [(s * (x0 + np.cos(a_ + 2.6) * r_), y0 + np.sin(a_ + 2.6) * r_) for a_, r_ in zip(a, r)][::-1] + [(s * (x0 - .0066 * sc + .004 * u), y0 + .0030 - .0150 * u * sc) for u in np.linspace(.2, 1, 6)]; q = np.array(skin_line(pts, .0008)); M.append(through("wave", [tube(q, .0016 * np.sin(np.linspace(.35, 2.9, len(q))) ** .5, 6)[:2]], "satin", 0, q[12]))
         for i in range(3): p, n = face_at(s * (.040 + .0075 * i), 1.5985 - .0035 * i + .012 * (i == 9)); M.append(through("dot", [sphere(p + n * .0002, .0013 - .0002 * i, 8, 6)], "satin", 0, p))
     for i, (x, y, r) in enumerate(((0, 1.7010, .0030), (.0095, 1.6990, .0021), (-.0095, 1.6990, .0021), (.0180, 1.6945, .0015), (-.0180, 1.6945, .0015))): p, n = face_at(x, y); M.append(through("dot", put([pillow(drop2d(r * 1.6), r * .5, 4)], p + n * .0003, n), "gem", 1, p))
     return M, NO

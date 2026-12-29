@@ -1222,3 +1222,5 @@ import story_four  # noqa: E402,F401  registers story collections 16 to 20
 import monster  # noqa: E402,F401  registers Monster Academy: features, Fang Club, Patchwork Lab
 import monster_two  # noqa: E402,F401  registers Howl Club, Web Couture, Tomb Queen, Phantom Prom
 import ocean  # noqa: E402,F401  registers Ocean Kingdom: Sea Folk
+import ocean_two  # noqa: E402,F401  registers Pearl Court, Sunken Treasure, Glowing Deep
+import ocean_three  # noqa: E402,F401  registers Surf Club, Reef Parade, Moon Tide
