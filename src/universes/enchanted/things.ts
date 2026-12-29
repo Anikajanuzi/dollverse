@@ -6,16 +6,16 @@ const FLOOR = -0.14, STRINGS = 13, SCALE = [0, 2, 4, 7, 9];
 const TUNE = [15, 19, 22, 19, 20, 17, 15, 13, 17, 20, 24, 22, 19, 22, 27];
 
 export const THINGS: Thing[] = [
-  { id: "kitten", name: "Pet the kitten", at: [0.98, 0, 0.30], narrow: [0.40, 0, 0.66], yaw: -0.35, scale: 1.12, shadow: 0.24, lasts: 4, move: pet({ tail: 1.7 }), burst: { shape: "heart", color: "#ff7ab0", from: [0, 0.38, 0.05] }, onTap: () => sound.voice("meow") },
+  { id: "kitten", name: "Pet the kitten", at: [0.98, 0, 0.30], narrow: [0.27, 0, 0.90], narrowScale: 0.8, yaw: -0.35, scale: 1.12, shadow: 0.24, lasts: 4, move: pet({ tail: 1.7 }), burst: { shape: "heart", color: "#ff7ab0", from: [0, 0.38, 0.05] }, onTap: () => sound.voice("meow") },
   {
-    id: "musicbox", name: "Wind the music box", at: [-1.50, FLOOR, -0.72], narrow: [-0.72, FLOOR, -1.65], yaw: 0.35, scale: 1.25, shadow: 0.34, lasts: 7.5, burst: { shape: "note", color: "#ffd98a", from: [0, 1.15, 0.05] }, onTap: () => sound.chime(TUNE, 0.42, 0.10),
+    id: "musicbox", name: "Wind the music box", at: [-1.50, FLOOR, -0.72], narrow: [-0.50, FLOOR, -1.65], narrowScale: 0.72, yaw: 0.35, scale: 1.25, shadow: 0.34, lasts: 7.5, burst: { shape: "note", color: "#ffd98a", from: [0, 1.15, 0.05] }, onTap: () => sound.chime(TUNE, 0.42, 0.10),
     move: ({ part, since, t, dt }) => {
       const on = since < 7.5, k = on ? wave.ease(Math.min(1, since * 2)) * wave.ease(Math.min(1, (7.5 - since) * 0.8)) : 0, d = part("dancer");
       d.rotation.y += dt * (0.25 * (t ? 1 : 0) + 4.6 * k); d.position.y = (d.userData.y0 ??= d.position.y) + 0.012 * k * Math.abs(Math.sin(since * 3.74)); part("key").rotation.x += dt * 5 * k;
     },
   },
   {
-    id: "harp", name: "Play the harp", at: [1.50, FLOOR, -1.05], narrow: [0.80, FLOOR, -1.75], yaw: -0.45, shadow: 0.34, lasts: 3, burst: { shape: "note", color: "#ffe6a8", from: [-0.05, 0.85, 0.05] },
+    id: "harp", name: "Play the harp", at: [1.50, FLOOR, -1.05], narrow: [0.44, FLOOR, -1.85], narrowScale: 0.85, yaw: -0.45, shadow: 0.34, lasts: 3, burst: { shape: "note", color: "#ffe6a8", from: [-0.05, 0.85, 0.05] },
     onTap: (n) => sound.chime(Array.from({ length: STRINGS }, (_, i) => { const j = n % 2 ? i : STRINGS - 1 - i; return 3 + SCALE[j % 5] + 12 * Math.floor(j / 5); }), 0.075, 0.12),
     move: ({ part, since, count }) => { for (let i = 0; i < STRINGS; i++) { const s = since - (count % 2 ? i : STRINGS - 1 - i) * 0.075, a = s > 0 && s < 3 ? Math.exp(-s * 2.2) : 0; const q = part(`s${i}`); q.position.z = Math.sin(s * 70) * 0.014 * a; q.scale.x = q.scale.z = 1 + 1.6 * a; } },
   },

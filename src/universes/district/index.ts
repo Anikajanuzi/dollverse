@@ -36,6 +36,6 @@ export const district: Universe = {
   ],
   poses: ["hip", "sassy", "bothhips", "peace", "runway", "dance", "blowkiss", "callme", "hairflip", "overshoulder", "kickback", "sidestep", "heartsup", "wave", "dollbox"],
   reveal: "#ffb0f0",
-  slip: "#e8dcff",
+  slip: "#7a5be0",
   music: "bounce",
 };

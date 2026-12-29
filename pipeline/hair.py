@@ -433,7 +433,7 @@ def fringe(st, y_end=1.655, seed=5, span=54, sweep=0.16):
     ph = np.radians(u * span)[:, None] * (0.45 + 0.55 * t) + sweep * t ** 2
     g = noise1(np.arange(n) * 0.33, seed + 1)[:, None]
     L = scalp(ph, 1.05 + (el1 - 1.05) * t, 0.014 + 0.010 * np.sin(t * np.pi) - 0.006 * t + 0.0016 * g * t)
-    st.add(sheet(L), 0.0)
+    st.add(sheet(L, flip=True), 0.0)
 
 
 def wisps(st, seed=3, long=0.085, only=None):

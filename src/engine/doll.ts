@@ -20,6 +20,17 @@ const SMALL = new Set<Slot>(["face", "helix", "nose", "septum", "brow", "lip", "
 /** Some pieces could not be loaded; everything else is on. */
 export class MissingPieces extends Error { constructor(readonly ids: string[]) { super(`could not load ${ids.join(", ")}`); } }
 
+/** Garments that must never read as bare skin, whatever colour the player picks. */
+const COVERS = new Set<string>(["dress", "top", "bottom"]);
+/** Moves a fabric colour just far enough from the skin tone to be seen as fabric. */
+function clearOfSkin(c: THREE.Color, skin: THREE.Color) {
+  const a = c.clone().convertLinearToSRGB(), b = skin.clone().convertLinearToSRGB(), d = Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b), need = 0.20;
+  if (d >= need) return c;
+  const lum = b.r * 0.3 + b.g * 0.59 + b.b * 0.11, k = (need - d) * 1.25;
+  a.r += (lum > 0.45 ? -0.35 : 1) * k; a.g += (lum > 0.45 ? -1 : 0.7) * k; a.b += (lum > 0.45 ? -0.5 : 1) * k; // rosier on fair skin, paler on deep skin
+  return c.setRGB(THREE.MathUtils.clamp(a.r, 0, 1), THREE.MathUtils.clamp(a.g, 0, 1), THREE.MathUtils.clamp(a.b, 0, 1), THREE.SRGBColorSpace);
+}
+
 /** The living doll: one skeleton that body, hair and any number of garments share.
  *  Framework-free so it can be reused outside React (thumbnails, tests). */
 export class Doll {
@@ -84,11 +95,14 @@ export class Doll {
   }
 
   setStyle(style: Record<string, number>, instant = false) { this.styleTarget = style; if (instant) this.style = { ...style }; }
-  setSlip(color: string) { this.skin.u.uSlip.value.set(color); this.bodySkin.u.uSlip.value.set(color); }
+  setSlip(color: string) { this.slip = color; this.tintSlip(); }
+  private slip = "#e8dcff";
+  private tintSlip() { for (const m of [this.skin, this.bodySkin]) clearOfSkin(m.u.uSlip.value.set(this.slip), this.skin.color); }
 
   setLook(l: Look) {
     this.want.look = l;
-    applySkin(this.skin, l); applySkin(this.bodySkin, l);
+    applySkin(this.skin, l); applySkin(this.bodySkin, l); this.tintSlip();
+    for (const w of this.worn.values()) { const o = this.want.outfit[w.slot]; if (o && COVERS.has(w.slot)) this.dye(w, o.colors, o.pattern); }
     const s: Record<string, number> = { s_curvy: 0, s_slim: 0, s_straight: 0, f_elf: l.elfEars };
     if (l.shape !== "classic") s["s_" + l.shape] = l.shapeAmount;
     for (const [k, v] of Object.entries(l.face)) s["f_" + k] = v;
@@ -177,7 +191,7 @@ export class Doll {
   private dye(w: Worn, colors: string[], pattern: Pattern) {
     const main = colors[0], b = colors[1] ?? "#ffffff", c = colors[2] ?? b;
     for (const { m, part } of w.fabrics) {
-      m.color.set(colors[part.zone] ?? main); if (VARIANT.has(m.kind)) calm(m.color);
+      m.color.set(colors[part.zone] ?? main); if (COVERS.has(w.slot)) clearOfSkin(m.color, this.skin.color); if (VARIANT.has(m.kind)) calm(m.color);
       m.sheenColor.set(colors[part.zone] ?? main).lerp(new THREE.Color("#ffffff"), 0.55);
       m.u.uColB.value.set(part.zone === 0 ? b : main); m.u.uColC.value.set(c);
       setPattern(m, part.zone === 0 && VARIANT.has(m.kind) ? pattern : m.kind === "tulle" && pattern === "sparkle" ? "sparkle" : "plain");
@@ -199,7 +213,7 @@ export class Doll {
     this.animator.shoes = { heel: s?.heel ?? 0, lift: s?.lift ?? 0 };
     this.animator.clear = Math.max(0, ...all.map((w) => w.model.meta.arms ?? 0));
     this.bodySkin.u.uMidriff.value = this.worn.has("top") && this.worn.has("bottom") ? 1 : 0;
-    this.bodySkin.u.uStrap.value = this.worn.has("dress") || this.worn.has("top") ? 0 : 1;
+    this.bodySkin.u.uCami.value = this.worn.has("dress") || this.worn.has("top") ? 0 : 1;
     const navel = this.worn.get("navel"); if (navel) navel.group.visible = this.worn.has("top") && this.worn.has("bottom"); // otherwise it would sit on the slip
     this.animator.carry = !!this.worn.get("bag"); this.animator.grip = this.worn.get("held")?.model.meta.grip ?? "";
     if (this.hair) for (const t of this.hair.ties) t.color.set(this.tieColor());
@@ -229,7 +243,7 @@ export class Doll {
       for (const n in d) inf[d[n]] = an.morphs[n] ?? this.staticMorphs[n] ?? this.style[n] ?? 0;
     }
     for (const e of [this.eyes.L, this.eyes.R]) { e.u.uGaze.value.copy(an.gaze); e.u.uIris.value = 0.58 + 0.10 * (this.style.district ?? 0); }
-    an.lids = 0.11 + 0.33 * (this.style.district ?? 0);
+    an.lids = 0.11 + 0.23 * (this.style.district ?? 0);
     let done = false;
     const speed = 1.75 / 0.85;
     for (const w of this.worn.values()) if (w.reveal < 2.2) {

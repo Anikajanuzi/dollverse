@@ -16,7 +16,7 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
     tA: { value: masks.a }, tB: { value: masks.b }, tC: { value: masks.c }, tD: { value: masks.d }, tE: { value: masks.e }, tF: { value: masks.f },
     uRect: { value: new THREE.Vector3(masks.rect.w, masks.rect.y0, masks.rect.h) },
     uLips: c("#c0506a"), uShadow: c("#b48ad8"), uBlush: c("#e8788a"), uBrow: c("#4a2f22"), uPaint: c("#ffe9a8"), uSlip: c("#f6dfee"), uWarm: c("#d0523f"),
-    uAmt: { value: new THREE.Vector4(0.8, 0.5, 0.5, 0) }, uAmt2: { value: new THREE.Vector4(0, 0, 0, 0) }, uPaintSel: { value: new THREE.Vector3() }, uPaintSel2: { value: new THREE.Vector4() }, uShadow2: c("#b48ad8"), uMore: { value: new THREE.Vector3() }, uStrap: { value: 1 }, uMidriff: { value: 0 }, uMouth: { value: new THREE.Vector2(...masks.mouth) }, uGloss: { value: 0.5 }, uLiner: { value: 0.6 },
+    uAmt: { value: new THREE.Vector4(0.8, 0.5, 0.5, 0) }, uAmt2: { value: new THREE.Vector4(0, 0, 0, 0) }, uPaintSel: { value: new THREE.Vector3() }, uPaintSel2: { value: new THREE.Vector4() }, uShadow2: c("#b48ad8"), uMore: { value: new THREE.Vector3() }, uCami: { value: 1 }, uMidriff: { value: 0 }, uMouth: { value: new THREE.Vector2(...masks.mouth) }, uGloss: { value: 0.5 }, uLiner: { value: 0.6 },
   };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -24,7 +24,7 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
       .replace("#include <skinning_vertex>", "#include <skinning_vertex>\n" + VERT_MAIN + "\nvRestN = normal;");
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", "#include <common>\n" + FRAG_PARS + /* glsl */ `
-        varying vec3 vRestN; uniform sampler2D tA, tB, tC, tD, tE, tF; uniform vec4 uPaintSel2; uniform vec3 uShadow2, uMore; uniform vec3 uRect, uLips, uShadow, uBlush, uBrow, uPaint, uSlip, uWarm, uPaintSel; uniform vec4 uAmt, uAmt2; uniform vec2 uMouth; uniform float uGloss, uLiner, uStrap, uMidriff; float slipM; float lipM; float wetM; float shim;`)
+        varying vec3 vRestN; uniform sampler2D tA, tB, tC, tD, tE, tF; uniform vec4 uPaintSel2; uniform vec3 uShadow2, uMore; uniform vec3 uRect, uLips, uShadow, uBlush, uBrow, uPaint, uSlip, uWarm, uPaintSel; uniform vec4 uAmt, uAmt2; uniform vec2 uMouth; uniform float uGloss, uLiner, uCami, uMidriff; float slipM; float lipM; float wetM; float shim;`)
       .replace("#include <color_fragment>", /* glsl */ `
         if (hidden()) discard;
         wetM = smoothstep(-.27, -.45, vCov.y) * smoothstep(.045, .035, length(vRest.xy - uMouth)); slipM = 0.; lipM = 0.; shim = 0.;
@@ -49,14 +49,16 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
         { // built-in slip
           float ax = abs(vRest.x), k = smoothstep(-.03,.05,vRest.z);
           float top = 1.292 + .022 * exp(-pow((ax - .068) / .042, 2.)) * k - .03 * (1. - k);
-          float strap = step(abs(ax - .092), .006) * step(vRest.y, 1.46) * step(1.2, vRest.y);
+          top = mix(top, 1.352 + .020 * smoothstep(.02, .080, ax) - .045 * smoothstep(.092, .128, ax) - .012 * (1. - k), uCami); // a full camisole whenever nothing is worn over it
+          float strap = smoothstep(.0135, .0120, abs(ax - .080)) * step(vRest.y, 1.47) * step(1.3, vRest.y) * uCami;
           float leg = vRest.y - .865 - .32 * max(ax - .012, 0.);
           float in1 = smoothstep(-.0015,.0015, top - vRest.y) * smoothstep(-.0015,.0015, leg) * step(vCov.y, .0);
-          slipM = max(in1, strap * uStrap) * (1. - uMidriff * smoothstep(1.03, 1.035, vRest.y)); float hem = (1. - smoothstep(.004,.006, abs(top - vRest.y - .004))) + (1. - smoothstep(.004,.006, abs(leg - .004)));
-          sk = mix(sk, mix(uSlip, vec3(1.), .45 * clamp(hem, 0., 1.)), slipM);
+          slipM = max(in1, strap) * (1. - uMidriff * smoothstep(1.03, 1.035, vRest.y)); float hem = (1. - smoothstep(.004,.006, abs(top - vRest.y - .004))) + (1. - smoothstep(.004,.006, abs(leg - .004)));
+          vec2 dq = vec2(atan(vRest.x, vRest.z) * .13, vRest.y) / .021; dq.x += .5 * mod(floor(dq.y), 2.); float dot_ = smoothstep(.17, .13, length(fract(dq) - .5));
+          sk = mix(sk, mix(uSlip, vec3(1.), max(.75 * clamp(hem, 0., 1.), .6 * dot_)), slipM);
         }
         diffuseColor.rgb = sk;`)
-      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, mix(.55, .16, uGloss), lipM); roughnessFactor = mix(roughnessFactor, .4, slipM); roughnessFactor = mix(roughnessFactor, .25, clamp(shim, 0., 1.));")
+      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, mix(.55, .16, uGloss), lipM); roughnessFactor = mix(roughnessFactor, .8, slipM); roughnessFactor = mix(roughnessFactor, .25, clamp(shim, 0., 1.));")
       .replace("#include <emissivemap_fragment>", /* glsl */ `
         { vec3 V = normalize(vViewPosition); float f = pow(1. - clamp(dot(normalize(normal), V), 0., 1.), 2.6);
           totalEmissiveRadiance += (1. - slipM) * diffuseColor.rgb * mix(vec3(1.), uWarm * 1.5, .55) * f * .30 * (1. - .8 * max(lipM, wetM));
@@ -141,10 +143,11 @@ export function makeHair(shared: SharedUniforms, hull: HairCollider["uniforms"])
           float clump = vn(vec2(x * 1.3, vUv2.y * .9 + 5.));
           strand = .5 + (f1 - .5) * .55 + (f2 - .5) * .6 * smoothstep(.09, .03, w) + (f3 - .5) * .5 * smoothstep(.035, .012, w);
           if (vUv2.y > .84 && vn(vec2(x * 7., 2.)) * .75 + f2 * .25 < smoothstep(.84, 1.02, vUv2.y)) discard;
-          float len = smoothstep(.25, 1., vUv2.y); vec3 c = mix(diffuseColor.rgb, uTip, len * .8);
+          float len = smoothstep(.25, 1., vUv2.y) * (1. - smoothstep(1.60, 1.63, vRest.y) * smoothstep(.07, .10, vRest.z)); // a fringe is short: it keeps the colour of the roots
+          vec3 c = mix(diffuseColor.rgb, uTip, len * .8);
           float dark = clamp((.52 - strand) * 1.5 + (.5 - clump) * .55, 0., 1.);
           c = mix(c * (.88 + .30 * strand), c * c * .62 + c * .08, dark);
-          c *= mix(.42, 1., vLock) * mix(.80, 1., smoothstep(0., .10, vUv2.y)); if (!gl_FrontFacing) c *= .5; diffuseColor.rgb = c; diffuseColor.a = root; }`)
+          c *= mix(.42, 1., vLock) * mix(.80, 1., smoothstep(0., .10, vUv2.y)); if (!gl_FrontFacing) c *= .28 + .42 * c; diffuseColor.rgb = c; diffuseColor.a = root; }`)
       .replace("#include <normal_fragment_maps>", /* glsl */ `
         { vec3 t = vFlow - normal * dot(vFlow, normal); hairT = length(t) > 1e-4 ? normalize(t) : vec3(0., 1., 0.); }`)
       .replace("#include <lights_fragment_end>", /* glsl */ `#include <lights_fragment_end>

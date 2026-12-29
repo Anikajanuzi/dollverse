@@ -36,7 +36,7 @@ export default function Lab() {
         async shot(s: Shot) {
           r.setSize(s.w, s.h, false); r.domElement.style.width = s.w + "px"; r.domElement.style.height = s.h + "px";
           scene.background = s.bg === null ? null : new THREE.Color(s.bg ?? "#6d5a86");
-          doll.setLook(mergeLook(DEFAULT_LOOK, s.look ?? {})); doll.setStyle(s.style ?? {}, true);
+          doll.setLook(mergeLook(DEFAULT_LOOK, s.look ?? {})); doll.setStyle(s.style ?? {}, true); if (s.set) doll.setSlip(universe(s.set).slip);
           await doll.setOutfit(s.outfit ?? {}, false);
           await new Promise((ok) => setTimeout(ok, 350)); // hair swaps in on its own
           const a = doll.animator; a.pose = s.pose ?? "dollbox"; a.expression = s.expression ?? "sweet"; a.yaw = s.yaw ?? 0; a.look.set(...(s.look2 ?? [0, 0]));

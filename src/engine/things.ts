@@ -12,7 +12,7 @@ export interface Thing {
   name: string;
   at: [number, number, number]; yaw?: number; scale?: number;
   /** Where it stands on a tall, narrow screen, when that differs. */
-  narrow?: [number, number, number];
+  narrow?: [number, number, number]; narrowScale?: number;
   /** Radius of the soft shadow under it; 0 for things that hang or fly. */
   shadow?: number;
   /** Seconds its answer lasts. */
@@ -75,8 +75,8 @@ export class Things {
   get ids() { return this.live.map((l) => l.def.id); }
   setNarrow(n: boolean) { if (n !== this.isNarrow) { this.isNarrow = n; this.place(); } }
   private place() {
-    for (const l of this.live) { l.home.set(...((this.isNarrow && l.def.narrow) || l.def.at)); l.root.position.copy(l.home); }
-    for (const o of this.root.children) { const l = o.userData.of as Live | undefined; if (l) o.position.set(l.home.x, l.home.y + 0.004, l.home.z); }
+    for (const l of this.live) { l.home.set(...((this.isNarrow && l.def.narrow) || l.def.at)); l.root.position.copy(l.home); const k = this.isNarrow ? l.def.narrowScale ?? 1 : 1; l.root.userData.k = k; l.root.scale.setScalar((l.def.scale ?? 1) * k); }
+    for (const o of this.root.children) { const l = o.userData.of as Live | undefined; if (l) { o.position.set(l.home.x, l.home.y + 0.004, l.home.z); o.scale.setScalar(l.root.userData.k as number); } }
   }
 
   /** The thing under a point on the screen, unless the doll stands in front of it. */

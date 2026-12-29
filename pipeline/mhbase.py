@@ -344,6 +344,8 @@ def almond(p, d):
         u = np.hypot(e[:, 0] / 0.040, e[:, 1] / 0.030)
         w = (1 - smooth(1.0, 2.1, u)) * front
         x = e[:, 0] * g / 0.037
+        q[:, 1] -= 0.10 * e[:, 0] * g * w  # level the slant: a raised inner corner is friendly, a low one is a scowl
+        q[:, 1] += 0.0050 * smooth(0.1, -0.85, x) * smooth(-0.004, 0.010, e[:, 1]) * w
         up = np.where(e[:, 1] < 0, -0.46 * e[:, 1], 0.0) + 0.0045 * smooth(0.2, 1.0, x) * smooth(-0.03, 0.0, e[:, 1])
         q[:, 1] += up * w
         e = q - c

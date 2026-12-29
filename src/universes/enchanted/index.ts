@@ -36,6 +36,6 @@ export const enchanted: Universe = {
   ],
   poses: ["dollbox", "curtsy", "second", "arabesque", "offering", "princesswave", "wish", "blowkiss", "shyfold", "leap", "overshoulder", "hairflip", "wave", "hip"],
   reveal: "#fff2b0",
-  slip: "#f6dfee",
+  slip: "#d977b4",
   music: "waltz",
 };
