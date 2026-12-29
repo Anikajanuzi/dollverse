@@ -5,21 +5,7 @@ import type { UpcomingUniverse } from "@/universes/types";
 const Layer = ({ depth, children }: { depth: number; children: ReactNode }) => <g className="layer" style={{ "--d": depth } as CSSProperties}>{children}</g>;
 const spread = (n: number, f: (i: number, a: number, b: number) => ReactNode) => Array.from({ length: n }, (_, i) => f(i, (i * 0.618034) % 1, (i * 0.754878) % 1));
 const Star = ({ x, y, r }: { x: number; y: number; r: number }) => <path transform={`translate(${x} ${y}) scale(${r})`} d="M0-1 .16-.16 1 0 .16.16 0 1-.16.16-1 0-.16-.16z" />;
-const Bat = () => <path d="M0 0c-2-5-5-6-6-10 0 5-3 8-6 8-6-5-14-3-18 3 7-1 9 3 9 9 5-4 10-1 12 5 3-3 6-1 9 5 3-6 6-8 9-5 2-6 7-9 12-5 0-6 2-10 9-9-4-6-12-8-18-3-3 0-6-3-6-8-1 4-4 5-6 10z" />;
 const Fish = ({ a, b }: { a: string; b: string }) => <><path fill={b} d="m-12 0-11-9c3 6 3 12 0 18z" /><path fill={a} d="M-14 0C-6-12 10-12 17 0 10 12-6 12-14 0z" /><path fill={b} d="M-2-9c4-7 9-7 12-5-2 2-4 5-4 7zM0-8c4 5 4 11 0 16l5-1c4-5 4-10 0-14z" /><circle cx="11" cy="-2" r="1.8" fill="#123" /></>;
-
-function Monster() {
-  const windows = (xs: [number, number][]) => xs.map(([x, y], i) => <path key={i} className="lit" style={{ animationDelay: `${i * 0.4}s` }} d={`M${x - 5} ${y + 16}V${y}q5-9 10 0v16z`} />);
-  return <>
-    <defs><linearGradient id="mo-sky" x2="0" y2="1"><stop stopColor="#1d0f42" /><stop offset=".55" stopColor="#5b2f91" /><stop offset="1" stopColor="#c66fb0" /></linearGradient><radialGradient id="mo-moon"><stop stopColor="#fdfbe0" /><stop offset=".8" stopColor="#d6f2c2" /><stop offset="1" stopColor="#a5dfae" /></radialGradient></defs>
-    <rect width="300" height="430" fill="url(#mo-sky)" />
-    <Layer depth={4}><circle cx="205" cy="104" r="84" fill="#b6f0c0" opacity=".16" /><circle cx="205" cy="104" r="58" fill="url(#mo-moon)" /><g fill="#b5dfb0" opacity=".6"><circle cx="185" cy="88" r="9" /><circle cx="222" cy="122" r="13" /><circle cx="216" cy="78" r="5" /></g><g fill="#fff">{spread(16, (i, a, b) => <Star key={i} x={10 + a * 280} y={14 + b * 170} r={1.6 + (i % 3)} />)}</g></Layer>
-    <Layer depth={8}><path fill="#3b2069" d="M0 330V262l22-34 22 34v24h26v-88l20-46 20 46v62h20V176l26-62 26 62v72h18v-46l20-44 20 44v78h20v-30l20-32 20 32v106z" /><g fill="#e9ff9a">{windows([[90, 210], [90, 244], [156, 186], [156, 220], [156, 254], [220, 214], [220, 248], [22, 272], [260, 262]])}</g><circle cx="156" cy="152" r="11" fill="#ff9ad8" /><path stroke="#3b2069" strokeWidth="2" d="M145 152h22m-11-11v22" /></Layer>
-    <Layer depth={14}><g transform="translate(0 -62)"><path fill="#24123f" d="M0 520V318q70-24 150-14t150 4v212z" /><path fill="none" stroke="#120824" strokeWidth="7" strokeLinecap="round" d="M34 392c4-50-6-80 6-124m-4 62c-14-10-22-26-24-42m28 20c14-8 20-20 22-36M38 288c-6-14-14-20-24-24" /><g stroke="#120824" strokeWidth="4" fill="none">{spread(8, (i) => <path key={i} d={`M${100 + i * 28} 372v-58m-5 8 5-12 5 12`} />)}<path d="M92 336h214m-214 20h214" /></g></g></Layer>
-    <Layer depth={22}><g transform="translate(214 262)"><path fill="#17091f" d="M-22-62h34v52c22 6 42 12 44 28H-26c2-26 6-50 4-80z" /><path fill="#8fe0a0" d="M-28 18h86v13h-86z" /><path fill="#17091f" d="M-28 31h86v8h-86z" /><path stroke="#ff8ad0" strokeWidth="3" d="m-18-52 24 9m-24 4 24 9m-24 4 26 9m-24 4 26 9" /><path fill="#ff8ad0" d="M-26-72c8 8 12 0 20 4 8-6 14 4 22-2v14h-42z" /></g></Layer>
-    <g className="react" fill="#160a2c">{spread(7, (i, a, b) => <g key={i} transform={`translate(${40 + a * 220} ${60 + b * 130}) scale(${0.55 + 0.1 * (i % 4)})`}><g className="flap" style={{ animationDelay: `${-i * 0.3}s` }}><Bat /></g></g>)}</g>
-  </>;
-}
 
 function Ocean() {
   const tower = (x: number, y: number, h: number, w: number, c: string, s = "#ff9fc8") => <g key={x}><path fill={c} d={`M${x - w} ${y + h}V${y}h${w * 2}v${h}z`} /><path fill={s} d={`M${x - w - 6} ${y + 2}C${x - w - 10} ${y - w * 1.2} ${x - 6} ${y - w * 2.2} ${x} ${y - w * 2.9} ${x + 6} ${y - w * 2.2} ${x + w + 10} ${y - w * 1.2} ${x + w + 6} ${y + 2}z`} /><path fill="none" stroke="#fff" strokeOpacity=".65" strokeWidth="2" d={`M${x} ${y - w * 2.6}V${y}M${x - w * 0.55} ${y}q-2-${w * 1.1} ${w * 0.4}-${w * 1.9}M${x + w * 0.55} ${y}q2-${w * 1.1}-${w * 0.4}-${w * 1.9}`} /><circle cx={x} cy={y - w * 3} r="5" fill="#fffbe8" /><path className="lit" fill="#fff6b8" d={`M${x - 6} ${y + 34}v-14q6-10 12 0v14z`} /></g>;
@@ -46,6 +32,6 @@ function Galaxy() {
   </>;
 }
 
-const SCENES = { bat: Monster, shell: Ocean, planet: Galaxy };
+const SCENES = { shell: Ocean, planet: Galaxy };
 /** An original drawing of a world that is still to be made. It moves, but it never pretends to be a way in. */
 export function Teaser({ motif }: { motif: UpcomingUniverse["motif"] }) { const Scene = SCENES[motif]; return <svg className="teaser" viewBox="0 0 300 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><Scene /></svg>; }

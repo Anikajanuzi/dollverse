@@ -2,9 +2,11 @@
 type Fx = "tap" | "dress" | "sparkle" | "whoosh" | "shutter" | "unlock" | "undo" | "enter";
 type Tune = { bpm: number; steps: number; melody: (number | null)[]; bass: number[]; chords: number[][]; lead: OscillatorType; drums: boolean };
 
+export type TuneName = "waltz" | "bounce" | "shimmer" | "creep";
+
 const N = null;
 /** Notes are semitones from A4. All tunes were written for this game. */
-const TUNES: Record<"waltz" | "bounce" | "shimmer", Tune> = {
+const TUNES: Record<TuneName, Tune> = {
   waltz: {
     bpm: 132, steps: 3, lead: "sine", drums: false,
     melody: [3, N, 7, 10, N, 7, 8, N, 5, 3, N, N, 1, N, 5, 8, N, 12, 10, N, N, N, 7, 8, 10, N, 15, 14, N, 10, 12, N, 8, 7, N, N, 5, N, 8, 7, N, 2, 3, N, N, N, N, N],
@@ -20,12 +22,17 @@ const TUNES: Record<"waltz" | "bounce" | "shimmer", Tune> = {
     melody: [5, N, 9, 12, N, 12, N, 9, 10, N, 9, N, 5, N, N, N, 2, N, 5, 10, N, 10, N, 9, 7, N, 5, N, 7, N, N, N, 9, N, 12, 16, N, 14, N, 12, 14, N, 12, 10, N, 9, N, N, 10, N, 9, 7, N, 4, N, 7, 5, N, N, 0, 5, N, N, N],
     bass: [-16, -16, -19, -19, -23, -23, -21, -21, -16, -12, -23, -23, -23, -21, -16, -16], chords: [[-7, -4, 0], [-7, -4, 0], [-7, -3, 0], [-7, -3, 0], [-7, -2, 2], [-7, -2, 2], [-9, -5, -2], [-5, -2, 1], [-7, -4, 0], [-3, 0, 4], [-7, -2, 2], [-7, -2, 2], [-7, -2, 2], [-5, -2, 1], [-7, -3, 0], [-7, -3, 0]],
   },
+  creep: {
+    bpm: 196, steps: 4, lead: "triangle", drums: true,
+    melody: [0, N, 3, N, 2, 3, N, N, 0, N, -1, N, 0, N, N, N, 0, N, 3, N, 5, 6, N, 5, 3, N, 2, N, -1, N, N, N, 8, N, 7, N, 5, N, 3, N, 5, N, 3, N, 2, N, 0, N, -1, N, 2, N, 5, N, 4, 5, 3, 2, N, -1, 0, N, N, N],
+    bass: [-24, -24, -24, -17, -24, -24, -19, -17, -16, -16, -19, -19, -17, -17, -24, -24], chords: [[-9, -5, 0], [-9, -5, 0], [-9, -5, 0], [-10, -5, -1], [-9, -5, 0], [-9, -6, 0], [-7, -4, 0], [-10, -5, -1], [-9, -4, 0], [-9, -4, 0], [-7, -4, 0], [-7, -4, 0], [-10, -7, -1], [-10, -7, -1], [-9, -5, 0], [-9, -5, 0]],
+  },
 };
 const hz = (n: number) => 440 * 2 ** (n / 12);
 
 class Sound {
   private ctx?: AudioContext; private music?: GainNode; private fx?: GainNode; private room?: ConvolverNode;
-  private tune: "waltz" | "bounce" | "shimmer" | null = null; private step = 0; private next = 0; private timer?: ReturnType<typeof setInterval>;
+  private tune: TuneName | null = null; private step = 0; private next = 0; private timer?: ReturnType<typeof setInterval>;
   private level = { music: 0.5, sfx: 0.7, muted: false };
 
   /** Browsers only allow sound after a tap or key press, so this runs on the first one. */
@@ -44,7 +51,7 @@ class Sound {
     if (!this.ctx) return; const now = this.ctx.currentTime, { music, sfx, muted } = this.level;
     this.music!.gain.setTargetAtTime(muted ? 0 : music * 0.5, now, t); this.fx!.gain.setTargetAtTime(muted ? 0 : sfx * 0.7, now, t);
   }
-  playTune(t: "waltz" | "bounce" | "shimmer" | null) { if (t === this.tune) return; this.tune = t; this.step = 0; clearInterval(this.timer); this.timer = undefined; if (t && this.ctx) this.run(); }
+  playTune(t: TuneName | null) { if (t === this.tune) return; this.tune = t; this.step = 0; clearInterval(this.timer); this.timer = undefined; if (t && this.ctx) this.run(); }
   private run() { if (this.timer) return; this.next = this.ctx!.currentTime + 0.1; this.timer = setInterval(() => this.schedule(), 90); }
 
   private schedule() {
@@ -72,7 +79,7 @@ class Sound {
   /** Plays a run of notes, in semitones from A4, like a chime. */
   chime(ns: number[], gap: number, vol: number) { if (!this.ctx || this.ctx.state !== "running") return; const t = this.ctx.currentTime; ns.forEach((n, i) => { this.note(hz(n), t + i * gap, 1.3, vol, "sine", this.fx!); this.note(hz(n + 12), t + i * gap, 0.5, vol * 0.3, "triangle", this.fx!); }); }
   /** Two small animals, synthesised. */
-  voice(k: "meow" | "woof") {
+  voice(k: "meow" | "woof" | "squeak" | "caw" | "boo") {
     if (!this.ctx || this.ctx.state !== "running") return; const c = this.ctx, t = c.currentTime;
     const cry = (at: number, dur: number, path: [number, number, number], vol: number) => {
       const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = "sawtooth"; f.type = "bandpass"; f.Q.value = 2.2;
@@ -80,7 +87,10 @@ class Sound {
       f.frequency.setValueAtTime(path[0] * 1.6, at); f.frequency.linearRampToValueAtTime(path[1] * 2.6, at + dur * 0.4); f.frequency.linearRampToValueAtTime(path[2] * 1.5, at + dur);
       g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + dur * 0.18); g.gain.exponentialRampToValueAtTime(0.0004, at + dur); o.connect(f).connect(g).connect(this.fx!); o.start(at); o.stop(at + dur + 0.02);
     };
-    if (k === "meow") { cry(t, 0.42, [620, 880, 560], 0.32); } else for (const d of [0, 0.2]) { cry(t + d, 0.13, [420, 520, 210], 0.5); this.noise(t + d, 0.07, 0.12, 900, this.fx!, 400); }
+    if (k === "squeak") for (const d of [0, 0.13, 0.24]) cry(t + d, 0.09, [1500, 2300, 1700], 0.16);
+    else if (k === "caw") for (const d of [0, 0.3]) { cry(t + d, 0.24, [560, 640, 380], 0.34); this.noise(t + d, 0.18, 0.08, 1500, this.fx!, 900); }
+    else if (k === "boo") cry(t, 0.95, [330, 520, 240], 0.3);
+    else if (k === "meow") { cry(t, 0.42, [620, 880, 560], 0.32); } else for (const d of [0, 0.2]) { cry(t + d, 0.13, [420, 520, 210], 0.5); this.noise(t + d, 0.07, 0.12, 900, this.fx!, 400); }
   }
   /** Four bars of a dance beat. */
   beat() {

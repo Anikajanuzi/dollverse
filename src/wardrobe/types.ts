@@ -21,7 +21,7 @@ export interface GarmentDef {
 }
 
 export const CATEGORIES = [
-  "dresses", "tops", "bottoms", "outerwear", "shoes", "jewelry", "bags", "accessories", "glasses", "piercings", "fantasy",
+  "dresses", "tops", "bottoms", "outerwear", "shoes", "jewelry", "bags", "accessories", "glasses", "piercings", "fantasy", "creature",
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 

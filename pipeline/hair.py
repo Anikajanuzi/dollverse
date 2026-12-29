@@ -590,6 +590,64 @@ def third_season(save):
     s.add(cap(0.004)); fringe(s, seed=29, span=60, sweep=0.95, y_end=1.652); save(s, "starlet-waves")
 
 
+def fourth_season(save):
+    """Monster Academy: hair with opinions."""
+    from geom import sphere
+    s = Style(); s.add(cap(0.004))  # every lock is a small sleepy snake
+    for sd in (1, -1):
+        for cnt, kw in ((7, dict(length=0.50, layer=0, seed=201, az=(100, 181), q0=0.10, spread=0.5, lift=0.024, lvar=0.24, clump=0.0)), (5, dict(length=0.34, layer=1, seed=204, az=(96, 181), q0=0.05, spread=0.4, lift=0.034, lvar=0.24, clump=0.0)),
+                        (3, dict(length=0.30, layer=0, seed=208, q0=0.10, q1=0.44, az=(70, 112), leave=(-0.02, -0.14), back=False, forward=0.034, fan=(0.080, 0.165), lift=0.022, lvar=0.24, clump=0.0))):
+            ln = kw.pop("length"); P = comb(sd, ln, n=cnt, **kw)[0].reshape(cnt, -1, 3)
+            for i, line in enumerate(P):
+                L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]; m = 70; k = np.linspace(0, 1, m); q = np.stack([np.interp(k * L[-1], L, line[:, j]) for j in range(3)], 1); g = smooth(0.30, 0.60, k)
+                q[:, 0] += 0.016 * np.sin(k * 15 + i * 1.7) * g; q[:, 2] += 0.010 * np.cos(k * 15 + i * 1.7) * g * (1 if kw["back"] is False else -1) if "back" in kw else -0.012 * (1 + np.cos(k * 15 + i * 1.7)) * g
+                r = 0.0165 * (0.75 + 0.35 * np.sin(np.pi * np.clip(k * 0.9 + 0.1, 0, 1))) * (1 - 0.30 * smooth(0.82, 1, k)); s.add(strands(tube(q, r, 9), 0.0165), np.repeat(smooth(0.35, 1.0, k), 9) * 0.55)
+                d = q[-1] - q[-5]; d /= np.linalg.norm(d); o = np.array([q[-1][0] * 0.4, 0, q[-1][2]]); o /= np.linalg.norm(o) + 1e-9; x = np.cross(d, o); x /= np.linalg.norm(x); p, t = sphere((0, 0, 0), 1, 14, 10); hd = q[-1] + d * 0.012; s.add((hd + p[:, :1] * x * 0.0225 + p[:, 1:2] * d * 0.0290 + p[:, 2:] * o * 0.0150, t, np.zeros((len(p), 2)), 0.6), 0.55)
+                for e in (1, -1): p, t = sphere((0, 0, 0), 0.0056, 8, 6); s.add((hd + x * e * 0.0125 + d * 0.006 + o * 0.0125 + p, t, np.zeros((len(p), 2)), -0.72), 0.55)  # dark little eyes, part of the hair so they always travel with it
+    save(s, "snake-locks")
+
+    s = Style()  # a towering beehive with two long curls
+    s.add(cap()); up = np.array([0, 0.90, -0.42]); gathered(s, up, off=0.018, lift=0.020, seed=61)
+    c0 = scalp(np.pi, np.arcsin(0.90), -0.030); n = 46; a = np.linspace(0, 2 * np.pi, 72, endpoint=False)
+    for j in range(15):  # wound rolls, one on top of the other
+        k = j / 14; R = 0.078 * np.sin(np.pi * np.clip(0.30 + 0.66 * k, 0, 1)) ** 0.75; c = c0 + np.array([0, 0.158, -0.028]) * k; ring = np.stack([np.sin(a) * R, 0.010 * np.sin(a + j * 1.1) + 0 * a, np.cos(a) * R * 1.05], 1) + c; s.add(strands(tube(ring, 0.0118 * (0.9 + 0.12 * np.sin(a * 2 + j)), 9, closed=True), 0.0118), 0.05)
+    p, t = sphere(c0 + [0, 0.078, -0.014], 1, 24, 16); s.add(((p - (c0 + [0, 0.078, -0.014])) * [0.074, 0.098, 0.078] + c0 + [0, 0.078, -0.014], t, np.zeros((len(p), 2)), 0.6), 0.05)
+    for sd in (1, -1):
+        c = np.array([[0.086 * sd, 1.655, 0.040], [0.098 * sd, 1.600, 0.052], [0.098 * sd, 1.540, 0.058], [0.100 * sd, 1.470, 0.075], [0.102 * sd, 1.400, 0.100]]); from scipy.interpolate import CubicSpline
+        s.add(ringlet(CubicSpline(np.linspace(0, 1, 5), c)(np.linspace(0, 1, 60)), 0.0125, 0.040, 0.0150, sd, dirn=sd))
+    wisps(s, 21, 0.06); d = np.array([0, 1.0, -0.15]); save(s, "midnight-beehive", [tie(c0 + [0, 0.018, -0.004], d, 0.0085, 0.072)])
+
+    s = Style(); s.add(cap()); acc = []  # two buns with little bat wings of hair
+    d1 = np.array([0.70, 0.70, -0.10]); d1 /= np.linalg.norm(d1)
+    for sg in (1, -1):
+        dd = d1 * [sg, 1, 1]; split_gather(s, dd, seed=48 + sg); c = scalp(np.arctan2(dd[0], dd[2]), np.arcsin(dd[1]), 0.024); knot(s, c, 0.034, dd, seed=19)
+        th = np.radians(np.linspace(78, -24, 46)); f = np.linspace(0, 3, 46); scal = 1 - 0.30 * np.abs(np.sin(np.pi * f)) ** 0.7; reach = (0.150 - 0.018 * f) * scal  # wing outline: four points, three scallops
+        k = np.linspace(0.12, 1, 20); out = np.stack([np.cos(th) * sg, np.sin(th), np.full(46, -0.18)], 1)
+        for dz in (0.0045, -0.0045):
+            line = c + dd * 0.008 + k[None, :, None] * reach[:, None, None] * out[:, None, :] + np.array([0, 0, 1.0]) * (dz * (1 - 0.8 * k) + 0.010 * np.sin(k * np.pi))[None, :, None]
+            s.add(sheet(line, flip=(sg > 0) == (dz > 0)), 0.12)
+        for i in (0, 15, 30, 45):
+            q = c + dd * 0.008 + np.outer(k * reach[i], out[i]) + np.outer(0.010 * np.sin(k * np.pi), [0, 0, 1.0]); s.add(strands(tube(q, 0.0062 * (1 - 0.8 * k), 7), 0.006), 0.12)
+        acc.append(tie(c - dd * 0.018, dd, 0.0052, 0.030))
+    loose_back(s); fringe(s, seed=23, span=50, sweep=0.06); save(s, "batwing-buns", acc)
+
+    s = Style()  # poker straight, with blunt cheek-length sides and a blunt fringe
+    loose(s, 0.62, seed=74, lvar=0.004, az=(96, 181), spread=0.16, lift=0.010, clump=0.0010, layers=3)
+    for sd in (1, -1):
+        for j in (0, 1, 2): s.add(comb(sd, 0.165 - 0.004 * j, n=44, seed=121 + sd + 4 * j, layer=j, q0=0.0, q1=0.44, az=(66, 104), leave=(0.0, -0.10), back=False, forward=0.012, fan=(0.078, 0.112), clump=0.0008, lift=0.013, lvar=0.004, taper_out=0.0))
+    fringe(s, seed=25, y_end=1.662, sweep=0.0, span=58); save(s, "moonlit-straight")
+
+    s = Style()  # a shaggy cut that has been out all night
+    for ln, sd_, li, en in ((0.30, 75, 0.012, -0.030), (0.22, 78, 0.026, -0.036), (0.145, 81, 0.036, -0.036)):
+        loose(s, ln, seed=sd_, lvar=0.26, az=(74, 181), leave=(0.02, -0.28), end_in=en, spread=0.34, lift=li, layers=2, clump=0.0052, wave=0.009, wl=0.12, taper_out=0.3)
+    fringe(s, seed=27, y_end=1.652, sweep=0.30); wisps(s, 29, 0.10); save(s, "wild-shag")
+
+
+def loose_back(s):
+    for sd in (1, -1):
+        s.add(comb(sd, 0.44, n=50, seed=131 + sd, layer=1, az=(112, 181), q0=0.30, spread=0.30, wave=0.010, wl=0.16, lift=0.004, lvar=0.06))
+
+
 def ribbon_bow(at, size=0.058):
     """Two full loops, a knot and two short tails, facing forward."""
     parts = []
@@ -720,4 +778,5 @@ def build(out):
     save(s, "pop-pigtails", acc)
     second_season(save)
     third_season(save)
+    fourth_season(save)
     return sizes

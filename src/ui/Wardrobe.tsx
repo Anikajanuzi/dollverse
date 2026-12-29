@@ -17,7 +17,7 @@ const PATTERNS: { id: Pattern; name: string }[] = [
   { id: "floral", name: "Floral" }, { id: "sparkle", name: "Glitter" }, { id: "iridescent", name: "Pearl" }, { id: "galaxy", name: "Galaxy" },
 ];
 type Drawer = Category | "all";
-const TITLE: Record<Drawer, string> = { all: "Everything", dresses: "Dresses", tops: "Tops", bottoms: "Bottoms", outerwear: "Outerwear", shoes: "Shoes", jewelry: "Jewelry", bags: "Bags", accessories: "Accessories", glasses: "Glasses", piercings: "Piercings", fantasy: "Magic" };
+const TITLE: Record<Drawer, string> = { all: "Everything", dresses: "Dresses", tops: "Tops", bottoms: "Bottoms", outerwear: "Outerwear", shoes: "Shoes", jewelry: "Jewelry", bags: "Bags", accessories: "Accessories", glasses: "Glasses", piercings: "Piercings", fantasy: "Magic", creature: "Creature" };
 const DRAWERS: Drawer[] = ["all", ...CATEGORIES];
 const PAGE = 48;
 
@@ -43,7 +43,7 @@ export function Wardrobe({ world, director }: { world: Universe; director: Direc
   // Browsing shows one shelf per collection; loved and recent pieces keep their own order on one shelf.
   const shelves = only ? (shown.length ? [{ id: only, name: only === "loved" ? "Pieces you love" : "Worn lately", story: "", pieces: shown }] : []) : [...new Set(shown.map((g) => g.collection))].map((id) => ({ ...collection(id), pieces: shown.filter((g) => g.collection === id) }));
 
-  const look = (c: Drawer) => { const small = (k: Drawer) => k === "glasses" || k === "piercings", d = director.current; if (d && small(c)) d.zoom = 0.9; else if (d && small(cat)) d.zoom = 0; setCat(c); };
+  const look = (c: Drawer) => { const small = (k: Drawer) => k === "glasses" || k === "piercings" || k === "creature", d = director.current; if (d && small(c)) d.zoom = 0.9; else if (d && small(cat)) d.zoom = 0; setCat(c); };
   const clear = () => { setText(""); setSet(null); setFamily(null); setOnly(null); };
   const press = (id: string, on: boolean) => { sound.play(on ? "undo" : "dress"); if (director.current && garment(id)?.slot === "navel") director.current.zoom = 0; toggleItem(id); setFocus(on ? null : id); };
 
@@ -57,7 +57,7 @@ export function Wardrobe({ world, director }: { world: Universe; director: Direc
         <Round icon="surprise" label="Surprise outfit" onClick={() => { sound.play("sparkle"); surpriseMe(pool.map((e) => e.def).filter((g) => !shut(g.id)), set); setFocus(null); }} />
         <Round icon="startover" label="Start over" disabled={!worn.length} onClick={() => { sound.play("undo"); startOver(); setFocus(null); }} />
       </div>
-      <Tabs label="Wardrobe drawers" items={DRAWERS.map((c) => ({ id: c, name: TITLE[c], icon: c }))} value={cat} onPick={(c) => { look(c); setFocus(null); }} />
+      <Tabs label="Wardrobe drawers" items={DRAWERS.filter((c) => c !== "creature" || pool.some((e) => e.def.category === c)).map((c) => ({ id: c, name: TITLE[c], icon: c }))} value={cat} onPick={(c) => { look(c); setFocus(null); }} />
       <div className="scroll">
         <div className="switch"><button type="button" aria-pressed={!all} onClick={() => { setAll(false); setSet(null); }}>This world</button><button type="button" aria-pressed={all} onClick={() => setAll(true)}>All worlds</button></div>
         {browse && !only && <>

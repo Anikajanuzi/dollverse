@@ -9,7 +9,7 @@ import { Teaser } from "./Teaser";
 
 /** Which two portraits a world's card shows, when not the first two. */
 const STARS: Record<string, [number, number]> = { district: [1, 2] };
-const CHIMES = { bat: [3, 6, 9, 15, 12], shell: [15, 19, 22, 26, 29], planet: [22, 29, 34, 41, 36] };
+const CHIMES = { shell: [15, 19, 22, 26, 29], planet: [22, 29, 34, 41, 36] };
 
 export function WorldSelect({ onEnter, onAccount, onSettings }: { onEnter: (id: string) => void; onAccount: () => void; onSettings: () => void }) {
   const save = useGame((g) => g.save), email = useAccount((a) => a.email), muted = save.settings.muted, setSettings = useGame((g) => g.setSettings);
