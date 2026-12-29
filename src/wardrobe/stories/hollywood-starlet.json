@@ -1,0 +1,207 @@
+{
+ "id": "hollywood-starlet",
+ "name": "Hollywood Starlet",
+ "story": "Black and white films, red lips and very good lighting.",
+ "items": [
+  {
+   "id": "silver-screen-gown",
+   "name": "Silver screen gown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Bias satin, a cowl neck and a small train.",
+   "zones": [
+    "Satin",
+    "Brooch"
+   ],
+   "colors": [
+    "#efe4d0",
+    "#ffffff"
+   ],
+   "tags": [
+    "gown",
+    "halter"
+   ]
+  },
+  {
+   "id": "wiggle-dress",
+   "name": "Wiggle dress",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Cut so close that small steps are the only kind.",
+   "zones": [
+    "Crepe",
+    "Velvet",
+    "Buckle"
+   ],
+   "colors": [
+    "#b8283e",
+    "#2a1a24",
+    "#f0cf78"
+   ]
+  },
+  {
+   "id": "peplum-suit-jacket",
+   "name": "Peplum suit jacket",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Nipped at the waist, with a gold flower on the shoulder.",
+   "zones": [
+    "Wool",
+    "Velvet",
+    "Gold"
+   ],
+   "colors": [
+    "#5a6a88",
+    "#2a2a3e",
+    "#f0cf78"
+   ],
+   "tags": [
+    "blazer"
+   ]
+  },
+  {
+   "id": "palazzo-trousers",
+   "name": "Palazzo trousers",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "Sailor buttons and enough satin for two.",
+   "zones": [
+    "Satin",
+    "Buttons"
+   ],
+   "colors": [
+    "#f3e8d8",
+    "#fff6ee"
+   ],
+   "tags": [
+    "trousers",
+    "maxi"
+   ]
+  },
+  {
+   "id": "ostrich-wrap",
+   "name": "Ostrich wrap",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Three hundred plumes and one entrance.",
+   "zones": [
+    "Satin",
+    "Plumes"
+   ],
+   "colors": [
+    "#f7d0dc",
+    "#ffe6ee"
+   ]
+  },
+  {
+   "id": "draped-turban",
+   "name": "Draped turban",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Jewelled in the middle, and three plumes tall.",
+   "zones": [
+    "Satin",
+    "Jewel",
+    "Plumes"
+   ],
+   "colors": [
+    "#c8a8e8",
+    "#ffffff",
+    "#fff4fa"
+   ],
+   "tags": [
+    "hat"
+   ]
+  },
+  {
+   "id": "peep-toe-heels",
+   "name": "Peep-toe heels",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "With a cluster of stones on the toe.",
+   "zones": [
+    "Satin",
+    "Stones"
+   ],
+   "colors": [
+    "#b8283e",
+    "#ffffff"
+   ],
+   "tags": [
+    "heels"
+   ]
+  },
+  {
+   "id": "waterfall-diamonds",
+   "name": "Waterfall diamonds",
+   "slot": "ears",
+   "category": "jewelry",
+   "blurb": "Ten stones each, borrowed until midnight.",
+   "zones": [
+    "Stones",
+    "Setting"
+   ],
+   "colors": [
+    "#ffffff",
+    "#e4e8f0"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "minaudiere-clutch",
+   "name": "Minaudière",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "A tiny gold case with room for one lipstick.",
+   "zones": [
+    "Case",
+    "Rays",
+    "Stones"
+   ],
+   "colors": [
+    "#f0cf78",
+    "#d8a848",
+    "#ffffff"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "starlet-sunglasses",
+   "name": "Starlet sunglasses",
+   "slot": "face",
+   "category": "glasses",
+   "blurb": "For avoiding photographers, and for being photographed.",
+   "zones": [
+    "Frame",
+    "Stones",
+    "Lens"
+   ],
+   "colors": [
+    "#2a1a24",
+    "#ffffff",
+    "#4a3a4a"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "velvet-opera-coat",
+   "name": "Velvet opera coat",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Floor length, with a collar like a pillow.",
+   "zones": [
+    "Velvet",
+    "Satin",
+    "Clasp"
+   ],
+   "colors": [
+    "#6a1f4a",
+    "#f3a8c0",
+    "#ffffff"
+   ],
+   "tags": [
+    "coat"
+   ]
+  }
+ ]
+}

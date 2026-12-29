@@ -1,0 +1,224 @@
+{
+ "id": "strawberry-picnic",
+ "name": "Strawberry Picnic",
+ "story": "Gingham, warm bread and berries still in the sun.",
+ "items": [
+  {
+   "id": "gingham-picnic-dress",
+   "name": "Gingham picnic dress",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "The dress and the blanket finally match.",
+   "zones": [
+    "Check",
+    "Net and lace",
+    "Ribbon and berries"
+   ],
+   "colors": [
+    "#f28a9c",
+    "#ffffff",
+    "#d62848"
+   ],
+   "pattern": "plaid",
+   "tags": [
+    "mini"
+   ]
+  },
+  {
+   "id": "strawberry-field-dress",
+   "name": "Strawberry field dress",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Every berry sewn on by hand, none of them eaten.",
+   "zones": [
+    "Tulle",
+    "Berries",
+    "Leaves"
+   ],
+   "colors": [
+    "#ffd0dc",
+    "#d62848",
+    "#4f9a52"
+   ],
+   "tags": [
+    "mini"
+   ]
+  },
+  {
+   "id": "milkmaid-blouse",
+   "name": "Milkmaid blouse",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "A square neck, gathered by a ribbon.",
+   "zones": [
+    "Cotton",
+    "Lace",
+    "Ribbon"
+   ],
+   "colors": [
+    "#fff8ee",
+    "#ffffff",
+    "#f3a8c0"
+   ],
+   "tags": [
+    "blouse"
+   ]
+  },
+  {
+   "id": "apron-prairie-skirt",
+   "name": "Prairie skirt with apron",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "One pocket, big enough for scones.",
+   "zones": [
+    "Print",
+    "Apron",
+    "Heart pocket"
+   ],
+   "colors": [
+    "#a9c8ec",
+    "#ffffff",
+    "#f28a9c"
+   ],
+   "pattern": "floral",
+   "tags": [
+    "maxi"
+   ]
+  },
+  {
+   "id": "crochet-daisy-cardigan",
+   "name": "Crochet daisy cardigan",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Every daisy took an evening.",
+   "zones": [
+    "Knit",
+    "Daisies",
+    "Middles"
+   ],
+   "colors": [
+    "#f7dc8a",
+    "#ffffff",
+    "#f0a83a"
+   ],
+   "tags": [
+    "cardigan"
+   ]
+  },
+  {
+   "id": "picnic-bloomers",
+   "name": "Picnic bloomers",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "For rolling down hills politely.",
+   "zones": [
+    "Cotton",
+    "Lace",
+    "Ribbon"
+   ],
+   "colors": [
+    "#fff4ea",
+    "#ffffff",
+    "#f28a9c"
+   ],
+   "tags": [
+    "shorts"
+   ]
+  },
+  {
+   "id": "straw-boater",
+   "name": "Berry boater",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Three strawberries and no wasps.",
+   "zones": [
+    "Straw",
+    "Ribbon and leaves",
+    "Berries"
+   ],
+   "colors": [
+    "#ecd296",
+    "#4f9a52",
+    "#d62848"
+   ],
+   "tags": [
+    "hat"
+   ]
+  },
+  {
+   "id": "picnic-basket",
+   "name": "Picnic basket",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "Mostly strawberries. Possibly a sandwich.",
+   "zones": [
+    "Wicker",
+    "Cloth",
+    "Berries"
+   ],
+   "colors": [
+    "#c99a5a",
+    "#ffffff",
+    "#d62848"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "gingham-kerchief",
+   "name": "Gingham kerchief",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Tied under the chin on windy hills.",
+   "zones": [
+    "Check",
+    "Edge"
+   ],
+   "colors": [
+    "#a9d8b8",
+    "#ffffff"
+   ],
+   "pattern": "plaid",
+   "tags": [
+    "hat"
+   ]
+  },
+  {
+   "id": "wooden-clogs",
+   "name": "Daisy clogs",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "You will be heard coming.",
+   "zones": [
+    "Leather",
+    "Wood",
+    "Studs and daisy"
+   ],
+   "colors": [
+    "#f28a9c",
+    "#c99a5a",
+    "#fff0c8"
+   ],
+   "tags": [
+    "heels"
+   ]
+  },
+  {
+   "id": "cherry-charm-necklace",
+   "name": "Cherry necklace",
+   "slot": "neck",
+   "category": "jewelry",
+   "blurb": "Three pairs, all still on the stem.",
+   "zones": [
+    "Chain",
+    "Cherries",
+    "Stems"
+   ],
+   "colors": [
+    "#f0cf78",
+    "#c81e3e",
+    "#4f9a52"
+   ],
+   "patternable": false
+  }
+ ]
+}

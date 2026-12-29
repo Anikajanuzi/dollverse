@@ -1,0 +1,208 @@
+{
+ "id": "royal-society",
+ "name": "Royal Society",
+ "story": "Letters, carriages and scandal at the refreshments table.",
+ "items": [
+  {
+   "id": "assembly-gown",
+   "name": "Assembly gown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "High-waisted muslin with a vine round the hem.",
+   "zones": [
+    "Satin",
+    "Muslin",
+    "Ribbon"
+   ],
+   "colors": [
+    "#fdf4ec",
+    "#fff6fa",
+    "#7fa0d8"
+   ],
+   "tags": [
+    "empire",
+    "gown"
+   ]
+  },
+  {
+   "id": "court-mantua",
+   "name": "Court gown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "So wide that doors must be taken sideways.",
+   "zones": [
+    "Satin",
+    "Brocade and lace",
+    "Roses and gold"
+   ],
+   "colors": [
+    "#a8c8e8",
+    "#fbf0e0",
+    "#f0a8b8"
+   ],
+   "tags": [
+    "gown"
+   ]
+  },
+  {
+   "id": "riding-habit",
+   "name": "Riding habit",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Tails, a jabot and ten gold buttons.",
+   "zones": [
+    "Coat",
+    "Skirt",
+    "Velvet and gold"
+   ],
+   "colors": [
+    "#4a6a5a",
+    "#5f7f6e",
+    "#e8c878"
+   ],
+   "tags": [
+    "gown"
+   ]
+  },
+  {
+   "id": "spencer-jacket",
+   "name": "Spencer jacket",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "The shortest jacket in the county.",
+   "zones": [
+    "Velvet",
+    "Gold"
+   ],
+   "colors": [
+    "#8a2e4e",
+    "#f0cf78"
+   ]
+  },
+  {
+   "id": "poke-bonnet",
+   "name": "Poke bonnet",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Excellent for not seeing people.",
+   "zones": [
+    "Straw",
+    "Ribbon and frill",
+    "Roses"
+   ],
+   "colors": [
+    "#f0dcb0",
+    "#8fb0dc",
+    "#f7b4c4"
+   ],
+   "tags": [
+    "hat"
+   ]
+  },
+  {
+   "id": "lace-parasol",
+   "name": "Lace parasol",
+   "slot": "held",
+   "category": "accessories",
+   "blurb": "Purely for the walk by the lake.",
+   "zones": [
+    "Silk",
+    "Lace",
+    "Gold"
+   ],
+   "colors": [
+    "#fbe6ee",
+    "#ffffff",
+    "#f0cf78"
+   ]
+  },
+  {
+   "id": "paisley-shawl",
+   "name": "Paisley shawl",
+   "slot": "scarf",
+   "category": "accessories",
+   "blurb": "Slips off one shoulder at useful moments.",
+   "zones": [
+    "Wool",
+    "Border and fringe",
+    "Paisley"
+   ],
+   "colors": [
+    "#c85a4a",
+    "#f0cf98",
+    "#6a2a4a"
+   ]
+  },
+  {
+   "id": "cameo-necklace",
+   "name": "Cameo necklace",
+   "slot": "neck",
+   "category": "jewelry",
+   "blurb": "A profile nobody in the family can identify.",
+   "zones": [
+    "Ribbon",
+    "Profile",
+    "Gold"
+   ],
+   "colors": [
+    "#6a8ab8",
+    "#fff6ee",
+    "#f0cf78"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "silk-reticule",
+   "name": "Silk reticule",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "Holds smelling salts and one folded letter.",
+   "zones": [
+    "Silk",
+    "Embroidery",
+    "Cord"
+   ],
+   "colors": [
+    "#f3c0d0",
+    "#fff0f4",
+    "#f0cf78"
+   ]
+  },
+  {
+   "id": "regency-slippers",
+   "name": "Regency slippers",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "Danced through by supper.",
+   "zones": [
+    "Satin",
+    "Ribbon"
+   ],
+   "colors": [
+    "#fdf4ec",
+    "#8fb0dc"
+   ],
+   "tags": [
+    "flats"
+   ]
+  },
+  {
+   "id": "ostrich-court-feathers",
+   "name": "Court feathers",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Three plumes, as the palace requires.",
+   "zones": [
+    "Plumes",
+    "Gold",
+    "Jewel"
+   ],
+   "colors": [
+    "#ffffff",
+    "#f0cf78",
+    "#8fb0dc"
+   ],
+   "patternable": false
+  }
+ ]
+}

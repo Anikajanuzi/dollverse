@@ -467,3 +467,11 @@ def disc(r, d, n=36): return pillow(circle(r, n)[:, :2], d, 4)
 
 
 from holds import palm  # noqa: E402
+
+
+def wide_legs(name, kind, waist, hem, off, spread=.06, start=.95, zone=0, relax=18, **k):
+    """Trousers that fall wide from the hip: each leg opens around its own line from hip to ankle."""
+    b = Shell(below(waist), above(hem), legs_only, offset=off, relax=relax).drape(.030, gravity=.7, frames=18, bend=3.0, stiff=18); s = np.sign(b.base[:, 0]); s[s == 0] = 1; y = b.base[:, 1]; hip, kn, an = J("upperLegL"), J("lowerLegL"), J("footL")
+    ys = [an[1], kn[1], hip[1]]; ax = np.interp(y, ys, [an[0], kn[0], hip[0]]) * s; az = np.interp(y, ys, [an[2], kn[2], hip[2]]) + .012; d = np.stack([b.p[:, 0] - ax, b.p[:, 2] - az], 1); r = np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6); a = np.arctan2(d[:, 0], d[:, 1])
+    h = np.clip((start - y) / (start - hem), 0, 1) ** .85; R = r[:, 0] + (np.maximum(.052 + spread * h, r[:, 0]) - r[:, 0]) * smooth(0, .22, h) + .006 * h * np.cos(a * 7); lim = np.where(d[:, 0] * s < 0, np.abs(ax) - .003, 9); x = np.clip(d[:, 0] / r[:, 0] * R * s, -lim, 9) * s
+    b.p[:, 0] = ax + x; b.p[:, 2] = az + d[:, 1] / r[:, 0] * R; b.sway = h * .14; return b

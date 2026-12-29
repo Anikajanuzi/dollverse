@@ -1,0 +1,212 @@
+{
+ "id": "teen-movie-diaries",
+ "name": "Teen Movie Diaries",
+ "story": "First day of term, second-row seat, best friends forever.",
+ "items": [
+  {
+   "id": "checked-crop-jacket",
+   "name": "Checked crop jacket",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Ready to win an argument.",
+   "zones": [
+    "Check",
+    "Collar and trim",
+    "Buttons"
+   ],
+   "colors": [
+    "#f7c83e",
+    "#fff6d8",
+    "#f0cf78"
+   ],
+   "pattern": "plaid",
+   "tags": [
+    "blazer"
+   ]
+  },
+  {
+   "id": "knife-pleat-mini",
+   "name": "Knife-pleat mini",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "Twenty-two pleats, all facing the same way.",
+   "zones": [
+    "Check",
+    "Band",
+    "Buttons"
+   ],
+   "colors": [
+    "#f7c83e",
+    "#fff6d8",
+    "#f0cf78"
+   ],
+   "pattern": "plaid",
+   "tags": [
+    "mini"
+   ]
+  },
+  {
+   "id": "argyle-vest",
+   "name": "Argyle vest",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "For the debate team.",
+   "zones": [
+    "Knit",
+    "Rib and lines",
+    "Diamonds"
+   ],
+   "colors": [
+    "#f3a8c0",
+    "#ffffff",
+    "#8a5a9a"
+   ]
+  },
+  {
+   "id": "letterman-jacket",
+   "name": "Letterman jacket",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Wool body, leather sleeves, a letter that could stand for anything.",
+   "zones": [
+    "Wool",
+    "Leather and rib",
+    "Poppers"
+   ],
+   "colors": [
+    "#3e62b8",
+    "#fff4e0",
+    "#e4e8f0"
+   ]
+  },
+  {
+   "id": "dungaree-dress",
+   "name": "Dungaree dress",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Keeps a T-shirt underneath.",
+   "zones": [
+    "Denim",
+    "Stitching and heart",
+    "Buttons"
+   ],
+   "colors": [
+    "#6a94d0",
+    "#ff8ac0",
+    "#f0cf78"
+   ],
+   "tags": [
+    "denim"
+   ]
+  },
+  {
+   "id": "penny-loafers",
+   "name": "Penny loafers",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "With a real penny in each.",
+   "zones": [
+    "Leather",
+    "Sole",
+    "Penny"
+   ],
+   "colors": [
+    "#7a2e3a",
+    "#3a1a20",
+    "#f0b878"
+   ],
+   "tags": [
+    "flats"
+   ]
+  },
+  {
+   "id": "striped-knee-socks",
+   "name": "Striped knee socks",
+   "slot": "legs",
+   "category": "accessories",
+   "blurb": "Two stripes. Three would be showing off.",
+   "zones": [
+    "Knit",
+    "Stripes"
+   ],
+   "colors": [
+    "#ffffff",
+    "#e2407a"
+   ],
+   "tags": [
+    "socks"
+   ]
+  },
+  {
+   "id": "padded-headband",
+   "name": "Padded headband",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "The higher the band, the better the marks.",
+   "zones": [
+    "Velvet",
+    "Piping"
+   ],
+   "colors": [
+    "#c83a68",
+    "#f7c0d4"
+   ],
+   "tags": [
+    "hairband"
+   ]
+  },
+  {
+   "id": "locker-tote",
+   "name": "Locker tote",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "Three badges and two overdue library books.",
+   "zones": [
+    "Canvas",
+    "Leather",
+    "Badges and books"
+   ],
+   "colors": [
+    "#fff4e0",
+    "#b86a4a",
+    "#ff7ab0"
+   ]
+  },
+  {
+   "id": "heart-note-necklace",
+   "name": "Secret note necklace",
+   "slot": "neck",
+   "category": "jewelry",
+   "blurb": "Sealed with a heart.",
+   "zones": [
+    "Chain",
+    "Letter",
+    "Seal"
+   ],
+   "colors": [
+    "#f0cf78",
+    "#fff6ee",
+    "#e2407a"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "instant-camera",
+   "name": "Instant camera",
+   "slot": "held",
+   "category": "accessories",
+   "blurb": "Shake it if you must.",
+   "zones": [
+    "Case",
+    "Lens and trim",
+    "Photograph"
+   ],
+   "colors": [
+    "#ff9ac4",
+    "#3a3a4a",
+    "#ffffff"
+   ],
+   "patternable": false
+  }
+ ]
+}

@@ -1,0 +1,210 @@
+{
+ "id": "midnight-magic",
+ "name": "Midnight Magic",
+ "story": "Velvet, silver and the light of a very large moon.",
+ "items": [
+  {
+   "id": "witching-hour-gown",
+   "name": "Witching hour gown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Nine points at the hem, and starlight under them.",
+   "zones": [
+    "Velvet",
+    "Star tulle",
+    "Silver"
+   ],
+   "colors": [
+    "#4a2a6e",
+    "#8a6ad0",
+    "#e4e8f0"
+   ],
+   "tags": [
+    "gown"
+   ]
+  },
+  {
+   "id": "cobweb-corset",
+   "name": "Cobweb corset",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "The spider was here first.",
+   "zones": [
+    "Satin",
+    "Velvet and spider",
+    "Web"
+   ],
+   "colors": [
+    "#3a1f4a",
+    "#8a3ab0",
+    "#e4e8f0"
+   ],
+   "tags": [
+    "corset"
+   ]
+  },
+  {
+   "id": "moon-phase-skirt",
+   "name": "Moon phase skirt",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "A whole month round the hem.",
+   "zones": [
+    "Velvet",
+    "Waistband",
+    "Moons and stars"
+   ],
+   "colors": [
+    "#26306a",
+    "#8a9ae8",
+    "#f0f2ff"
+   ],
+   "tags": [
+    "midi"
+   ]
+  },
+  {
+   "id": "raven-capelet",
+   "name": "Raven capelet",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Five hundred feathers, all accounted for.",
+   "zones": [
+    "Feathers",
+    "Stones"
+   ],
+   "colors": [
+    "#2a2434",
+    "#b04ae0"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "crooked-witch-hat",
+   "name": "Crooked witch hat",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Bent by a low doorway.",
+   "zones": [
+    "Velvet",
+    "Band",
+    "Moon and stars"
+   ],
+   "colors": [
+    "#4a2a6e",
+    "#c08af0",
+    "#e4e8f0"
+   ],
+   "tags": [
+    "hat"
+   ]
+  },
+  {
+   "id": "crescent-crown",
+   "name": "Crescent crown",
+   "slot": "head",
+   "category": "jewelry",
+   "blurb": "A moon and six stars.",
+   "zones": [
+    "Silver",
+    "Stones"
+   ],
+   "colors": [
+    "#e4e8f0",
+    "#b0a0ff"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "buckle-witch-boots",
+   "name": "Buckle boots",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "Four buckles each. Allow extra time.",
+   "zones": [
+    "Leather",
+    "Straps",
+    "Buckles"
+   ],
+   "colors": [
+    "#2a2030",
+    "#6a3a8a",
+    "#e4e8f0"
+   ],
+   "tags": [
+    "boots"
+   ]
+  },
+  {
+   "id": "ritual-chains",
+   "name": "Moonstone chains",
+   "slot": "neck",
+   "category": "jewelry",
+   "blurb": "Three chains, one crescent, five stones.",
+   "zones": [
+    "Silver",
+    "Stones"
+   ],
+   "colors": [
+    "#e4e8f0",
+    "#a08aff"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "moth-wings",
+   "name": "Moth wings",
+   "slot": "back",
+   "category": "fantasy",
+   "blurb": "Soft as velvet, and fond of lamps.",
+   "zones": [
+    "Wings",
+    "Veins",
+    "Eyes"
+   ],
+   "colors": [
+    "#8a6a9a",
+    "#d8c0e0",
+    "#f7d88a"
+   ],
+   "tags": [
+    "wings"
+   ]
+  },
+  {
+   "id": "coffin-bag",
+   "name": "Coffin bag",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "Bigger inside than it looks.",
+   "zones": [
+    "Velvet",
+    "Trim",
+    "Silver"
+   ],
+   "colors": [
+    "#3a1f4a",
+    "#c04a8a",
+    "#e4e8f0"
+   ]
+  },
+  {
+   "id": "crystal-ball",
+   "name": "Crystal ball",
+   "slot": "held",
+   "category": "accessories",
+   "blurb": "Says the outfit will be a success.",
+   "zones": [
+    "Glass",
+    "Spark",
+    "Stand"
+   ],
+   "colors": [
+    "#d8d0ff",
+    "#fff0a8",
+    "#f0cf78"
+   ],
+   "patternable": false
+  }
+ ]
+}

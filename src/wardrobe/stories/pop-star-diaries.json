@@ -1,0 +1,218 @@
+{
+ "id": "pop-star-diaries",
+ "name": "Pop Star Diaries",
+ "story": "Soundcheck at four, screaming at eight.",
+ "items": [
+  {
+   "id": "mirror-tile-minidress",
+   "name": "Mirror tile minidress",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "It is its own light show.",
+   "zones": [
+    "Base",
+    "Tiles",
+    "Hem stones"
+   ],
+   "colors": [
+    "#c8a8e8",
+    "#f0f0f8",
+    "#ff8ad0"
+   ],
+   "tags": [
+    "mini",
+    "halter"
+   ]
+  },
+  {
+   "id": "encore-tail-skirt",
+   "name": "Encore shorts and train",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "Shorts for dancing, tulle for leaving.",
+   "zones": [
+    "Sequins",
+    "Tulle",
+    "Star"
+   ],
+   "colors": [
+    "#ff5fae",
+    "#ffd0ec",
+    "#ffffff"
+   ],
+   "tags": [
+    "shorts"
+   ]
+  },
+  {
+   "id": "hologram-bomber",
+   "name": "Hologram bomber",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Changes colour depending on the applause.",
+   "zones": [
+    "Hologram",
+    "Ribbing",
+    "Stars"
+   ],
+   "colors": [
+    "#d8e8ff",
+    "#8a6ad8",
+    "#ffffff"
+   ],
+   "pattern": "iridescent",
+   "tags": [
+    "jacket"
+   ]
+  },
+  {
+   "id": "starburst-bodysuit",
+   "name": "Starburst bodysuit",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "Straight from the opening number.",
+   "zones": [
+    "Sequins",
+    "Rays",
+    "Stones"
+   ],
+   "colors": [
+    "#5a3ac8",
+    "#f0cf78",
+    "#ffffff"
+   ],
+   "tags": [
+    "corset"
+   ]
+  },
+  {
+   "id": "chart-topper-boots",
+   "name": "Chart-topper boots",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "Over the knee and up the charts.",
+   "zones": [
+    "Vinyl",
+    "Stones",
+    "Stars"
+   ],
+   "colors": [
+    "#ff8ad0",
+    "#ffffff",
+    "#ffe08a"
+   ],
+   "tags": [
+    "boots",
+    "heels"
+   ]
+  },
+  {
+   "id": "rhinestone-microphone",
+   "name": "Rhinestone microphone",
+   "slot": "held",
+   "category": "fantasy",
+   "blurb": "Is this on? It is always on.",
+   "zones": [
+    "Stones",
+    "Handle",
+    "Grille"
+   ],
+   "colors": [
+    "#ff8ad0",
+    "#ffffff",
+    "#e4e8f0"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "headset-mic",
+   "name": "Headset microphone",
+   "slot": "clip",
+   "category": "accessories",
+   "blurb": "For songs that need both hands.",
+   "zones": [
+    "Wire",
+    "Mic and star"
+   ],
+   "colors": [
+    "#2a1a34",
+    "#ff8ad0"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "single-sequin-glove",
+   "name": "Single sequin glove",
+   "slot": "hands",
+   "category": "accessories",
+   "blurb": "One is a statement. Two is just gloves.",
+   "zones": [
+    "Sequins",
+    "Edge",
+    "Stones"
+   ],
+   "colors": [
+    "#ffffff",
+    "#e4e8f0",
+    "#ffffff"
+   ],
+   "tags": [
+    "gloves"
+   ]
+  },
+  {
+   "id": "superstar-shades",
+   "name": "Superstar shades",
+   "slot": "face",
+   "category": "glasses",
+   "blurb": "Five points for each eye.",
+   "zones": [
+    "Frame",
+    "Arms",
+    "Lens"
+   ],
+   "colors": [
+    "#ff5fae",
+    "#ffffff",
+    "#8a4ac8"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "equalizer-belt",
+   "name": "Equaliser belt",
+   "slot": "waist",
+   "category": "accessories",
+   "blurb": "It lights up with the bass.",
+   "zones": [
+    "Belt",
+    "Low notes",
+    "High notes"
+   ],
+   "colors": [
+    "#2a1a34",
+    "#5ae8e0",
+    "#ff5fae"
+   ],
+   "tags": [
+    "belt"
+   ]
+  },
+  {
+   "id": "lightning-earrings",
+   "name": "Lightning earrings",
+   "slot": "ears",
+   "category": "jewelry",
+   "blurb": "Worn on the album cover.",
+   "zones": [
+    "Gold",
+    "Stones"
+   ],
+   "colors": [
+    "#f0cf78",
+    "#ffffff"
+   ],
+   "patternable": false
+  }
+ ]
+}

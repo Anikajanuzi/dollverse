@@ -1,0 +1,213 @@
+{
+ "id": "winter-wonderland",
+ "name": "Winter Wonderland",
+ "story": "First snow, frozen lakes and something warm to hold.",
+ "items": [
+  {
+   "id": "skating-coat",
+   "name": "Skating coat",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Fur at every edge and gold frogs down the front.",
+   "zones": [
+    "Wool",
+    "Fur",
+    "Gold"
+   ],
+   "colors": [
+    "#b02a44",
+    "#ffffff",
+    "#f0cf78"
+   ],
+   "tags": [
+    "coat"
+   ]
+  },
+  {
+   "id": "snowflake-gown",
+   "name": "Snowflake gown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Four large flakes and a frosted overskirt.",
+   "zones": [
+    "Velvet and satin",
+    "Tulle and fur",
+    "Silver"
+   ],
+   "colors": [
+    "#7ab0e8",
+    "#f4faff",
+    "#ffffff"
+   ],
+   "tags": [
+    "gown"
+   ]
+  },
+  {
+   "id": "fair-isle-jumper",
+   "name": "Fair Isle jumper",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "Knitted by somebody very patient.",
+   "zones": [
+    "Wool",
+    "Snowflakes",
+    "Flecks"
+   ],
+   "colors": [
+    "#3e6aa8",
+    "#ffffff",
+    "#f3a8c0"
+   ],
+   "tags": [
+    "jumper"
+   ]
+  },
+  {
+   "id": "quilted-winter-skirt",
+   "name": "Quilted winter skirt",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "A duvet, but polite.",
+   "zones": [
+    "Quilting",
+    "Fur and buttons",
+    "Waistband"
+   ],
+   "colors": [
+    "#c8d8f4",
+    "#ffffff",
+    "#8aa8d8"
+   ],
+   "tags": [
+    "mini"
+   ]
+  },
+  {
+   "id": "bobble-hat",
+   "name": "Bobble hat",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "The bobble has its own opinions.",
+   "zones": [
+    "Knit",
+    "Cuff and bobble",
+    "Flakes"
+   ],
+   "colors": [
+    "#d8405a",
+    "#ffffff",
+    "#ffffff"
+   ],
+   "tags": [
+    "hat"
+   ]
+  },
+  {
+   "id": "fluffy-earmuffs",
+   "name": "Fluffy earmuffs",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Everything sounds like snow.",
+   "zones": [
+    "Fluff",
+    "Band"
+   ],
+   "colors": [
+    "#ffd0e4",
+    "#ffffff"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "ice-skates",
+   "name": "Ice skates",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "Laced twice, for luck.",
+   "zones": [
+    "Leather",
+    "Fleece and laces",
+    "Blade"
+   ],
+   "colors": [
+    "#ffffff",
+    "#f3a8c0",
+    "#dfe6f0"
+   ],
+   "tags": [
+    "boots"
+   ]
+  },
+  {
+   "id": "snow-mittens",
+   "name": "Snow mittens",
+   "slot": "hands",
+   "category": "accessories",
+   "blurb": "Good for snowballs, bad for buttons.",
+   "zones": [
+    "Knit",
+    "Fur",
+    "Flake"
+   ],
+   "colors": [
+    "#d8405a",
+    "#ffffff",
+    "#ffffff"
+   ],
+   "tags": [
+    "gloves"
+   ]
+  },
+  {
+   "id": "fur-muff",
+   "name": "Snow muff",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "A bag for your hands.",
+   "zones": [
+    "Faux fur",
+    "Satin"
+   ],
+   "colors": [
+    "#ffffff",
+    "#f3a8c0"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "snowflake-earrings",
+   "name": "Snowflake earrings",
+   "slot": "ears",
+   "category": "jewelry",
+   "blurb": "No two pairs alike. Except these two.",
+   "zones": [
+    "Silver",
+    "Stones"
+   ],
+   "colors": [
+    "#e8f0fa",
+    "#bfe4ff"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "hot-cocoa",
+   "name": "Hot cocoa",
+   "slot": "held",
+   "category": "fantasy",
+   "blurb": "Five marshmallows, one biscuit.",
+   "zones": [
+    "Mug",
+    "Cocoa",
+    "Marshmallows"
+   ],
+   "colors": [
+    "#d8405a",
+    "#5a3024",
+    "#fff6ee"
+   ],
+   "patternable": false
+  }
+ ]
+}

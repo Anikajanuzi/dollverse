@@ -1,0 +1,61 @@
+# hollywood-starlet | Hollywood Starlet | Black and white films, red lips and very good lighting.
+silver-screen-gown | Silver screen gown | dress | dresses | Bias satin, a cowl neck and a small train. | Satin, Brooch | #efe4d0 #ffffff | tags=gown+halter
+wiggle-dress | Wiggle dress | dress | dresses | Cut so close that small steps are the only kind. | Crepe, Velvet, Buckle | #b8283e #2a1a24 #f0cf78
+peplum-suit-jacket | Peplum suit jacket | outer | outerwear | Nipped at the waist, with a gold flower on the shoulder. | Wool, Velvet, Gold | #5a6a88 #2a2a3e #f0cf78 | tags=blazer
+palazzo-trousers | Palazzo trousers | bottom | bottoms | Sailor buttons and enough satin for two. | Satin, Buttons | #f3e8d8 #fff6ee | tags=trousers+maxi
+ostrich-wrap | Ostrich wrap | outer | outerwear | Three hundred plumes and one entrance. | Satin, Plumes | #f7d0dc #ffe6ee
+draped-turban | Draped turban | head | accessories | Jewelled in the middle, and three plumes tall. | Satin, Jewel, Plumes | #c8a8e8 #ffffff #fff4fa | tags=hat
+peep-toe-heels | Peep-toe heels | shoes | shoes | With a cluster of stones on the toe. | Satin, Stones | #b8283e #ffffff | tags=heels
+waterfall-diamonds | Waterfall diamonds | ears | jewelry | Ten stones each, borrowed until midnight. | Stones, Setting | #ffffff #e4e8f0 | plain
+minaudiere-clutch | Minaudière | bag | bags | A tiny gold case with room for one lipstick. | Case, Rays, Stones | #f0cf78 #d8a848 #ffffff | plain
+starlet-sunglasses | Starlet sunglasses | face | glasses | For avoiding photographers, and for being photographed. | Frame, Stones, Lens | #2a1a24 #ffffff #4a3a4a | plain
+velvet-opera-coat | Velvet opera coat | outer | outerwear | Floor length, with a collar like a pillow. | Velvet, Satin, Clasp | #6a1f4a #f3a8c0 #ffffff | tags=coat
+# teen-movie-diaries | Teen Movie Diaries | First day of term, second-row seat, best friends forever.
+checked-crop-jacket | Checked crop jacket | outer | outerwear | Ready to win an argument. | Check, Collar and trim, Buttons | #f7c83e #fff6d8 #f0cf78 | pattern=plaid,tags=blazer
+knife-pleat-mini | Knife-pleat mini | bottom | bottoms | Twenty-two pleats, all facing the same way. | Check, Band, Buttons | #f7c83e #fff6d8 #f0cf78 | pattern=plaid,tags=mini
+argyle-vest | Argyle vest | top | tops | For the debate team. | Knit, Rib and lines, Diamonds | #f3a8c0 #ffffff #8a5a9a
+letterman-jacket | Letterman jacket | outer | outerwear | Wool body, leather sleeves, a letter that could stand for anything. | Wool, Leather and rib, Poppers | #3e62b8 #fff4e0 #e4e8f0
+dungaree-dress | Dungaree dress | dress | dresses | Keeps a T-shirt underneath. | Denim, Stitching and heart, Buttons | #6a94d0 #ff8ac0 #f0cf78 | tags=denim
+penny-loafers | Penny loafers | shoes | shoes | With a real penny in each. | Leather, Sole, Penny | #7a2e3a #3a1a20 #f0b878 | tags=flats
+striped-knee-socks | Striped knee socks | legs | accessories | Two stripes. Three would be showing off. | Knit, Stripes | #ffffff #e2407a | tags=socks
+padded-headband | Padded headband | head | accessories | The higher the band, the better the marks. | Velvet, Piping | #c83a68 #f7c0d4 | tags=hairband
+locker-tote | Locker tote | bag | bags | Three badges and two overdue library books. | Canvas, Leather, Badges and books | #fff4e0 #b86a4a #ff7ab0
+heart-note-necklace | Secret note necklace | neck | jewelry | Sealed with a heart. | Chain, Letter, Seal | #f0cf78 #fff6ee #e2407a | plain
+instant-camera | Instant camera | held | accessories | Shake it if you must. | Case, Lens and trim, Photograph | #ff9ac4 #3a3a4a #ffffff | plain
+# royal-society | Royal Society | Letters, carriages and scandal at the refreshments table.
+assembly-gown | Assembly gown | dress | dresses | High-waisted muslin with a vine round the hem. | Satin, Muslin, Ribbon | #fdf4ec #fff6fa #7fa0d8 | tags=empire+gown
+court-mantua | Court gown | dress | dresses | So wide that doors must be taken sideways. | Satin, Brocade and lace, Roses and gold | #a8c8e8 #fbf0e0 #f0a8b8 | tags=gown
+riding-habit | Riding habit | dress | dresses | Tails, a jabot and ten gold buttons. | Coat, Skirt, Velvet and gold | #4a6a5a #5f7f6e #e8c878 | tags=gown
+spencer-jacket | Spencer jacket | outer | outerwear | The shortest jacket in the county. | Velvet, Gold | #8a2e4e #f0cf78
+poke-bonnet | Poke bonnet | head | accessories | Excellent for not seeing people. | Straw, Ribbon and frill, Roses | #f0dcb0 #8fb0dc #f7b4c4 | tags=hat
+lace-parasol | Lace parasol | held | accessories | Purely for the walk by the lake. | Silk, Lace, Gold | #fbe6ee #ffffff #f0cf78
+paisley-shawl | Paisley shawl | scarf | accessories | Slips off one shoulder at useful moments. | Wool, Border and fringe, Paisley | #c85a4a #f0cf98 #6a2a4a
+cameo-necklace | Cameo necklace | neck | jewelry | A profile nobody in the family can identify. | Ribbon, Profile, Gold | #6a8ab8 #fff6ee #f0cf78 | plain
+silk-reticule | Silk reticule | bag | bags | Holds smelling salts and one folded letter. | Silk, Embroidery, Cord | #f3c0d0 #fff0f4 #f0cf78
+regency-slippers | Regency slippers | shoes | shoes | Danced through by supper. | Satin, Ribbon | #fdf4ec #8fb0dc | tags=flats
+ostrich-court-feathers | Court feathers | head | accessories | Three plumes, as the palace requires. | Plumes, Gold, Jewel | #ffffff #f0cf78 #8fb0dc | plain
+# midnight-magic | Midnight Magic | Velvet, silver and the light of a very large moon.
+witching-hour-gown | Witching hour gown | dress | dresses | Nine points at the hem, and starlight under them. | Velvet, Star tulle, Silver | #4a2a6e #8a6ad0 #e4e8f0 | tags=gown
+cobweb-corset | Cobweb corset | top | tops | The spider was here first. | Satin, Velvet and spider, Web | #3a1f4a #8a3ab0 #e4e8f0 | tags=corset
+moon-phase-skirt | Moon phase skirt | bottom | bottoms | A whole month round the hem. | Velvet, Waistband, Moons and stars | #26306a #8a9ae8 #f0f2ff | tags=midi
+raven-capelet | Raven capelet | outer | outerwear | Five hundred feathers, all accounted for. | Feathers, Stones | #2a2434 #b04ae0 | plain
+crooked-witch-hat | Crooked witch hat | head | accessories | Bent by a low doorway. | Velvet, Band, Moon and stars | #4a2a6e #c08af0 #e4e8f0 | tags=hat
+crescent-crown | Crescent crown | head | jewelry | A moon and six stars. | Silver, Stones | #e4e8f0 #b0a0ff | plain
+buckle-witch-boots | Buckle boots | shoes | shoes | Four buckles each. Allow extra time. | Leather, Straps, Buckles | #2a2030 #6a3a8a #e4e8f0 | tags=boots
+ritual-chains | Moonstone chains | neck | jewelry | Three chains, one crescent, five stones. | Silver, Stones | #e4e8f0 #a08aff | plain
+moth-wings | Moth wings | back | fantasy | Soft as velvet, and fond of lamps. | Wings, Veins, Eyes | #8a6a9a #d8c0e0 #f7d88a | tags=wings
+coffin-bag | Coffin bag | bag | bags | Bigger inside than it looks. | Velvet, Trim, Silver | #3a1f4a #c04a8a #e4e8f0
+crystal-ball | Crystal ball | held | accessories | Says the outfit will be a success. | Glass, Spark, Stand | #d8d0ff #fff0a8 #f0cf78 | plain
+# disco-fever | Disco Fever | Platforms, sequins and shoulders you could land a plane on.
+disco-jumpsuit | Disco jumpsuit | dress | dresses | One piece of sequins, two enormous flares. | Sequins, Gold | #e8a83a #f0cf78 | tags=jumpsuit+halter
+studio-wrap-dress | Studio wrap dress | dress | dresses | Ties at one side, twirls on the other. | Jersey, Collar and sash | #e0662e #fff0d0
+aerobics-leotard | Aerobics leotard | dress | dresses | Tights and belt included. And one, and two. | Leotard, Tights, Trim | #ff4a9a #7ad8e8 #f7e04a | tags=leotard
+power-shoulder-blazer | Power blazer | outer | outerwear | The shoulders arrive first. | Wool, Lapels and lining, Buttons | #7a4ad0 #2ad0c0 #f0cf78 | tags=blazer
+fringed-suede-vest | Fringed suede vest | outer | outerwear | Sways half a beat behind. | Suede, Lacing, Flowers and conchos | #b8763e #6a3a1e #f7e8c8 | tags=vest
+slouch-neck-sweatshirt | Slouch sweatshirt | top | tops | Off one shoulder, splashed with paint. | Jersey, Bolt, Splashes | #f4f0ff #ff4a9a #2ad0c0 | tags=crop
+roller-shorts | Roller shorts | bottom | bottoms | Satin, striped, very fast. | Satin, Stripes | #e2305a #fff4e0 | tags=shorts
+rainbow-platforms | Layer cake platforms | shoes | shoes | Three layers of sole, one star. | Upper, First layer, Star and heel | #e2305a #f7b83e #7a4ad0 | tags=heels+platforms
+sweat-headband | Terry headband | head | accessories | Keeps the hair spray in place. | Terry, Stripe | #ffffff #ff4a9a | tags=hairband
+mirrorball-bag | Mirrorball bag | bag | bags | Brings its own lighting. | Mirrors, Core, Gold | #f0f2ff #8a8aa8 #f0cf78 | plain
+lucite-disc-earrings | Disc earrings | ears | jewelry | Two circles each, both louder than they look. | Outer disc, Inner disc, Gold | #e0662e #f7d04a #f0cf78 | plain
+oversized-disco-shades | Disco shades | face | glasses | Worn at night, indoors, with conviction. | Frame, Arms, Lens | #e0662e #f0cf78 #a85a2a | plain

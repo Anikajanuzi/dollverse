@@ -1215,3 +1215,6 @@ import trinkets  # noqa: E402,F401  registers accessories
 import couture  # noqa: E402,F401  registers the second season
 import glamour  # noqa: E402,F401  registers Glamour World's clothes and shoes
 import glitz  # noqa: E402,F401  registers Glamour World's accessories
+import story_one  # noqa: E402,F401  registers story collections 1 to 5
+import story_two  # noqa: E402,F401  registers story collections 6 to 10
+import story_three  # noqa: E402,F401  registers story collections 11 to 15

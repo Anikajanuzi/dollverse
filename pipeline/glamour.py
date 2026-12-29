@@ -25,6 +25,7 @@ def wide_straps(top=1.300, x=0.088, w=0.0125, back=0.035):
 
 
 def sewn(name, parts, kind, zone, **k):
+    parts = [q for q in parts if np.isfinite(q[0]).all()]  # stitches that fell past the edge of the cloth
     return finish(name, *merge(parts), kind, zone, **k)
 
 
