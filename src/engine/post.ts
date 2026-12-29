@@ -16,6 +16,10 @@ export class Post {
   get target() { return this.rt; }
 
   constructor() {
+    // One pixel that is not a number would be blurred over the whole picture and turn it black, so such pixels never reach the blur.
+    const high = this.bloom.materialHighPassFilter, line = "vec4 texel = texture2D( tDiffuse, vUv );";
+    if (!high.fragmentShader.includes(line)) console.error("bloom guard: the shader has changed");
+    high.fragmentShader = high.fragmentShader.replace(line, `${line} if (any(isnan(texel)) || any(isinf(texel))) texel = vec4(0., 0., 0., 1.);`);
     this.quad = new FullScreenQuad(new THREE.ShaderMaterial({
       uniforms: this.u, depthTest: false, depthWrite: false,
       vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }",
@@ -23,7 +27,7 @@ export class Post {
         varying vec2 v; uniform sampler2D t; uniform float exposure, warmth, vignette, time; uniform vec3 lift;
         vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
         void main(){
-          vec3 c = texture2D(t, v).rgb * exposure;
+          vec3 c = texture2D(t, v).rgb * exposure; if (any(isnan(c)) || any(isinf(c))) { c = texture2D(t, v + vec2(.004, .003)).rgb * exposure; if (any(isnan(c)) || any(isinf(c))) c = vec3(0.); } // borrow from beside it
           c = mix(c, aces(c), .72);                     // softer shoulder than pure ACES keeps skin rosy
           float l = dot(c, vec3(.3, .59, .11));
           c = mix(vec3(l), c, 1.10); c += lift * (1. - smoothstep(0., .55, l)) * .55;

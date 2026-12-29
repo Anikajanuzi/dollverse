@@ -16,6 +16,8 @@ export interface GarmentDef {
   patternable?: boolean;
   /** Said beside the piece when something else has to be worn for it to show. */
   needs?: string;
+  /** Words it can also be found by: "gown", "boots", "crown"... */
+  tags?: string[];
 }
 
 export const CATEGORIES = [

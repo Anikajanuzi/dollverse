@@ -15,7 +15,19 @@ export interface WornItem {
   colors: string[];
   pattern: Pattern;
 }
-export type Outfit = Partial<Record<Slot, WornItem>>;
+/** The companion who goes everywhere with the doll. Saved with the outfit; outfits from before pets simply have none. */
+export interface Pet {
+  id: string;
+  name: string;
+  /** One colour per zone of the pet, like a garment. */
+  colors: string[];
+  /** What it wears round its neck, and in which colour. */
+  charm: string | null;
+  charmColor: string;
+}
+export type Outfit = Partial<Record<Slot, WornItem>> & { pet?: Pet };
+/** The garments of an outfit, without the pet. */
+export const wornItems = (o: Outfit): [Slot, WornItem][] => SLOTS.flatMap((s) => (o[s] ? [[s, o[s]] as [Slot, WornItem]] : []));
 
 export interface Look {
   skin: string;
@@ -90,6 +102,13 @@ export interface Settings {
   sfx: number;
   muted: boolean;
   quality: "auto" | "high" | "low";
+  /** Garment ids the player put a heart on, and the ones tried on last, newest first. */
+  favorites: string[];
+  recent: string[];
+  /** Whether pets move about or sit still. */
+  petsMove: boolean;
+  /** What the player called each kind of pet, so a returning one keeps its name. */
+  petNames: Record<string, string>;
   updatedAt: number;
 }
 

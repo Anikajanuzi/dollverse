@@ -8,7 +8,7 @@ const CONFLICTS: Partial<Record<Slot, Slot[]>> = {
   top: [],
 };
 /** Garments worn over a top (a pinafore keeps the T-shirt beneath it). */
-export const OVER_TOP = new Set(["pinafore-dress"]);
+export const OVER_TOP = new Set(["pinafore-dress", "dungaree-dress"]);
 
 export function wear(outfit: Outfit, def: GarmentDef, item: WornItem): Outfit {
   const next: Outfit = { ...outfit };

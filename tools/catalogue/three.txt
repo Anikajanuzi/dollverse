@@ -1,0 +1,59 @@
+# strawberry-picnic | Strawberry Picnic | Gingham, warm bread and berries still in the sun.
+gingham-picnic-dress | Gingham picnic dress | dress | dresses | The dress and the blanket finally match. | Check, Net and lace, Ribbon and berries | #f28a9c #ffffff #d62848 | pattern=plaid,tags=mini
+strawberry-field-dress | Strawberry field dress | dress | dresses | Every berry sewn on by hand, none of them eaten. | Tulle, Berries, Leaves | #ffd0dc #d62848 #4f9a52 | tags=mini
+milkmaid-blouse | Milkmaid blouse | top | tops | A square neck, gathered by a ribbon. | Cotton, Lace, Ribbon | #fff8ee #ffffff #f3a8c0 | tags=blouse
+apron-prairie-skirt | Prairie skirt with apron | bottom | bottoms | One pocket, big enough for scones. | Print, Apron, Heart pocket | #a9c8ec #ffffff #f28a9c | pattern=floral,tags=maxi
+crochet-daisy-cardigan | Crochet daisy cardigan | outer | outerwear | Every daisy took an evening. | Knit, Daisies, Middles | #f7dc8a #ffffff #f0a83a | tags=cardigan
+picnic-bloomers | Picnic bloomers | bottom | bottoms | For rolling down hills politely. | Cotton, Lace, Ribbon | #fff4ea #ffffff #f28a9c | tags=shorts
+straw-boater | Berry boater | head | accessories | Three strawberries and no wasps. | Straw, Ribbon and leaves, Berries | #ecd296 #4f9a52 #d62848 | tags=hat
+picnic-basket | Picnic basket | bag | bags | Mostly strawberries. Possibly a sandwich. | Wicker, Cloth, Berries | #c99a5a #ffffff #d62848 | plain
+gingham-kerchief | Gingham kerchief | head | accessories | Tied under the chin on windy hills. | Check, Edge | #a9d8b8 #ffffff | pattern=plaid,tags=hat
+wooden-clogs | Daisy clogs | shoes | shoes | You will be heard coming. | Leather, Wood, Studs and daisy | #f28a9c #c99a5a #fff0c8 | tags=heels
+cherry-charm-necklace | Cherry necklace | neck | jewelry | Three pairs, all still on the stem. | Chain, Cherries, Stems | #f0cf78 #c81e3e #4f9a52 | plain
+# pop-star-diaries | Pop Star Diaries | Soundcheck at four, screaming at eight.
+mirror-tile-minidress | Mirror tile minidress | dress | dresses | It is its own light show. | Base, Tiles, Hem stones | #c8a8e8 #f0f0f8 #ff8ad0 | tags=mini+halter
+encore-tail-skirt | Encore shorts and train | bottom | bottoms | Shorts for dancing, tulle for leaving. | Sequins, Tulle, Star | #ff5fae #ffd0ec #ffffff | tags=shorts
+hologram-bomber | Hologram bomber | outer | outerwear | Changes colour depending on the applause. | Hologram, Ribbing, Stars | #d8e8ff #8a6ad8 #ffffff | pattern=iridescent,tags=jacket
+starburst-bodysuit | Starburst bodysuit | top | tops | Straight from the opening number. | Sequins, Rays, Stones | #5a3ac8 #f0cf78 #ffffff | tags=corset
+chart-topper-boots | Chart-topper boots | shoes | shoes | Over the knee and up the charts. | Vinyl, Stones, Stars | #ff8ad0 #ffffff #ffe08a | tags=boots+heels
+rhinestone-microphone | Rhinestone microphone | held | fantasy | Is this on? It is always on. | Stones, Handle, Grille | #ff8ad0 #ffffff #e4e8f0 | plain
+headset-mic | Headset microphone | clip | accessories | For songs that need both hands. | Wire, Mic and star | #2a1a34 #ff8ad0 | plain
+single-sequin-glove | Single sequin glove | hands | accessories | One is a statement. Two is just gloves. | Sequins, Edge, Stones | #ffffff #e4e8f0 #ffffff | tags=gloves
+superstar-shades | Superstar shades | face | glasses | Five points for each eye. | Frame, Arms, Lens | #ff5fae #ffffff #8a4ac8 | plain
+equalizer-belt | Equaliser belt | waist | accessories | It lights up with the bass. | Belt, Low notes, High notes | #2a1a34 #5ae8e0 #ff5fae | tags=belt
+lightning-earrings | Lightning earrings | ears | jewelry | Worn on the album cover. | Gold, Stones | #f0cf78 #ffffff | plain
+# winter-wonderland | Winter Wonderland | First snow, frozen lakes and something warm to hold.
+skating-coat | Skating coat | outer | outerwear | Fur at every edge and gold frogs down the front. | Wool, Fur, Gold | #b02a44 #ffffff #f0cf78 | tags=coat
+snowflake-gown | Snowflake gown | dress | dresses | Four large flakes and a frosted overskirt. | Velvet and satin, Tulle and fur, Silver | #7ab0e8 #f4faff #ffffff | tags=gown
+fair-isle-jumper | Fair Isle jumper | top | tops | Knitted by somebody very patient. | Wool, Snowflakes, Flecks | #3e6aa8 #ffffff #f3a8c0 | tags=jumper
+quilted-winter-skirt | Quilted winter skirt | bottom | bottoms | A duvet, but polite. | Quilting, Fur and buttons, Waistband | #c8d8f4 #ffffff #8aa8d8 | tags=mini
+bobble-hat | Bobble hat | head | accessories | The bobble has its own opinions. | Knit, Cuff and bobble, Flakes | #d8405a #ffffff #ffffff | tags=hat
+fluffy-earmuffs | Fluffy earmuffs | head | accessories | Everything sounds like snow. | Fluff, Band | #ffd0e4 #ffffff | plain
+ice-skates | Ice skates | shoes | shoes | Laced twice, for luck. | Leather, Fleece and laces, Blade | #ffffff #f3a8c0 #dfe6f0 | tags=boots
+snow-mittens | Snow mittens | hands | accessories | Good for snowballs, bad for buttons. | Knit, Fur, Flake | #d8405a #ffffff #ffffff | tags=gloves
+fur-muff | Snow muff | bag | bags | A bag for your hands. | Faux fur, Satin | #ffffff #f3a8c0 | plain
+snowflake-earrings | Snowflake earrings | ears | jewelry | No two pairs alike. Except these two. | Silver, Stones | #e8f0fa #bfe4ff | plain
+hot-cocoa | Hot cocoa | held | fantasy | Five marshmallows, one biscuit. | Mug, Cocoa, Marshmallows | #d8405a #5a3024 #fff6ee | plain
+# dreamland | Dreamland | Warm milk, one more chapter, lights out.
+moonbeam-nightgown | Moonbeam nightgown | dress | dresses | For walking old corridors with a candle. | Cotton, Lace, Ribbon | #f6f2ff #ffffff #b8a8ec | tags=maxi
+starry-romper | Starry romper | dress | dresses | Buttons up wrong at least once a week. | Satin, Collar and cuffs, Buttons | #8aa0e8 #ffffff #fff0c8 | pattern=stars,tags=shorts
+cloud-kimono-robe | Cloud robe | outer | outerwear | Wide sleeves and nine sewn clouds. | Satin, Bands, Clouds | #ffc8dc #f28ab8 #ffffff | tags=robe
+slumber-camisole | Slumber camisole | top | tops | Soft enough to forget about. | Satin, Lace, Moon and ribbon | #c8b8f4 #ffffff #fff0c8 | tags=camisole
+sleepy-boxer-shorts | Sleepy shorts | bottom | bottoms | Weekend mornings only. | Cotton, Trim, Button | #ffd8e4 #f28ab8 #ffffff | pattern=hearts,tags=shorts
+cloud-slippers | Cloud slippers | shoes | shoes | Two small clouds with faces. | Cloud, Sole and cheeks, Face | #ffffff #ffb0cc #4a3a5a | tags=flats
+tasselled-nightcap | Starry nightcap | head | accessories | Flops to one side as you nod off. | Satin, Band and bobble, Stars | #6a78d0 #ffffff #ffe08a | tags=hat
+bedtime-bear | Bedtime bear | held | fantasy | Has heard every secret and told none. | Fur, Muzzle and paws, Face and bow | #c99a6a #f6dfc0 #7a3a5a | plain
+pillow-bag | Pillow bag | bag | bags | For naps in unexpected places. | Satin, Frill, Moon and piping | #b8c8f8 #ffffff #ffe08a | plain
+counting-sheep-earrings | Counting sheep earrings | ears | jewelry | One, two. That is all of them. | Wool, Face and feet | #ffffff #4a3a5a | plain
+# summer-in-paris | Summer in Paris | A window table, a long lunch and nowhere to be.
+breton-boat-top | Breton top | top | tops | Three gold buttons on one shoulder. | Cotton, Edges, Buttons | #ffffff #2a3a6a #f0cf78 | pattern=stripes
+cafe-trench | Café trench | outer | outerwear | Belted, never buckled. | Gabardine, Piping, Buttons | #dcc098 #b89868 #5a3a2a | tags=coat
+polka-tea-dress | Polka tea dress | dress | dresses | Flutter sleeves and a silk rose at the waist. | Print, Frill and band, Buttons and rose | #2a3a6a #ffffff #d8344e | pattern=dots
+riviera-culottes | Riviera culottes | bottom | bottoms | Six gold buttons and a good breeze. | Cotton, Sash and hem, Buttons | #fff6e8 #d8344e #f0cf78 | tags=trousers
+seine-silk-headscarf | Silk headscarf | head | accessories | For convertibles, and for looking like you own one. | Silk, Border | #f3a8b8 #2a3a6a | tags=hat
+felt-beret | Felt beret | head | accessories | Worn at the angle of someone with opinions. | Felt, Band, Pin | #b8283e #3a1a24 #f0cf78 | tags=hat
+cap-toe-ballerinas | Cap-toe ballerinas | shoes | shoes | Two colours, like the good ones. | Leather, Toe and bow, Studs | #ecd8bc #2a1a24 #f0cf78 | tags=flats
+riviera-box-bag | Riviera box bag | bag | bags | Fits a map, a peach and a paperback. | Leather, Quilting, Gold | #2a3a6a #3a4c80 #f0cf78 | plain
+paper-bag-baguettes | Three baguettes | held | fantasy | One is for the walk home. | Paper, Crust, Ribbon | #f0dcc0 #d89a4e #d8344e | plain
+eclair-pearl-strand | Long pearl strand | neck | jewelry | With a gold bow to hold it all. | Pearls, Bow | #fff6ee #f0cf78 | plain
+left-bank-sunglasses | Left Bank sunglasses | face | glasses | For reading novels without reading them. | Frame, Arms, Lens | #7a3a24 #7a3a24 #4a2a1a | plain

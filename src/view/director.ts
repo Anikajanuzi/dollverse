@@ -1,7 +1,9 @@
 import * as THREE from "three";
-import type { Character, Outfit } from "@/core/types";
+import { wornItems, type Character, type Outfit } from "@/core/types";
 import { garmentPath, hairPath, loadModel } from "@/engine/assets";
 import { Doll, MissingPieces } from "@/engine/doll";
+import { Companion } from "@/engine/companion";
+import { petDef } from "@/pets";
 import { Post } from "@/engine/post";
 import { Stage } from "@/engine/stage";
 import { Things } from "@/engine/things";
@@ -28,6 +30,9 @@ export class Director {
   private pointer = new THREE.Vector2();
   private stage: Stage;
   private things: Things;
+  private pal = new Companion();
+  petsMove = true;
+  private girth = 0.3;
   private room: Room;
   private backdrop: Backdrop;
   /** Counts walks between rooms, so a change of mind on the way cancels the earlier one. */
@@ -53,7 +58,7 @@ export class Director {
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping;
     ({ room: this.room, backdrop: this.backdrop } = placeOf(world, backdrop));
     ({ stage: this.stage, things: this.things } = this.build(this.room));
-    scene.background = null; scene.add(this.stage.root, this.things.root);
+    scene.background = null; scene.add(this.stage.root, this.things.root, this.pal.root); this.pal.root.visible = false; this.pal.prepare = (o) => this.prepare(o);
     this.arrival = calm ? 1 : 0;
   }
   private auto: boolean;
@@ -72,7 +77,7 @@ export class Director {
     await Promise.race([done, new Promise((ok) => setTimeout(ok, 90_000))]);
   }
   /** Fetches what a doll is about to wear while the player is still choosing. */
-  preload(hair: string, outfit: Outfit) { for (const p of [hairPath(hair), ...Object.values(outfit).map((w) => garmentPath(w!.id))]) void loadModel(p).catch(() => {}); }
+  preload(hair: string, outfit: Outfit) { for (const p of [hairPath(hair), ...wornItems(outfit).map(([, w]) => garmentPath(w.id))]) void loadModel(p).catch(() => {}); }
 
   async load(report: (done: number) => void) {
     let n = 0; const tick = <T,>(p: Promise<T>) => p.then((v) => { report(++n / 5); return v; });
@@ -108,21 +113,22 @@ export class Director {
 
   async show(c: Character | undefined, outfit: Outfit) {
     const d = this.doll; if (!d) return;
-    if (!c) { d.root.visible = false; this.character = undefined; return; }
+    if (!c) { d.root.visible = false; void this.pal.set(null); this.character = undefined; return; }
     const fresh = this.character !== c.id;
-    if (fresh) { d.root.visible = false; }
+    if (fresh) { d.root.visible = false; this.pal.root.visible = false; }
     if (this.lookKey !== c.look) { d.setLook(c.look); this.lookKey = c.look; }
     if (d.animator.pose !== c.pose && d.animator.performing === "walk") d.animator.perform("none"); // a new pose shows at once
     d.animator.pose = c.pose; d.animator.expression = c.expression;
-    const ids = Object.entries(outfit).map(([k, v]) => `${k}:${v!.id}`).sort().join(), changed = ids !== this.wornKey;
+    const ids = wornItems(outfit).map(([k, v]) => `${k}:${v.id}`).sort().join(), changed = ids !== this.wornKey;
     const gained = ids.split(",").some((x) => x && !this.wornKey.includes(x));
     this.wornKey = ids; this.character = c.id;
     if (fresh) d.animator.yaw = 0;
     const lost: string[] = [];
     await Promise.all([
+      this.pal.set(outfit.pet).catch((e) => { console.error("pet", e); lost.push(petDef(outfit.pet!.id)?.name ?? "your pet"); }),
       d.setOutfit(outfit, !fresh).catch((e) => { if (e instanceof MissingPieces) lost.push(...e.ids); else throw e; }),
       d.hairReady.catch((e) => { console.error("hair", e); lost.push(c.look.hairStyle); }),
-    ]).finally(() => { if (!this.dead && this.character === c.id) d.root.visible = true; }); // whatever happens, she appears
+    ]).finally(() => { if (!this.dead && this.character === c.id) { d.root.visible = true; this.girth = d.girth(); this.pal.root.visible = true; } }); // whatever happens, she appears
     if (this.dead || this.character !== c.id) return;
     if (lost.length) { this.wornKey = ""; throw new MissingPieces(lost); }
     if (fresh) { if (!this.calm) d.animator.perform("twirl"); }
@@ -135,9 +141,19 @@ export class Director {
   raise(dy: number) { this.lift = THREE.MathUtils.clamp(this.lift + dy, -1, 1); }
   zoomBy(d: number) { this.zoom = THREE.MathUtils.clamp(this.zoom + d, 0, 1); if (this.zoom === 0) this.lift = 0; }
   /** What the pointer is over, if it answers to a touch. */
-  over(x: number, y: number) { return this.things.root.visible ? this.things.pick(x, y, this.cam, this.doll?.root.visible ? this.doll.root.position : undefined) : null; }
+  over(x: number, y: number) {
+    const pal = this.pal; if (pal.here && pal.root.visible) {
+      const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(x, y), this.cam); const at = new THREE.Vector3();
+      if (pal.hit(r.ray, at)) return "companion";
+    }
+    return this.thingAt(x, y);
+  }
+  private thingAt(x: number, y: number) { return this.things.root.visible ? this.things.pick(x, y, this.cam, this.doll?.root.visible ? this.doll.root.position : undefined) : null; }
   tap(x: number, y: number) { const id = this.over(x, y); return id ? this.touch(id) : false; }
+  /** A cuddle for the doll's own pet. */
+  cuddle() { const pal = this.pal; if (!pal.here) return false; pal.touch(); this.things.cheer(pal.heart, "heart", "#ff7ab0"); this.doll?.animator.smileAt("happy", 2.2); const tag = this.r.domElement.closest<HTMLElement>(".world")?.dataset; if (tag) tag.touched = `companion ${++this.touches}`; return true; }
   touch(id: string) {
+    if (id === "companion") return this.cuddle();
     if (!this.things.root.visible || !this.things.touch(id)) { this.wish = id; return false; } // still on its way: it plays as soon as it is there
     this.wish = null;
     this.doll?.animator.smileAt("happy", 2.2); const tag = this.r.domElement.closest<HTMLElement>(".world")?.dataset; if (tag) tag.touched = `${id} ${++this.touches}`; return true;
@@ -183,9 +199,16 @@ export class Director {
     const tag = this.r.domElement.closest<HTMLElement>(".world")?.dataset; // for tests and support
     if (tag) { const on = this.doll?.root.visible ? "shown" : "none", act = this.doll?.animator.performing ?? "none"; if (tag.doll !== on) tag.doll = on; if (tag.act !== act) tag.act = act; if (tag.room !== this.room.id) tag.room = this.room.id; }
     this.gaze(); this.doll?.update(Math.min(dt, 0.1)); this.aim(w, h, dt);
-    this.things.setNarrow(w / h < 0.8); this.things.setPixels(h * this.ratio); if (this.things.root.visible) this.things.update(this.time, Math.min(dt, 0.1));
+    this.things.setNarrow(w / h < 0.8); this.things.setPixels(h * this.ratio); this.keepCompany(w / h < 0.8, Math.min(dt, 0.1)); if (this.things.root.visible) this.things.update(this.time, Math.min(dt, 0.1));
     this.stage.update(this.time, h * this.ratio); this.stage.reflect(this.r, this.scene, this.cam);
     this.post.render(this.r, this.scene, this.cam, this.time);
+  }
+
+  /** The pet stands clear of whatever the doll is wearing: beside a slim dress, further out next to a ball gown. */
+  private keepCompany(narrow: boolean, dt: number) {
+    const p = this.pal; this.things.setCrowded(p.here); if (!p.here) return; const half = Math.min(0.34, Math.max(p.box.max.x, -p.box.min.x));
+    if (narrow) p.home.set(-0.36, 0, 0.84); else if (p.height) p.home.set(-Math.max(0.52, this.girth * 0.7 + 0.24), 0, 0.30); else p.home.set(-Math.min(0.98, Math.max(0.5, this.girth + half * 0.75 + 0.06)), 0, 0.34);
+    p.moves = this.petsMove && !this.calm; p.update(this.time, dt); p.root.scale.setScalar(narrow ? 0.82 : 1); const tag = this.r.domElement.closest<HTMLElement>(".world")?.dataset; if (tag && tag.pet !== p.id) tag.pet = p.id ?? "";
   }
 
   /** Lowers the resolution, then the mirror floor, when frames take too long. */
@@ -208,5 +231,5 @@ export class Director {
     return url;
   }
 
-  dispose() { this.dead = true; this.doll?.root.removeFromParent(); this.doll?.dispose(); this.stage.root.removeFromParent(); this.stage.dispose(); this.things.dispose(); this.post.dispose(); this.scene.environment = null; }
+  dispose() { this.dead = true; this.pal.dispose(); this.doll?.root.removeFromParent(); this.doll?.dispose(); this.stage.root.removeFromParent(); this.stage.dispose(); this.things.dispose(); this.post.dispose(); this.scene.environment = null; }
 }

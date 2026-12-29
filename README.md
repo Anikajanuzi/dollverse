@@ -16,5 +16,6 @@ To deploy, import the repository in Vercel and keep every setting as offered. Th
 Privacy tests need Docker: `bash tests/backend/up.sh`, `node tests/backend/gateway.mjs &`, `BACKEND=1 npm test`.
 
 - [Technical plan](docs/PLAN.md)
+- [Adding clothes, pets and places](docs/ADDING.md)
 - [What works and what does not](docs/STATUS.md)
 - [Assets and licences](docs/ASSETS.md)

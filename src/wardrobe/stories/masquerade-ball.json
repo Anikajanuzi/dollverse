@@ -1,0 +1,221 @@
+{
+ "id": "masquerade-ball",
+ "name": "Masquerade Ball",
+ "story": "Nobody gives their real name until midnight.",
+ "items": [
+  {
+   "id": "harlequin-gown",
+   "name": "Harlequin gown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Velvet diamonds, a gold lattice and sixteen bells.",
+   "zones": [
+    "Satin",
+    "Velvet",
+    "Gold"
+   ],
+   "colors": [
+    "#f6e8d8",
+    "#7a1f4a",
+    "#f0cf78"
+   ],
+   "tags": [
+    "gown"
+   ]
+  },
+  {
+   "id": "peacock-gown",
+   "name": "Peacock gown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Every eye in the room, sewn onto one skirt.",
+   "zones": [
+    "Satin and sequins",
+    "Feathers",
+    "Gold"
+   ],
+   "colors": [
+    "#1f5a9a",
+    "#1f9a8a",
+    "#e0b860"
+   ],
+   "tags": [
+    "gown"
+   ]
+  },
+  {
+   "id": "venetian-coat",
+   "name": "Venetian coat",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Brocade, deep cuffs and a dozen frogged buttons.",
+   "zones": [
+    "Brocade",
+    "Cuffs and lace",
+    "Gold"
+   ],
+   "colors": [
+    "#2a4a7a",
+    "#f4ead8",
+    "#f0cf78"
+   ],
+   "tags": [
+    "coat"
+   ]
+  },
+  {
+   "id": "jester-skirt",
+   "name": "Jester skirt",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "Eight points, eight bells, no sneaking.",
+   "zones": [
+    "Satin",
+    "Velvet and net",
+    "Gold"
+   ],
+   "colors": [
+    "#f3c0d8",
+    "#6a2a8a",
+    "#f0cf78"
+   ],
+   "tags": [
+    "mini"
+   ]
+  },
+  {
+   "id": "feathered-mask",
+   "name": "Feathered mask",
+   "slot": "face",
+   "category": "accessories",
+   "blurb": "It only hides the parts that blush.",
+   "zones": [
+    "Sequins",
+    "Feathers and trim",
+    "Stones"
+   ],
+   "colors": [
+    "#6a2a8a",
+    "#e8b8f0",
+    "#ffffff"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "moon-mask-on-a-stick",
+   "name": "Moon mask on a stick",
+   "slot": "held",
+   "category": "fantasy",
+   "blurb": "Raise it when somebody asks who you are.",
+   "zones": [
+    "Velvet",
+    "Gold",
+    "Ribbons"
+   ],
+   "colors": [
+    "#2a2a5a",
+    "#f0cf78",
+    "#c8a8f4"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "plumed-tricorne",
+   "name": "Plumed tricorne",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Three corners, three plumes.",
+   "zones": [
+    "Velvet",
+    "Gold braid",
+    "Plumes"
+   ],
+   "colors": [
+    "#2a1a34",
+    "#f0cf78",
+    "#f3e0f0"
+   ],
+   "tags": [
+    "hat"
+   ]
+  },
+  {
+   "id": "pleated-ruff",
+   "name": "Pleated ruff",
+   "slot": "neck",
+   "category": "jewelry",
+   "blurb": "Makes nodding a commitment.",
+   "zones": [
+    "Linen",
+    "Gold edge",
+    "Jewel"
+   ],
+   "colors": [
+    "#ffffff",
+    "#f0cf78",
+    "#c8284a"
+   ],
+   "tags": [
+    "collar"
+   ]
+  },
+  {
+   "id": "laced-opera-gloves",
+   "name": "Laced velvet gloves",
+   "slot": "hands",
+   "category": "accessories",
+   "blurb": "Allow ten minutes per arm.",
+   "zones": [
+    "Velvet",
+    "Gold",
+    "Laces"
+   ],
+   "colors": [
+    "#6a2a8a",
+    "#f0cf78",
+    "#f3c0d8"
+   ],
+   "tags": [
+    "gloves"
+   ]
+  },
+  {
+   "id": "court-buckle-shoes",
+   "name": "Court buckle shoes",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "A jewelled buckle on a curved heel.",
+   "zones": [
+    "Satin",
+    "Heel and sole",
+    "Buckle"
+   ],
+   "colors": [
+    "#7a1f4a",
+    "#2a1a24",
+    "#f0cf78"
+   ],
+   "tags": [
+    "heels"
+   ]
+  },
+  {
+   "id": "velvet-secret-pouch",
+   "name": "Secret pouch",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "Contains one unsigned letter.",
+   "zones": [
+    "Velvet",
+    "Cord",
+    "Star"
+   ],
+   "colors": [
+    "#2a4a7a",
+    "#f0cf78",
+    "#f0cf78"
+   ],
+   "patternable": false
+  }
+ ]
+}

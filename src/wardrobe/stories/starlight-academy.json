@@ -1,0 +1,241 @@
+{
+ "id": "starlight-academy",
+ "name": "Starlight Academy",
+ "story": "Lessons begin at moonrise. Bring a pencil and a comet.",
+ "items": [
+  {
+   "id": "house-crest-blazer",
+   "name": "House crest blazer",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "The crest is a star over a moon.",
+   "zones": [
+    "Wool",
+    "Piping and crest",
+    "Gold"
+   ],
+   "colors": [
+    "#2a3468",
+    "#e8c878",
+    "#f0cf78"
+   ],
+   "tags": [
+    "blazer"
+   ]
+  },
+  {
+   "id": "constellation-pleated-skirt",
+   "name": "Constellation skirt",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "Two star maps to copy from in exams.",
+   "zones": [
+    "Wool",
+    "Stripes",
+    "Gold"
+   ],
+   "colors": [
+    "#2a3468",
+    "#c8d0f0",
+    "#f0cf78"
+   ],
+   "tags": [
+    "mini"
+   ]
+  },
+  {
+   "id": "sailor-collar-middy",
+   "name": "Sailor blouse",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "A wide collar and a silk scarf.",
+   "zones": [
+    "Cotton",
+    "Collar",
+    "Scarf"
+   ],
+   "colors": [
+    "#ffffff",
+    "#2a3468",
+    "#d8405a"
+   ],
+   "tags": [
+    "blouse"
+   ]
+  },
+  {
+   "id": "capelet-uniform-dress",
+   "name": "Capelet uniform",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Full uniform, for assemblies and flying lessons.",
+   "zones": [
+    "Wool",
+    "Capelet and trim",
+    "Gold"
+   ],
+   "colors": [
+    "#6a5aa8",
+    "#2a2a5a",
+    "#f0cf78"
+   ],
+   "tags": [
+    "uniform"
+   ]
+  },
+  {
+   "id": "stargazer-robe",
+   "name": "Stargazer robe",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Forty-odd stars, and hidden pockets for snacks.",
+   "zones": [
+    "Velvet",
+    "Satin edge",
+    "Stars"
+   ],
+   "colors": [
+    "#2a2a5a",
+    "#8a7ad0",
+    "#f0cf78"
+   ],
+   "tags": [
+    "robe"
+   ]
+  },
+  {
+   "id": "spellbook",
+   "name": "Open spellbook",
+   "slot": "held",
+   "category": "fantasy",
+   "blurb": "Turned to the page about stars, obviously.",
+   "zones": [
+    "Leather",
+    "Pages",
+    "Stars"
+   ],
+   "colors": [
+    "#6a2a4a",
+    "#fff4dc",
+    "#ffe08a"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "first-year-hat",
+   "name": "First-year hat",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Smaller than the others. It will grow.",
+   "zones": [
+    "Felt",
+    "Ribbon",
+    "Stars"
+   ],
+   "colors": [
+    "#2a3468",
+    "#d8405a",
+    "#f0cf78"
+   ],
+   "tags": [
+    "hat"
+   ]
+  },
+  {
+   "id": "house-tie",
+   "name": "House tie",
+   "slot": "neck",
+   "category": "jewelry",
+   "blurb": "Straight for roughly one lesson.",
+   "zones": [
+    "Silk",
+    "Stripes",
+    "Pin"
+   ],
+   "colors": [
+    "#2a3468",
+    "#e8c878",
+    "#f0cf78"
+   ],
+   "tags": [
+    "tie"
+   ]
+  },
+  {
+   "id": "star-knee-socks",
+   "name": "Star knee socks",
+   "slot": "legs",
+   "category": "accessories",
+   "blurb": "Against uniform rules. Everyone has them.",
+   "zones": [
+    "Knit",
+    "Bands",
+    "Stars"
+   ],
+   "colors": [
+    "#2a3468",
+    "#ffffff",
+    "#ffe08a"
+   ],
+   "tags": [
+    "socks"
+   ]
+  },
+  {
+   "id": "star-buckle-shoes",
+   "name": "Star strap shoes",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "Polished on Sunday evenings.",
+   "zones": [
+    "Patent",
+    "Sole",
+    "Star"
+   ],
+   "colors": [
+    "#2a1a34",
+    "#4a3a4a",
+    "#f0cf78"
+   ],
+   "tags": [
+    "flats"
+   ]
+  },
+  {
+   "id": "scholars-satchel",
+   "name": "Scholar's satchel",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "With a scroll under the handle.",
+   "zones": [
+    "Leather",
+    "Flap and straps",
+    "Buckles"
+   ],
+   "colors": [
+    "#8a5a34",
+    "#6a3f24",
+    "#f0cf78"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "messenger-owl-pin",
+   "name": "Owl brooch",
+   "slot": "clip",
+   "category": "accessories",
+   "blurb": "Sleeps on your lapel until the post.",
+   "zones": [
+    "Silver",
+    "Wings and chain",
+    "Eyes"
+   ],
+   "colors": [
+    "#e4e8f0",
+    "#f0cf78",
+    "#ffb84a"
+   ],
+   "patternable": false
+  }
+ ]
+}

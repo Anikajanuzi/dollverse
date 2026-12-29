@@ -420,7 +420,8 @@ def tie(c, d, r, R=0.019, kind="satin", zone=1):
     rr = R + 0.0015 * np.sin(a * 12)
     q = c + np.cos(a)[:, None] * rr[:, None] * x + np.sin(a)[:, None] * rr[:, None] * y
     p, t, uv = tube(q, r * (1 + 0.15 * np.sin(a * 12)), 8, closed=True)
-    return Mesh("tie", p, t, "head", material=kind, morphs={"district": district(p)}, attrs={"sway": np.zeros(len(p)), "cov": np.stack([p[:, 1], np.full(len(p), -0.25)], 1)}, extras={"zone": zone, "tri": 1})
+    low = float(smooth(1.50, 1.30, c[1])); w = bone_mix(len(p), head=1 - .8 * low, chest=.8 * low)  # a tie at the end of a plait swings with the plait
+    return Mesh("tie", p, t, w, material=kind, morphs={"district": district(p)}, attrs={"sway": np.full(len(p), .82 * low), "cov": np.stack([p[:, 1], np.full(len(p), -0.25)], 1)}, extras={"zone": zone, "tri": 1})
 
 
 def fringe(st, y_end=1.655, seed=5, span=54, sweep=0.16):

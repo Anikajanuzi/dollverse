@@ -1,0 +1,207 @@
+{
+ "id": "ballet-academy",
+ "name": "Ballet Academy",
+ "story": "From the first class at the barre to the last curtain call.",
+ "items": [
+  {
+   "id": "sugarplum-tutu",
+   "name": "Sugarplum tutu",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "A flat classical tutu under a jewelled plate.",
+   "zones": [
+    "Satin",
+    "Net",
+    "Gold and plums"
+   ],
+   "colors": [
+    "#b070d8",
+    "#f3dcff",
+    "#f7c860"
+   ],
+   "tags": [
+    "tutu"
+   ]
+  },
+  {
+   "id": "moonlight-romantic-tutu",
+   "name": "Moonlight tutu",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Long, pale and laced with ribbon. For the second act.",
+   "zones": [
+    "Velvet",
+    "Tulle",
+    "Ribbon"
+   ],
+   "colors": [
+    "#5a6fb8",
+    "#eef2ff",
+    "#c8d4f0"
+   ],
+   "tags": [
+    "tutu"
+   ]
+  },
+  {
+   "id": "barre-leotard",
+   "name": "Barre leotard",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "High neck, open back, no nonsense.",
+   "zones": [
+    "Satin",
+    "Binding"
+   ],
+   "colors": [
+    "#c04a86",
+    "#7a2a58"
+   ],
+   "tags": [
+    "leotard"
+   ]
+  },
+  {
+   "id": "chiffon-wrap-skirt",
+   "name": "Chiffon wrap skirt",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "Tied at the hip and gone at the first pirouette.",
+   "zones": [
+    "Chiffon",
+    "Ribbon"
+   ],
+   "colors": [
+    "#f3b8cf",
+    "#d86a9a"
+   ],
+   "tags": [
+    "mini"
+   ],
+   "needs": "Worn over a leotard it looks like class."
+  },
+  {
+   "id": "cygnet-bolero",
+   "name": "Cygnet bolero",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "The smallest cardigan in the building.",
+   "zones": [
+    "Knit",
+    "Rib and ties"
+   ],
+   "colors": [
+    "#fff4f0",
+    "#f3a8c4"
+   ],
+   "tags": [
+    "cardigan"
+   ]
+  },
+  {
+   "id": "floor-class-shorts",
+   "name": "Floor class shorts",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "Rolled at the waist, as every dancer does.",
+   "zones": [
+    "Knit",
+    "Rib",
+    "Tie"
+   ],
+   "colors": [
+    "#8a7ab8",
+    "#5a4a88",
+    "#ffffff"
+   ],
+   "tags": [
+    "shorts"
+   ]
+  },
+  {
+   "id": "ribbon-stockings",
+   "name": "Ribbon stockings",
+   "slot": "legs",
+   "category": "accessories",
+   "blurb": "Pale tights with ribbons crossed to the knee.",
+   "zones": [
+    "Tights",
+    "Ribbon"
+   ],
+   "colors": [
+    "#ffd8d8",
+    "#e58ab0"
+   ],
+   "tags": [
+    "tights"
+   ]
+  },
+  {
+   "id": "demi-slippers",
+   "name": "Demi slippers",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "Soft leather, crossed elastic, a bow the size of a pea.",
+   "zones": [
+    "Leather",
+    "Elastic and bow"
+   ],
+   "colors": [
+    "#f0b8b0",
+    "#d88a98"
+   ],
+   "tags": [
+    "flats"
+   ]
+  },
+  {
+   "id": "swan-headpiece",
+   "name": "Swan headpiece",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Feathers swept back from both ears.",
+   "zones": [
+    "Feathers",
+    "Band",
+    "Stones"
+   ],
+   "colors": [
+    "#ffffff",
+    "#e4e8f0",
+    "#cfe4ff"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "rehearsal-duffel",
+   "name": "Rehearsal duffel",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "With slippers hanging off it, naturally.",
+   "zones": [
+    "Canvas",
+    "Straps and slippers"
+   ],
+   "colors": [
+    "#5a4a88",
+    "#f3a8c4"
+   ]
+  },
+  {
+   "id": "recital-choker",
+   "name": "Recital choker",
+   "slot": "neck",
+   "category": "jewelry",
+   "blurb": "Velvet with a small waterfall of stones.",
+   "zones": [
+    "Velvet",
+    "Stones"
+   ],
+   "colors": [
+    "#2a1a34",
+    "#ffffff"
+   ],
+   "patternable": false
+  }
+ ]
+}

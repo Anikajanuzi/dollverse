@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Look, Outfit, Pattern, Slot } from "@/core/types";
+import { wornItems, type Look, type Outfit, type Pattern, type Slot } from "@/core/types";
 import { LAYER } from "@/wardrobe/rules";
 import { Animator } from "./animator";
 import { HairCollider } from "./collider";
@@ -13,6 +13,13 @@ const calm = (c: THREE.Color) => c.multiplyScalar(1 - 0.27 * Math.min(1, 0.3 * c
 interface Worn { id: string; slot: Slot; model: Model; group: THREE.Group; fabrics: { m: FabricMaterial; part: Part }[]; reveal: number; attached: { node: THREE.Group; part: Part }[] }
 
 const VARIANT = new Set(["satin", "cotton", "knit", "velvet", "wool", "vinyl", "leather", "brocade", "sequin", "denim"]);
+
+/** How far something reaches to the side below the hips, in metres. */
+function reach(o: THREE.Object3D) {
+  let w = 0;
+  o.traverse((q) => { const m = q as THREE.Mesh; if (!m.isMesh || !m.visible) return; const g = m.geometry; if (g.userData.girth === undefined) { const p = g.attributes.position; let far = 0; if (p) for (let i = 0; i < p.count; i += 3) if (p.getY(i) < 0.7) far = Math.max(far, Math.abs(p.getX(i))); g.userData.girth = far; } w = Math.max(w, g.userData.girth as number); });
+  return w;
+}
 
 /** Too small, or too high, for hair to rest on. */
 const SMALL = new Set<Slot>(["face", "helix", "nose", "septum", "brow", "lip", "navel", "clip", "waist", "wrist"]);
@@ -145,7 +152,7 @@ export class Doll {
     this.want.outfit = outfit;
     for (const [slot, w] of this.worn) if (outfit[slot]?.id !== w.id && !outfit[slot]) this.takeOff(slot);
     this.refresh();
-    const jobs = (Object.entries(outfit) as [Slot, NonNullable<Outfit[Slot]>][]).map(async ([slot, item]) => {
+    const jobs = wornItems(outfit).map(async ([slot, item]) => {
       if (this.worn.get(slot)?.id === item.id) { this.dye(this.worn.get(slot)!, item.colors, item.pattern); return; }
       const model = await loadModel(garmentPath(item.id));
       if (this.want.outfit[slot]?.id !== item.id || this.worn.get(slot)?.id === item.id) return;
@@ -160,7 +167,7 @@ export class Doll {
       if (animate) this.onArrive?.(slot);
     });
     // one piece that fails must not keep the rest, or the doll, off the stage
-    const res = await Promise.allSettled(jobs), ids = Object.values(outfit).map((w) => w!.id);
+    const res = await Promise.allSettled(jobs), ids = wornItems(outfit).map(([, w]) => w.id);
     const bad = res.flatMap((r, i) => { if (r.status === "fulfilled") return []; console.error("garment", ids[i], r.reason); return [ids[i]]; });
     if (bad.length) throw new MissingPieces(bad);
   }
@@ -207,8 +214,10 @@ export class Doll {
   private refresh() {
     const all = [...this.worn.values()];
     const boxes = (min: number): HideBox[] => all.filter((w) => LAYER[w.slot] > min && w.reveal >= 2.2).flatMap((w) => w.model.meta.hide ?? []);
-    setHide(this.bodySkin.u, boxes(0));
-    for (const w of all) { const h = boxes(LAYER[w.slot]); for (const f of w.fabrics) setHide(f.m.u, h); }
+    const close = (b: HideBox) => (b.back === 2 ? { ...b, back: 1 as const } : b); // legs and stockings show through an open robe
+    setHide(this.bodySkin.u, boxes(0).map(close));
+    const outer = this.worn.has("outer") ? reach(this.worn.get("outer")!.group) : 0; // a skirt wider than the coat falls in front of it
+    for (const w of all) { const over = boxes(LAYER[w.slot]), h = w.slot === "legs" || (outer && (w.slot === "dress" || w.slot === "bottom") && reach(w.group) > outer) ? over.map(close) : over; for (const f of w.fabrics) setHide(f.m.u, h); }
     const s = this.worn.get("shoes")?.model.meta;
     this.animator.shoes = { heel: s?.heel ?? 0, lift: s?.lift ?? 0 };
     this.animator.clear = Math.max(0, ...all.map((w) => w.model.meta.arms ?? 0));
@@ -224,7 +233,8 @@ export class Doll {
     if (!this.hair) return;
     const hat = this.worn.get("head")?.model.meta.hat;
     const buns = ["prima-bun", "space-buns", "star-ponytail", "half-up", "cloud-puffs", "plaited-crown", "ribbon-ponytail"].includes(this.hair.id);
-    setHide(this.hair.mat.u, hat ? [{ y: [hat > 1 ? hat : buns ? 1.735 : 1.76, 3], arm: [-9, 9] }] : []);
+    const under: HideBox[] = hat ? [{ y: [hat > 1 ? hat : buns ? 1.735 : 1.76, 3], arm: [-9, 9] }] : [];
+    for (const m of [this.hair.mat, ...this.hair.ties]) setHide(m.u, under); // bows and bands go under the hat with the hair
   }
 
   slotOf(name: string) { for (const [s, w] of this.worn) if (w.id === name) return s; return null; }
@@ -268,5 +278,10 @@ export class Doll {
     return r;
   }
   bonePosition(n: string, out = new THREE.Vector3()) { return this.bones[n].getWorldPosition(out); }
+  /** How far the clothes reach to the side near the floor, in metres. */
+  girth() {
+    let w = 0.16; for (const o of this.root.children) w = Math.max(w, reach(o));
+    return Math.min(0.9, w);
+  }
   dispose() { this.collider.dispose(); for (const s of [...this.worn.keys()]) this.takeOff(s); if (this.hair) this.discard(this.hair.group, [this.hair.mat, ...this.hair.ties]); this.skin.dispose(); this.bodySkin.dispose(); }
 }

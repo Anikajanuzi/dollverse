@@ -1,0 +1,217 @@
+{
+ "id": "prom-night",
+ "name": "Prom Night",
+ "story": "Two months of planning for one slow song.",
+ "items": [
+  {
+   "id": "cupcake-prom-dress",
+   "name": "Cupcake prom dress",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Four tiers of tulle and a bow you can see from the car park.",
+   "zones": [
+    "Sequins and tulle",
+    "Second tulle",
+    "Satin"
+   ],
+   "colors": [
+    "#ff8ac4",
+    "#ffd0e8",
+    "#ff5fa8"
+   ],
+   "tags": [
+    "gown"
+   ]
+  },
+  {
+   "id": "slit-sequin-gown",
+   "name": "One-shoulder sequin gown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Silk roses on one shoulder and a slit for dancing.",
+   "zones": [
+    "Sequins",
+    "Satin and roses",
+    "Stones"
+   ],
+   "colors": [
+    "#3a5ad8",
+    "#8aa8f8",
+    "#ffffff"
+   ],
+   "tags": [
+    "gown"
+   ]
+  },
+  {
+   "id": "tulle-rosette-top",
+   "name": "Rosette tulle top",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "Thirty-two satin roses under a frill.",
+   "zones": [
+    "Satin roses",
+    "Tulle",
+    "Stones"
+   ],
+   "colors": [
+    "#c8a8f4",
+    "#e8dcff",
+    "#ffffff"
+   ],
+   "tags": [
+    "corset"
+   ]
+  },
+  {
+   "id": "cloud-tulle-maxi",
+   "name": "Cloud tulle skirt",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "Three floating layers and a long ribbon.",
+   "zones": [
+    "Satin and tulle",
+    "Outer tulle and bow",
+    "Stones"
+   ],
+   "colors": [
+    "#c8a8f4",
+    "#e8dcff",
+    "#ffffff"
+   ],
+   "tags": [
+    "maxi"
+   ]
+  },
+  {
+   "id": "bow-back-gown",
+   "name": "Bow-back gown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Simple from the front. Turn around.",
+   "zones": [
+    "Satin",
+    "Bow",
+    "Stones"
+   ],
+   "colors": [
+    "#d8344e",
+    "#f28a9c",
+    "#ffffff"
+   ],
+   "tags": [
+    "gown"
+   ]
+  },
+  {
+   "id": "rose-corsage",
+   "name": "Rose corsage",
+   "slot": "wrist",
+   "category": "jewelry",
+   "blurb": "Kept in the fridge until six o'clock.",
+   "zones": [
+    "Roses",
+    "Band",
+    "Leaves"
+   ],
+   "colors": [
+    "#ffb8d0",
+    "#ffffff",
+    "#6aa86a"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "sweetheart-tiara",
+   "name": "Sweetheart tiara",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Votes were counted twice.",
+   "zones": [
+    "Silver",
+    "Stones",
+    "Hearts"
+   ],
+   "colors": [
+    "#e8ecf4",
+    "#ffffff",
+    "#ff8ac4"
+   ],
+   "tags": [
+    "crown"
+   ]
+  },
+  {
+   "id": "prom-queen-sash",
+   "name": "Prom queen sash",
+   "slot": "scarf",
+   "category": "accessories",
+   "blurb": "To be worn at breakfast the next day too.",
+   "zones": [
+    "Satin",
+    "Edge",
+    "Crown and stars"
+   ],
+   "colors": [
+    "#ffffff",
+    "#ff8ac4",
+    "#f0cf78"
+   ],
+   "tags": [
+    "sash"
+   ]
+  },
+  {
+   "id": "platform-prom-heels",
+   "name": "Platform prom heels",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "Off by the third song, every time.",
+   "zones": [
+    "Satin",
+    "Stones"
+   ],
+   "colors": [
+    "#ff8ac4",
+    "#ffffff"
+   ],
+   "tags": [
+    "heels"
+   ]
+  },
+  {
+   "id": "crystal-shell-clutch",
+   "name": "Crystal scallop clutch",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "Lipstick, coins, and a phone number on a napkin.",
+   "zones": [
+    "Satin",
+    "Stones and pearl",
+    "Chain"
+   ],
+   "colors": [
+    "#ffc8e0",
+    "#ffffff",
+    "#e4e8f0"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "rhinestone-tassel-drops",
+   "name": "Rhinestone tassels",
+   "slot": "ears",
+   "category": "jewelry",
+   "blurb": "They swing on the beat.",
+   "zones": [
+    "Stones",
+    "Silver"
+   ],
+   "colors": [
+    "#ffffff",
+    "#e4e8f0"
+   ],
+   "patternable": false
+  }
+ ]
+}

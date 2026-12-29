@@ -1,0 +1,62 @@
+# prom-night | Prom Night | Two months of planning for one slow song.
+cupcake-prom-dress | Cupcake prom dress | dress | dresses | Four tiers of tulle and a bow you can see from the car park. | Sequins and tulle, Second tulle, Satin | #ff8ac4 #ffd0e8 #ff5fa8 | tags=gown
+slit-sequin-gown | One-shoulder sequin gown | dress | dresses | Silk roses on one shoulder and a slit for dancing. | Sequins, Satin and roses, Stones | #3a5ad8 #8aa8f8 #ffffff | tags=gown
+tulle-rosette-top | Rosette tulle top | top | tops | Thirty-two satin roses under a frill. | Satin roses, Tulle, Stones | #c8a8f4 #e8dcff #ffffff | tags=corset
+cloud-tulle-maxi | Cloud tulle skirt | bottom | bottoms | Three floating layers and a long ribbon. | Satin and tulle, Outer tulle and bow, Stones | #c8a8f4 #e8dcff #ffffff | tags=maxi
+bow-back-gown | Bow-back gown | dress | dresses | Simple from the front. Turn around. | Satin, Bow, Stones | #d8344e #f28a9c #ffffff | tags=gown
+rose-corsage | Rose corsage | wrist | jewelry | Kept in the fridge until six o'clock. | Roses, Band, Leaves | #ffb8d0 #ffffff #6aa86a | plain
+sweetheart-tiara | Sweetheart tiara | head | accessories | Votes were counted twice. | Silver, Stones, Hearts | #e8ecf4 #ffffff #ff8ac4 | tags=crown
+prom-queen-sash | Prom queen sash | scarf | accessories | To be worn at breakfast the next day too. | Satin, Edge, Crown and stars | #ffffff #ff8ac4 #f0cf78 | tags=sash
+platform-prom-heels | Platform prom heels | shoes | shoes | Off by the third song, every time. | Satin, Stones | #ff8ac4 #ffffff | tags=heels
+crystal-shell-clutch | Crystal scallop clutch | bag | bags | Lipstick, coins, and a phone number on a napkin. | Satin, Stones and pearl, Chain | #ffc8e0 #ffffff #e4e8f0 | plain
+rhinestone-tassel-drops | Rhinestone tassels | ears | jewelry | They swing on the beat. | Stones, Silver | #ffffff #e4e8f0 | plain
+# masquerade-ball | Masquerade Ball | Nobody gives their real name until midnight.
+harlequin-gown | Harlequin gown | dress | dresses | Velvet diamonds, a gold lattice and sixteen bells. | Satin, Velvet, Gold | #f6e8d8 #7a1f4a #f0cf78 | tags=gown
+peacock-gown | Peacock gown | dress | dresses | Every eye in the room, sewn onto one skirt. | Satin and sequins, Feathers, Gold | #1f5a9a #1f9a8a #e0b860 | tags=gown
+venetian-coat | Venetian coat | outer | outerwear | Brocade, deep cuffs and a dozen frogged buttons. | Brocade, Cuffs and lace, Gold | #2a4a7a #f4ead8 #f0cf78 | tags=coat
+jester-skirt | Jester skirt | bottom | bottoms | Eight points, eight bells, no sneaking. | Satin, Velvet and net, Gold | #f3c0d8 #6a2a8a #f0cf78 | tags=mini
+feathered-mask | Feathered mask | face | accessories | It only hides the parts that blush. | Sequins, Feathers and trim, Stones | #6a2a8a #e8b8f0 #ffffff | plain
+moon-mask-on-a-stick | Moon mask on a stick | held | fantasy | Raise it when somebody asks who you are. | Velvet, Gold, Ribbons | #2a2a5a #f0cf78 #c8a8f4 | plain
+plumed-tricorne | Plumed tricorne | head | accessories | Three corners, three plumes. | Velvet, Gold braid, Plumes | #2a1a34 #f0cf78 #f3e0f0 | tags=hat
+pleated-ruff | Pleated ruff | neck | jewelry | Makes nodding a commitment. | Linen, Gold edge, Jewel | #ffffff #f0cf78 #c8284a | tags=collar
+laced-opera-gloves | Laced velvet gloves | hands | accessories | Allow ten minutes per arm. | Velvet, Gold, Laces | #6a2a8a #f0cf78 #f3c0d8 | tags=gloves
+court-buckle-shoes | Court buckle shoes | shoes | shoes | A jewelled buckle on a curved heel. | Satin, Heel and sole, Buckle | #7a1f4a #2a1a24 #f0cf78 | tags=heels
+velvet-secret-pouch | Secret pouch | bag | bags | Contains one unsigned letter. | Velvet, Cord, Star | #2a4a7a #f0cf78 #f0cf78 | plain
+# starlight-academy | Starlight Academy | Lessons begin at moonrise. Bring a pencil and a comet.
+house-crest-blazer | House crest blazer | outer | outerwear | The crest is a star over a moon. | Wool, Piping and crest, Gold | #2a3468 #e8c878 #f0cf78 | tags=blazer
+constellation-pleated-skirt | Constellation skirt | bottom | bottoms | Two star maps to copy from in exams. | Wool, Stripes, Gold | #2a3468 #c8d0f0 #f0cf78 | tags=mini
+sailor-collar-middy | Sailor blouse | top | tops | A wide collar and a silk scarf. | Cotton, Collar, Scarf | #ffffff #2a3468 #d8405a | tags=blouse
+capelet-uniform-dress | Capelet uniform | dress | dresses | Full uniform, for assemblies and flying lessons. | Wool, Capelet and trim, Gold | #6a5aa8 #2a2a5a #f0cf78 | tags=uniform
+stargazer-robe | Stargazer robe | outer | outerwear | Forty-odd stars, and hidden pockets for snacks. | Velvet, Satin edge, Stars | #2a2a5a #8a7ad0 #f0cf78 | tags=robe
+spellbook | Open spellbook | held | fantasy | Turned to the page about stars, obviously. | Leather, Pages, Stars | #6a2a4a #fff4dc #ffe08a | plain
+first-year-hat | First-year hat | head | accessories | Smaller than the others. It will grow. | Felt, Ribbon, Stars | #2a3468 #d8405a #f0cf78 | tags=hat
+house-tie | House tie | neck | jewelry | Straight for roughly one lesson. | Silk, Stripes, Pin | #2a3468 #e8c878 #f0cf78 | tags=tie
+star-knee-socks | Star knee socks | legs | accessories | Against uniform rules. Everyone has them. | Knit, Bands, Stars | #2a3468 #ffffff #ffe08a | tags=socks
+star-buckle-shoes | Star strap shoes | shoes | shoes | Polished on Sunday evenings. | Patent, Sole, Star | #2a1a34 #4a3a4a #f0cf78 | tags=flats
+scholars-satchel | Scholar's satchel | bag | bags | With a scroll under the handle. | Leather, Flap and straps, Buckles | #8a5a34 #6a3f24 #f0cf78 | plain
+messenger-owl-pin | Owl brooch | clip | accessories | Sleeps on your lapel until the post. | Silver, Wings and chain, Eyes | #e4e8f0 #f0cf78 #ffb84a | plain
+# fairytale-wedding | Fairytale Wedding | Happily ever after, with very good shoes.
+cathedral-gown | Cathedral gown | dress | dresses | Lace sleeves, embroidered lilies and a train to carry. | Satin, Lace and flowers, Pearls | #fffaf4 #ffffff #fff4ea | tags=gown
+tea-length-bridal | Tea-length bridal dress | dress | dresses | For registry offices and dancing on tables. | Satin, Net and flowers, Sash | #fffaf4 #ffffff #a9c8ec | tags=bridal
+meadow-lace-gown | Meadow lace gown | dress | dresses | Barefoot in a field at golden hour. | Cotton, Lace and daisies, Ribbon | #fff6ea #ffffff #d8b48a | tags=gown
+cathedral-veil | Cathedral veil | head | accessories | Blossom at the crown, lace all the way down. | Tulle, Lace and blossom, Pearls | #ffffff #ffffff #fff4ea | plain
+orange-blossom-tiara | Orange blossom tiara | head | accessories | Wax flowers on gold wire, like great-grandmother's. | Gold, Blossom, Pearls | #f0cf78 #ffffff #fff4ea | tags=crown
+cascade-bouquet | Cascade bouquet | held | fantasy | Thirty roses. Throw carefully. | Roses, Buds and ribbon, Leaves | #ffd0dc #ffffff #6aa86a | plain
+lace-bolero | Lace bolero | outer | outerwear | For the church, and for the chilly bit after. | Lace, Pearls, Ribbon | #ffffff #fff4ea #ffffff | tags=bolero
+pearl-bridal-sash | Pearl flower sash | waist | accessories | Three silk flowers and two rows of pearls. | Satin, Pearls | #fff6ee #ffffff | tags=belt
+satin-bridal-shoes | Silk flower heels | shoes | shoes | Nobody sees them. You know, though. | Satin, Pearls | #fffaf4 #ffffff | tags=heels
+something-blue-garter | Something blue garter | legs | accessories | The old, new and borrowed are elsewhere. | Satin, Lace | #8ab8f0 #ffffff | plain
+lovebird-pearl-drops | Lovebird drops | ears | jewelry | Two doves on one swing. | Pearl, Gold | #ffffff #f0cf78 | plain
+# secret-garden | Secret Garden | Behind the ivy, a door. Behind the door, June.
+wisteria-gown | Wisteria gown | dress | dresses | Falls from the waist like the south wall in May. | Satin, Wisteria, Leaves | #efe6fa #9a7ad8 #7aa86a | tags=gown
+pressed-botanical-dress | Pressed flower dress | dress | dresses | Twelve specimens, all correctly labelled inside the hem. | Cotton, Stems and leaves, Flowers | #fbf4e4 #5a8a4e #d86a8a | tags=dress
+moss-velvet-cape | Moss velvet cape | outer | outerwear | The hem has started to flower. | Velvet, Leaves, Blooms | #4a6a3e #8ab86a #f6c8d8 | tags=cape
+thorn-and-rose-corset | Briar rose corset | top | tops | Look, don't touch. | Brocade, Briar, Roses | #e8dcc8 #4a6a3e #c8284a | tags=corset
+trellis-skirt | Rose trellis skirt | bottom | bottoms | Climbing roses, trained diagonally. | Cotton, Trellis and leaves, Roses | #f4f0e0 #5a8a4e #f07aa0 | tags=midi
+head-gardeners-hat | Head gardener's hat | head | accessories | Half hat, half flower bed. | Straw, Ribbon and leaves, Flowers | #e8d29a #5a8a4e #f6a8c0 | tags=hat
+copper-watering-can | Copper watering can | held | fantasy | Still dripping. | Copper, Handle and leaves, Flower | #d88a5a #5a8a4e #f6c8d8 | plain
+garden-gate-key | Garden gate key | neck | jewelry | Found under a loose brick. | Gold, Ivy, Flower | #d8b060 #5a8a4e #f6a8c0 | plain
+poppy-wellies | Poppy wellies | shoes | shoes | Puddles included. | Rubber, Sole and seeds, Poppies | #5a8a6a #2a3a2e #e8483a | tags=boots
+butterfly-lace-gloves | Butterfly lace gloves | hands | accessories | They landed and nobody had the heart to move them. | Lace, Butterflies, Gold | #ffffff #b89af0 #f0cf78 | tags=gloves
+birdcage-bag | Birdcage bag | bag | bags | The bird is velvet and does not mind. | Gold, Bird and roses, Ivy | #e0b860 #f6a8c0 #5a8a4e | plain
+fern-frond-earrings | Fern earrings | ears | jewelry | With three drops of dew. | Gold, Fronds, Dew | #f0cf78 #6aa85a #ffffff | plain

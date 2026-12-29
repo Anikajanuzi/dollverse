@@ -1,0 +1,201 @@
+{
+ "id": "dreamland",
+ "name": "Dreamland",
+ "story": "Warm milk, one more chapter, lights out.",
+ "items": [
+  {
+   "id": "moonbeam-nightgown",
+   "name": "Moonbeam nightgown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "For walking old corridors with a candle.",
+   "zones": [
+    "Cotton",
+    "Lace",
+    "Ribbon"
+   ],
+   "colors": [
+    "#f6f2ff",
+    "#ffffff",
+    "#b8a8ec"
+   ],
+   "tags": [
+    "maxi"
+   ]
+  },
+  {
+   "id": "starry-romper",
+   "name": "Starry romper",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Buttons up wrong at least once a week.",
+   "zones": [
+    "Satin",
+    "Collar and cuffs",
+    "Buttons"
+   ],
+   "colors": [
+    "#8aa0e8",
+    "#ffffff",
+    "#fff0c8"
+   ],
+   "pattern": "stars",
+   "tags": [
+    "shorts"
+   ]
+  },
+  {
+   "id": "cloud-kimono-robe",
+   "name": "Cloud robe",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Wide sleeves and nine sewn clouds.",
+   "zones": [
+    "Satin",
+    "Bands",
+    "Clouds"
+   ],
+   "colors": [
+    "#ffc8dc",
+    "#f28ab8",
+    "#ffffff"
+   ],
+   "tags": [
+    "robe"
+   ]
+  },
+  {
+   "id": "slumber-camisole",
+   "name": "Slumber camisole",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "Soft enough to forget about.",
+   "zones": [
+    "Satin",
+    "Lace",
+    "Moon and ribbon"
+   ],
+   "colors": [
+    "#c8b8f4",
+    "#ffffff",
+    "#fff0c8"
+   ],
+   "tags": [
+    "camisole"
+   ]
+  },
+  {
+   "id": "sleepy-boxer-shorts",
+   "name": "Sleepy shorts",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "Weekend mornings only.",
+   "zones": [
+    "Cotton",
+    "Trim",
+    "Button"
+   ],
+   "colors": [
+    "#ffd8e4",
+    "#f28ab8",
+    "#ffffff"
+   ],
+   "pattern": "hearts",
+   "tags": [
+    "shorts"
+   ]
+  },
+  {
+   "id": "cloud-slippers",
+   "name": "Cloud slippers",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "Two small clouds with faces.",
+   "zones": [
+    "Cloud",
+    "Sole and cheeks",
+    "Face"
+   ],
+   "colors": [
+    "#ffffff",
+    "#ffb0cc",
+    "#4a3a5a"
+   ],
+   "tags": [
+    "flats"
+   ]
+  },
+  {
+   "id": "tasselled-nightcap",
+   "name": "Starry nightcap",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Flops to one side as you nod off.",
+   "zones": [
+    "Satin",
+    "Band and bobble",
+    "Stars"
+   ],
+   "colors": [
+    "#6a78d0",
+    "#ffffff",
+    "#ffe08a"
+   ],
+   "tags": [
+    "hat"
+   ]
+  },
+  {
+   "id": "bedtime-bear",
+   "name": "Bedtime bear",
+   "slot": "held",
+   "category": "fantasy",
+   "blurb": "Has heard every secret and told none.",
+   "zones": [
+    "Fur",
+    "Muzzle and paws",
+    "Face and bow"
+   ],
+   "colors": [
+    "#c99a6a",
+    "#f6dfc0",
+    "#7a3a5a"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "pillow-bag",
+   "name": "Pillow bag",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "For naps in unexpected places.",
+   "zones": [
+    "Satin",
+    "Frill",
+    "Moon and piping"
+   ],
+   "colors": [
+    "#b8c8f8",
+    "#ffffff",
+    "#ffe08a"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "counting-sheep-earrings",
+   "name": "Counting sheep earrings",
+   "slot": "ears",
+   "category": "jewelry",
+   "blurb": "One, two. That is all of them.",
+   "zones": [
+    "Wool",
+    "Face and feet"
+   ],
+   "colors": [
+    "#ffffff",
+    "#4a3a5a"
+   ],
+   "patternable": false
+  }
+ ]
+}

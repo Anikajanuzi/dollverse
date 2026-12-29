@@ -1,12 +1,15 @@
 import { create } from "zustand";
 import { DEFAULT_LOOK, mergeLook, type LookPatch } from "@/core/looks";
-import type { Character, Outfit, Pattern, SaveData, Settings, Slot, WornItem } from "@/core/types";
+import type { Character, Outfit, Pattern, Pet, SaveData, Settings, Slot, WornItem } from "@/core/types";
 import { garment, universe } from "@/universes/registry";
+import { newPet, petDef } from "@/pets";
 import { emptySave } from "@/persistence/save";
 import { defaultItem, remove, wear } from "@/wardrobe/rules";
+import { surprise } from "@/wardrobe/surprise";
+import type { GarmentDef } from "@/wardrobe/types";
 
 type Snapshot = { look: Character["look"]; outfit: Outfit };
-export type Panel = "wardrobe" | "creator" | "poses" | "rooms" | "outfits" | "gallery" | null;
+export type Panel = "wardrobe" | "pets" | "creator" | "poses" | "rooms" | "outfits" | "gallery" | null;
 export type SaveState = "idle" | "saving" | "saved" | "error";
 
 interface Game {
@@ -34,6 +37,15 @@ interface Game {
   editLook: (p: LookPatch, group?: string) => void;
   toggleItem: (id: string) => void;
   takeOff: (slot: Slot) => void;
+  /** Dresses the doll in something new from these garments; a theme keeps the main piece within one collection. */
+  surpriseMe: (pool: GarmentDef[], theme?: string | null) => void;
+  /** Takes everything off. The pet stays. */
+  startOver: () => void;
+  toggleFavorite: (id: string) => void;
+  /** Brings a pet along, or sends it home. */
+  setPet: (id: string | null) => void;
+  editPet: (p: Partial<Omit<Pet, "id" | "name">>, group?: string) => void;
+  namePet: (name: string) => void;
   dye: (slot: Slot, zone: number, color: string) => void;
   setPattern: (slot: Slot, p: Pattern) => void;
   undo: () => void;
@@ -118,10 +130,26 @@ export const useGame = create<Game>((set, get) => {
     renameDoll: (name) => { const c = doll(); if (c && name.trim()) putDoll({ ...c, name: name.trim().slice(0, 40) }); },
     deleteDoll: (id) => { bury("characters", id); const g = get(); if (g.characterId === id) { set({ characterId: null, past: [], future: [] }); const n = g.world && firstDoll(get().save, g.world); if (n) use(n); } },
     editLook: (p, group = "") => change((s) => ({ ...s, look: mergeLook(s.look, p) }), group),
-    toggleItem: (id) => change((s) => {
-      const d = garment(id); if (!d) return s;
-      return { ...s, outfit: s.outfit[d.slot]?.id === id ? remove(s.outfit, d.slot) : wear(s.outfit, d, defaultItem(d)) };
+    toggleItem: (id) => {
+      const d = garment(id), c = doll(), { world } = get(); if (!d || !c || !world) return;
+      const on = c.outfits[world]?.[d.slot]?.id === id;
+      change((s) => ({ ...s, outfit: on ? remove(s.outfit, d.slot) : wear(s.outfit, d, defaultItem(d)) }));
+      if (!on) set((g) => ({ save: { ...g.save, settings: { ...g.save.settings, recent: [id, ...g.save.settings.recent.filter((r) => r !== id)].slice(0, 40), updatedAt: now() } } }));
+    },
+    surpriseMe: (pool, theme) => change((s) => ({ ...s, outfit: surprise(pool, s.outfit, theme) })),
+    setPet: (id) => change((s) => {
+      const { pet, ...rest } = s.outfit; if (!id) return pet ? { ...s, outfit: rest } : s;
+      const d = petDef(id); if (!d) return s; // a new pet takes over the collar of the one before
+      return { ...s, outfit: { ...rest, pet: { ...newPet(d, get().save.settings.petNames[id]), ...(pet ? { charm: pet.charm, charmColor: pet.charmColor } : {}) } } };
     }),
+    editPet: (p, group = "") => change((s) => (s.outfit.pet ? { ...s, outfit: { ...s.outfit, pet: { ...s.outfit.pet, ...p } } } : s), group && `pet:${group}`),
+    namePet: (name) => {
+      const c = doll(), { world } = get(), pet = c && world ? c.outfits[world]?.pet : undefined; if (!pet) return; const n = name.slice(0, 24);
+      change((s) => ({ ...s, outfit: { ...s.outfit, pet: { ...s.outfit.pet!, name: n } } }), "pet:name");
+      set((g) => ({ save: { ...g.save, settings: { ...g.save.settings, petNames: { ...g.save.settings.petNames, [pet.id]: n.trim() }, updatedAt: now() } } }));
+    },
+    startOver: () => change((s) => (Object.keys(s.outfit).some((k) => k !== "pet") ? { ...s, outfit: s.outfit.pet ? { pet: s.outfit.pet } : {} } : s)),
+    toggleFavorite: (id) => set((g) => { const f = g.save.settings.favorites; return { save: { ...g.save, settings: { ...g.save.settings, favorites: f.includes(id) ? f.filter((x) => x !== id) : [id, ...f], updatedAt: now() } } }; }),
     takeOff: (slot) => change((s) => (s.outfit[slot] ? { ...s, outfit: remove(s.outfit, slot) } : s)),
     dye: (slot, zone, color) => change((s) => edit(s, slot, (w) => ({ ...w, colors: w.colors.map((c, i) => (i === zone ? color : c)) })), `dye:${slot}:${zone}`),
     setPattern: (slot, pattern) => change((s) => edit(s, slot, (w) => ({ ...w, pattern }))),
@@ -135,7 +163,7 @@ export const useGame = create<Game>((set, get) => {
       const id = uid(); set((g) => ({ save: { ...g.save, outfits: { ...g.save.outfits, [id]: { id, name: name.trim().slice(0, 60) || "My outfit", universe: world, outfit: c.outfits[world] ?? {}, thumb, updatedAt: now() } } } }));
       unlock("saveOutfit");
     },
-    wearOutfit: (id) => { const o = get().save.outfits[id]; if (o) change((s) => ({ ...s, outfit: o.outfit })); },
+    wearOutfit: (id) => { const o = get().save.outfits[id]; if (o) change((s) => ({ ...s, outfit: s.outfit.pet && !o.outfit.pet ? { ...o.outfit, pet: s.outfit.pet } : o.outfit })); },
     deleteOutfit: (id) => bury("outfits", id),
     addPhoto: (src, caption) => {
       const { world } = get(), id = uid(); if (!world) return;

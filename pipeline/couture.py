@@ -49,6 +49,8 @@ def turned_collar(b, ylo, stand, fall, point):
         while k[(run[-1] + 1) % N] and len(run) < N:
             run.append((run[-1] + 1) % N)
         best = max(best, run, key=len)
+    if not best and k.all():  # a closed neckline: the collar opens at the loop's first point
+        best = list(range(N))
     n = 70
     f = np.linspace(0, len(best) - 1, n)
     ids = np.array(best)[np.round(f).astype(int)]

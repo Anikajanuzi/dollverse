@@ -1,0 +1,232 @@
+{
+ "id": "disco-fever",
+ "name": "Disco Fever",
+ "story": "Platforms, sequins and shoulders you could land a plane on.",
+ "items": [
+  {
+   "id": "disco-jumpsuit",
+   "name": "Disco jumpsuit",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "One piece of sequins, two enormous flares.",
+   "zones": [
+    "Sequins",
+    "Gold"
+   ],
+   "colors": [
+    "#e8a83a",
+    "#f0cf78"
+   ],
+   "tags": [
+    "jumpsuit",
+    "halter"
+   ]
+  },
+  {
+   "id": "studio-wrap-dress",
+   "name": "Studio wrap dress",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Ties at one side, twirls on the other.",
+   "zones": [
+    "Jersey",
+    "Collar and sash"
+   ],
+   "colors": [
+    "#e0662e",
+    "#fff0d0"
+   ]
+  },
+  {
+   "id": "aerobics-leotard",
+   "name": "Aerobics leotard",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Tights and belt included. And one, and two.",
+   "zones": [
+    "Leotard",
+    "Tights",
+    "Trim"
+   ],
+   "colors": [
+    "#ff4a9a",
+    "#7ad8e8",
+    "#f7e04a"
+   ],
+   "tags": [
+    "leotard"
+   ]
+  },
+  {
+   "id": "power-shoulder-blazer",
+   "name": "Power blazer",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "The shoulders arrive first.",
+   "zones": [
+    "Wool",
+    "Lapels and lining",
+    "Buttons"
+   ],
+   "colors": [
+    "#7a4ad0",
+    "#2ad0c0",
+    "#f0cf78"
+   ],
+   "tags": [
+    "blazer"
+   ]
+  },
+  {
+   "id": "fringed-suede-vest",
+   "name": "Fringed suede vest",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Sways half a beat behind.",
+   "zones": [
+    "Suede",
+    "Lacing",
+    "Flowers and conchos"
+   ],
+   "colors": [
+    "#b8763e",
+    "#6a3a1e",
+    "#f7e8c8"
+   ],
+   "tags": [
+    "vest"
+   ]
+  },
+  {
+   "id": "slouch-neck-sweatshirt",
+   "name": "Slouch sweatshirt",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "Off one shoulder, splashed with paint.",
+   "zones": [
+    "Jersey",
+    "Bolt",
+    "Splashes"
+   ],
+   "colors": [
+    "#f4f0ff",
+    "#ff4a9a",
+    "#2ad0c0"
+   ],
+   "tags": [
+    "crop"
+   ]
+  },
+  {
+   "id": "roller-shorts",
+   "name": "Roller shorts",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "Satin, striped, very fast.",
+   "zones": [
+    "Satin",
+    "Stripes"
+   ],
+   "colors": [
+    "#e2305a",
+    "#fff4e0"
+   ],
+   "tags": [
+    "shorts"
+   ]
+  },
+  {
+   "id": "rainbow-platforms",
+   "name": "Layer cake platforms",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "Three layers of sole, one star.",
+   "zones": [
+    "Upper",
+    "First layer",
+    "Star and heel"
+   ],
+   "colors": [
+    "#e2305a",
+    "#f7b83e",
+    "#7a4ad0"
+   ],
+   "tags": [
+    "heels",
+    "platforms"
+   ]
+  },
+  {
+   "id": "sweat-headband",
+   "name": "Terry headband",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Keeps the hair spray in place.",
+   "zones": [
+    "Terry",
+    "Stripe"
+   ],
+   "colors": [
+    "#ffffff",
+    "#ff4a9a"
+   ],
+   "tags": [
+    "hairband"
+   ]
+  },
+  {
+   "id": "mirrorball-bag",
+   "name": "Mirrorball bag",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "Brings its own lighting.",
+   "zones": [
+    "Mirrors",
+    "Core",
+    "Gold"
+   ],
+   "colors": [
+    "#f0f2ff",
+    "#8a8aa8",
+    "#f0cf78"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "lucite-disc-earrings",
+   "name": "Disc earrings",
+   "slot": "ears",
+   "category": "jewelry",
+   "blurb": "Two circles each, both louder than they look.",
+   "zones": [
+    "Outer disc",
+    "Inner disc",
+    "Gold"
+   ],
+   "colors": [
+    "#e0662e",
+    "#f7d04a",
+    "#f0cf78"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "oversized-disco-shades",
+   "name": "Disco shades",
+   "slot": "face",
+   "category": "glasses",
+   "blurb": "Worn at night, indoors, with conviction.",
+   "zones": [
+    "Frame",
+    "Arms",
+    "Lens"
+   ],
+   "colors": [
+    "#e0662e",
+    "#f0cf78",
+    "#a85a2a"
+   ],
+   "patternable": false
+  }
+ ]
+}

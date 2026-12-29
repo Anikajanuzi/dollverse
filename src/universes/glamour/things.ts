@@ -16,7 +16,7 @@ const poodle: Thing = {
   id: "poodle", name: "Pet the poodle", ...PET, scale: 1.12, shadow: 0.24, lasts: 4, move: pet({ tail: 7, ears: true }), burst: { shape: "heart", color: "#ff5fa8", from: [0, 0.45, 0.05] }, onTap: () => sound.voice("woof"),
 };
 
-export const THINGS: Record<"bedroom" | "closet" | "terrace" | "premiere", Thing[]> = {
+const HOME: Record<"bedroom" | "closet" | "terrace" | "premiere", Thing[]> = {
   bedroom: [
     poodle,
     {
@@ -92,4 +92,13 @@ export const THINGS: Record<"bedroom" | "closet" | "terrace" | "premiere", Thing
       move: ({ part, since, dt, t, light }) => { const k = swell(since, 9, 0.9), s = part("star"); s.rotation.y += dt * ((t ? 0.3 : 0) + 1.6 * k); s.scale.setScalar(1 + 0.05 * k * Math.sin(now(since, 9) * 5)); light(0.7 * k, s.rotation.y * 0.35); },
     },
   ],
+};
+
+/** A plaything borrowed from one of the rooms above. */
+const visit = (room: keyof typeof HOME, id: string): Thing => { const q = HOME[room].find((x) => x.id === id)!; return { ...q, from: q.from ?? `glamour-${room}` }; };
+export const THINGS = {
+  ...HOME,
+  paris: [{ ...poodle, from: "glamour-bedroom" }, visit("bedroom", "atomiser")],
+  beach: [visit("terrace", "flamingo"), visit("terrace", "bubblecart")],
+  dressing: [visit("closet", "fluffycat"), visit("premiere", "filmcamera"), visit("bedroom", "jewelbox")],
 };

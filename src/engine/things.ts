@@ -35,6 +35,7 @@ export class Things {
   private spots?: { group: THREE.Group; level: { value: number } };
   private ray = new THREE.Raycaster();
   private isNarrow = false;
+  private crowded = false;
   private dead = false;
 
   constructor(file: string, private defs: Thing[], private calm: boolean) {
@@ -77,8 +78,10 @@ export class Things {
 
   get ids() { return this.live.map((l) => l.def.id); }
   setNarrow(n: boolean) { if (n !== this.isNarrow) { this.isNarrow = n; this.place(); } }
+  /** On a narrow screen the doll's own pet needs the spot by her feet, so what usually stands there moves back. */
+  setCrowded(c: boolean) { if (c !== this.crowded) { this.crowded = c; this.place(); } }
   private place() {
-    for (const l of this.live) { l.home.set(...((this.isNarrow && l.def.narrow) || l.def.at)); l.root.position.copy(l.home); const k = this.isNarrow ? l.def.narrowScale ?? 1 : 1; l.root.userData.k = k; l.root.scale.setScalar((l.def.scale ?? 1) * k); }
+    for (const l of this.live) { l.home.set(...((this.isNarrow && l.def.narrow) || l.def.at)); if (this.isNarrow && this.crowded && l.home.x < 0 && l.home.z > 0.5) l.home.set(-0.62, l.home.y, -0.35); l.root.position.copy(l.home); const k = this.isNarrow ? l.def.narrowScale ?? 1 : 1; l.root.userData.k = k; l.root.scale.setScalar((l.def.scale ?? 1) * k); }
     for (const o of this.root.children) { const l = o.userData.of as Live | undefined; if (l) { o.position.set(l.home.x, l.home.y + 0.004, l.home.z); o.scale.setScalar(l.root.userData.k as number); } }
   }
 
@@ -110,6 +113,9 @@ export class Things {
     mesh.visible = any; if (any) { mesh.geometry.attributes.position.needsUpdate = true; mesh.geometry.attributes.life.needsUpdate = true; }
     if (this.spots) this.spots.group.visible = this.spots.level.value > 0.01;
   }
+
+  /** Hearts or stars for something that is not one of the room's own things. */
+  cheer(from: [number, number, number], shape: "heart" | "star" | "note", color: string) { this.burst(new THREE.Vector3(...from), shape, color); }
 
   /** Coloured light spots that wander over the walls, for mirror balls. */
   light(level: number, turn: number) {

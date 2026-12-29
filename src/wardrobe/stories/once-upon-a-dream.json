@@ -1,0 +1,208 @@
+{
+ "id": "once-upon-a-dream",
+ "name": "Once Upon a Dream",
+ "story": "A princess wardrobe from the tallest tower, roses included.",
+ "items": [
+  {
+   "id": "briar-ballgown",
+   "name": "Briar ballgown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Satin caught up in seven roses, with a vine stitched round the hem.",
+   "zones": [
+    "Satin",
+    "Swags and vine",
+    "Roses and gold"
+   ],
+   "colors": [
+    "#f0a0c4",
+    "#fbe6ee",
+    "#f0cf78"
+   ],
+   "tags": [
+    "ballgown"
+   ]
+  },
+  {
+   "id": "tower-kirtle",
+   "name": "Tower kirtle",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "A storybook gown with sleeves that nearly touch the floor.",
+   "zones": [
+    "Velvet",
+    "Undersleeve",
+    "Gold"
+   ],
+   "colors": [
+    "#4a6fc0",
+    "#f6efe0",
+    "#f0cf78"
+   ],
+   "tags": [
+    "medieval"
+   ]
+  },
+  {
+   "id": "sugar-rose-gown",
+   "name": "Sugar rose gown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Four clouds of tulle, each with its own row of rosebuds.",
+   "zones": [
+    "First tulle",
+    "Second tulle",
+    "Roses and bow"
+   ],
+   "colors": [
+    "#ffd9ea",
+    "#f7b4d4",
+    "#e2508c"
+   ],
+   "tags": [
+    "ballgown"
+   ]
+  },
+  {
+   "id": "herald-capelet",
+   "name": "Herald's capelet",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Short, velvet and covered in little gold crests.",
+   "zones": [
+    "Velvet",
+    "Clasp stones",
+    "Gold"
+   ],
+   "colors": [
+    "#7a3aa8",
+    "#ff8ac0",
+    "#f0cf78"
+   ]
+  },
+  {
+   "id": "glass-bow-slippers",
+   "name": "Glass bow slippers",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "Careful on the stairs. Especially at midnight.",
+   "zones": [
+    "Glass",
+    "Bow",
+    "Sole"
+   ],
+   "colors": [
+    "#d8ecff",
+    "#9cc4ff",
+    "#e6e6f0"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "briar-tiara",
+   "name": "Briar tiara",
+   "slot": "head",
+   "category": "jewelry",
+   "blurb": "Two gold stems that grew into a crown.",
+   "zones": [
+    "Gold",
+    "Roses",
+    "Dewdrops"
+   ],
+   "colors": [
+    "#f0cf78",
+    "#f08ab4",
+    "#ffffff"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "true-heart-pendant",
+   "name": "True heart pendant",
+   "slot": "neck",
+   "category": "jewelry",
+   "blurb": "A heart-shaped stone in a gold ribbon.",
+   "zones": [
+    "Gold",
+    "Heart"
+   ],
+   "colors": [
+    "#f0cf78",
+    "#e2407a"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "lace-gauntlets",
+   "name": "Lace gauntlets",
+   "slot": "hands",
+   "category": "accessories",
+   "blurb": "Fingerless lace, laced up the wrist.",
+   "zones": [
+    "Lace",
+    "Ribbon"
+   ],
+   "colors": [
+    "#fff6fa",
+    "#f08ab4"
+   ],
+   "tags": [
+    "gloves"
+   ]
+  },
+  {
+   "id": "rose-scepter",
+   "name": "Rose scepter",
+   "slot": "held",
+   "category": "accessories",
+   "blurb": "It has never once wilted.",
+   "zones": [
+    "Staff",
+    "Rose",
+    "Leaves"
+   ],
+   "colors": [
+    "#f0cf78",
+    "#d8305e",
+    "#6faa62"
+   ]
+  },
+  {
+   "id": "mirror-reticule",
+   "name": "Mirror reticule",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "A velvet bag that always tells the truth.",
+   "zones": [
+    "Velvet",
+    "Mirror",
+    "Frame"
+   ],
+   "colors": [
+    "#8a4ab8",
+    "#eef2ff",
+    "#f0cf78"
+   ]
+  },
+  {
+   "id": "tower-hennin",
+   "name": "Tower hennin",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "A very tall hat with a very long veil.",
+   "zones": [
+    "Satin",
+    "Veil",
+    "Gold"
+   ],
+   "colors": [
+    "#f3a8cc",
+    "#fff0f8",
+    "#f0cf78"
+   ],
+   "tags": [
+    "hat"
+   ]
+  }
+ ]
+}

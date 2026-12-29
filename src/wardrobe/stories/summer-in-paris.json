@@ -1,0 +1,211 @@
+{
+ "id": "summer-in-paris",
+ "name": "Summer in Paris",
+ "story": "A window table, a long lunch and nowhere to be.",
+ "items": [
+  {
+   "id": "breton-boat-top",
+   "name": "Breton top",
+   "slot": "top",
+   "category": "tops",
+   "blurb": "Three gold buttons on one shoulder.",
+   "zones": [
+    "Cotton",
+    "Edges",
+    "Buttons"
+   ],
+   "colors": [
+    "#ffffff",
+    "#2a3a6a",
+    "#f0cf78"
+   ],
+   "pattern": "stripes"
+  },
+  {
+   "id": "cafe-trench",
+   "name": "Café trench",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "Belted, never buckled.",
+   "zones": [
+    "Gabardine",
+    "Piping",
+    "Buttons"
+   ],
+   "colors": [
+    "#dcc098",
+    "#b89868",
+    "#5a3a2a"
+   ],
+   "tags": [
+    "coat"
+   ]
+  },
+  {
+   "id": "polka-tea-dress",
+   "name": "Polka tea dress",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Flutter sleeves and a silk rose at the waist.",
+   "zones": [
+    "Print",
+    "Frill and band",
+    "Buttons and rose"
+   ],
+   "colors": [
+    "#2a3a6a",
+    "#ffffff",
+    "#d8344e"
+   ],
+   "pattern": "dots"
+  },
+  {
+   "id": "riviera-culottes",
+   "name": "Riviera culottes",
+   "slot": "bottom",
+   "category": "bottoms",
+   "blurb": "Six gold buttons and a good breeze.",
+   "zones": [
+    "Cotton",
+    "Sash and hem",
+    "Buttons"
+   ],
+   "colors": [
+    "#fff6e8",
+    "#d8344e",
+    "#f0cf78"
+   ],
+   "tags": [
+    "trousers"
+   ]
+  },
+  {
+   "id": "seine-silk-headscarf",
+   "name": "Silk headscarf",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "For convertibles, and for looking like you own one.",
+   "zones": [
+    "Silk",
+    "Border"
+   ],
+   "colors": [
+    "#f3a8b8",
+    "#2a3a6a"
+   ],
+   "tags": [
+    "hat"
+   ]
+  },
+  {
+   "id": "felt-beret",
+   "name": "Felt beret",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Worn at the angle of someone with opinions.",
+   "zones": [
+    "Felt",
+    "Band",
+    "Pin"
+   ],
+   "colors": [
+    "#b8283e",
+    "#3a1a24",
+    "#f0cf78"
+   ],
+   "tags": [
+    "hat"
+   ]
+  },
+  {
+   "id": "cap-toe-ballerinas",
+   "name": "Cap-toe ballerinas",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "Two colours, like the good ones.",
+   "zones": [
+    "Leather",
+    "Toe and bow",
+    "Studs"
+   ],
+   "colors": [
+    "#ecd8bc",
+    "#2a1a24",
+    "#f0cf78"
+   ],
+   "tags": [
+    "flats"
+   ]
+  },
+  {
+   "id": "riviera-box-bag",
+   "name": "Riviera box bag",
+   "slot": "bag",
+   "category": "bags",
+   "blurb": "Fits a map, a peach and a paperback.",
+   "zones": [
+    "Leather",
+    "Quilting",
+    "Gold"
+   ],
+   "colors": [
+    "#2a3a6a",
+    "#3a4c80",
+    "#f0cf78"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "paper-bag-baguettes",
+   "name": "Three baguettes",
+   "slot": "held",
+   "category": "fantasy",
+   "blurb": "One is for the walk home.",
+   "zones": [
+    "Paper",
+    "Crust",
+    "Ribbon"
+   ],
+   "colors": [
+    "#f0dcc0",
+    "#d89a4e",
+    "#d8344e"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "eclair-pearl-strand",
+   "name": "Long pearl strand",
+   "slot": "neck",
+   "category": "jewelry",
+   "blurb": "With a gold bow to hold it all.",
+   "zones": [
+    "Pearls",
+    "Bow"
+   ],
+   "colors": [
+    "#fff6ee",
+    "#f0cf78"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "left-bank-sunglasses",
+   "name": "Left Bank sunglasses",
+   "slot": "face",
+   "category": "glasses",
+   "blurb": "For reading novels without reading them.",
+   "zones": [
+    "Frame",
+    "Arms",
+    "Lens"
+   ],
+   "colors": [
+    "#7a3a24",
+    "#7a3a24",
+    "#4a2a1a"
+   ],
+   "patternable": false
+  }
+ ]
+}

@@ -1,0 +1,211 @@
+{
+ "id": "fairytale-wedding",
+ "name": "Fairytale Wedding",
+ "story": "Happily ever after, with very good shoes.",
+ "items": [
+  {
+   "id": "cathedral-gown",
+   "name": "Cathedral gown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Lace sleeves, embroidered lilies and a train to carry.",
+   "zones": [
+    "Satin",
+    "Lace and flowers",
+    "Pearls"
+   ],
+   "colors": [
+    "#fffaf4",
+    "#ffffff",
+    "#fff4ea"
+   ],
+   "tags": [
+    "gown"
+   ]
+  },
+  {
+   "id": "tea-length-bridal",
+   "name": "Tea-length bridal dress",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "For registry offices and dancing on tables.",
+   "zones": [
+    "Satin",
+    "Net and flowers",
+    "Sash"
+   ],
+   "colors": [
+    "#fffaf4",
+    "#ffffff",
+    "#a9c8ec"
+   ],
+   "tags": [
+    "bridal"
+   ]
+  },
+  {
+   "id": "meadow-lace-gown",
+   "name": "Meadow lace gown",
+   "slot": "dress",
+   "category": "dresses",
+   "blurb": "Barefoot in a field at golden hour.",
+   "zones": [
+    "Cotton",
+    "Lace and daisies",
+    "Ribbon"
+   ],
+   "colors": [
+    "#fff6ea",
+    "#ffffff",
+    "#d8b48a"
+   ],
+   "tags": [
+    "gown"
+   ]
+  },
+  {
+   "id": "cathedral-veil",
+   "name": "Cathedral veil",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Blossom at the crown, lace all the way down.",
+   "zones": [
+    "Tulle",
+    "Lace and blossom",
+    "Pearls"
+   ],
+   "colors": [
+    "#ffffff",
+    "#ffffff",
+    "#fff4ea"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "orange-blossom-tiara",
+   "name": "Orange blossom tiara",
+   "slot": "head",
+   "category": "accessories",
+   "blurb": "Wax flowers on gold wire, like great-grandmother's.",
+   "zones": [
+    "Gold",
+    "Blossom",
+    "Pearls"
+   ],
+   "colors": [
+    "#f0cf78",
+    "#ffffff",
+    "#fff4ea"
+   ],
+   "tags": [
+    "crown"
+   ]
+  },
+  {
+   "id": "cascade-bouquet",
+   "name": "Cascade bouquet",
+   "slot": "held",
+   "category": "fantasy",
+   "blurb": "Thirty roses. Throw carefully.",
+   "zones": [
+    "Roses",
+    "Buds and ribbon",
+    "Leaves"
+   ],
+   "colors": [
+    "#ffd0dc",
+    "#ffffff",
+    "#6aa86a"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "lace-bolero",
+   "name": "Lace bolero",
+   "slot": "outer",
+   "category": "outerwear",
+   "blurb": "For the church, and for the chilly bit after.",
+   "zones": [
+    "Lace",
+    "Pearls",
+    "Ribbon"
+   ],
+   "colors": [
+    "#ffffff",
+    "#fff4ea",
+    "#ffffff"
+   ],
+   "tags": [
+    "bolero"
+   ]
+  },
+  {
+   "id": "pearl-bridal-sash",
+   "name": "Pearl flower sash",
+   "slot": "waist",
+   "category": "accessories",
+   "blurb": "Three silk flowers and two rows of pearls.",
+   "zones": [
+    "Satin",
+    "Pearls"
+   ],
+   "colors": [
+    "#fff6ee",
+    "#ffffff"
+   ],
+   "tags": [
+    "belt"
+   ]
+  },
+  {
+   "id": "satin-bridal-shoes",
+   "name": "Silk flower heels",
+   "slot": "shoes",
+   "category": "shoes",
+   "blurb": "Nobody sees them. You know, though.",
+   "zones": [
+    "Satin",
+    "Pearls"
+   ],
+   "colors": [
+    "#fffaf4",
+    "#ffffff"
+   ],
+   "tags": [
+    "heels"
+   ]
+  },
+  {
+   "id": "something-blue-garter",
+   "name": "Something blue garter",
+   "slot": "legs",
+   "category": "accessories",
+   "blurb": "The old, new and borrowed are elsewhere.",
+   "zones": [
+    "Satin",
+    "Lace"
+   ],
+   "colors": [
+    "#8ab8f0",
+    "#ffffff"
+   ],
+   "patternable": false
+  },
+  {
+   "id": "lovebird-pearl-drops",
+   "name": "Lovebird drops",
+   "slot": "ears",
+   "category": "jewelry",
+   "blurb": "Two doves on one swing.",
+   "zones": [
+    "Pearl",
+    "Gold"
+   ],
+   "colors": [
+    "#ffffff",
+    "#f0cf78"
+   ],
+   "patternable": false
+  }
+ ]
+}

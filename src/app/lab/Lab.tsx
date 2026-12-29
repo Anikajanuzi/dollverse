@@ -1,17 +1,18 @@
 "use client";
+import { Companion, type CompanionLook } from "@/engine/companion";
 import { Things } from "@/engine/things";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { DEFAULT_LOOK, mergeLook, type LookPatch } from "@/core/looks";
-import type { Outfit } from "@/core/types";
+import { wornItems, type Outfit } from "@/core/types";
 import { Doll } from "@/engine/doll";
 import { Post } from "@/engine/post";
 import { Stage } from "@/engine/stage";
 import { universe } from "@/universes/registry";
 import { placeOf } from "@/universes/types";
 
-export interface Shot { touch?: string[]; after?: number; look?: LookPatch; outfit?: Outfit; pose?: string; expression?: string; style?: Record<string, number>; yaw?: number; at?: [number, number, number]; dist?: number; fov?: number; w: number; h: number; hideDoll?: boolean; bg?: string | null; settle?: number; look2?: [number, number]; set?: string; mood?: string; cam?: [number, number, number] }
+export interface Shot { touch?: string[]; after?: number; look?: LookPatch; outfit?: Outfit; pose?: string; expression?: string; style?: Record<string, number>; yaw?: number; at?: [number, number, number]; dist?: number; fov?: number; w: number; h: number; hideDoll?: boolean; bg?: string | null; settle?: number; look2?: [number, number]; pet?: CompanionLook; petAt?: [number, number, number]; petYaw?: number; noShadow?: boolean; onlyCharm?: boolean; set?: string; mood?: string; cam?: [number, number, number] }
 
 export default function Lab() {
   const host = useRef<HTMLDivElement>(null);
@@ -33,6 +34,7 @@ export default function Lab() {
       const doll = await Doll.create(); if (dead) return;
       scene.add(doll.root);
       let stage: Stage | null = null, stageOf = ""; const post = new Post(); let clock = 12; let things: Things | null = null, thingsOf = "";
+      const pal = new Companion(); scene.add(pal.root);
       const api = {
         async shot(s: Shot) {
           r.setSize(s.w, s.h, false); r.domElement.style.width = s.w + "px"; r.domElement.style.height = s.h + "px";
@@ -43,8 +45,9 @@ export default function Lab() {
           const a = doll.animator; a.pose = s.pose ?? "dollbox"; a.expression = s.expression ?? "sweet"; a.yaw = s.yaw ?? 0; a.look.set(...(s.look2 ?? [0, 0]));
           for (let i = 0; i < (s.settle ?? 60); i++) doll.update(1 / 30);
           const at = s.at ?? [0, 0.9, 0], d = s.dist ?? 4.4; cam.fov = s.fov ?? 26; cam.aspect = s.w / s.h; cam.position.set(at[0], at[1] + 0.08 * d, at[2] + d); cam.lookAt(...at); cam.updateProjectionMatrix();
-          const worn = new Set(Object.values(s.outfit ?? {}).map((x) => x!.id));
+          const worn = new Set(wornItems(s.outfit ?? {}).map(([, x]) => x.id));
           doll.root.children.forEach((c) => { c.visible = !s.hideDoll || worn.has(c.name) || c.type === "Bone"; });
+          await pal.set(s.pet ?? null); pal.moves = true; pal.home.set(...(s.petAt ?? [-0.72, 0, 0.34])); pal.root.position.copy(pal.home); pal.yaw = s.petYaw ?? 0.42; for (let q = 0; q < 60; q++) pal.update(2 + q / 60, 1 / 60); pal.present(!s.noShadow, !!s.onlyCharm);
           if (s.cam) { cam.position.set(...s.cam); cam.lookAt(...at); }
           if (s.set) {
             const { room: un, backdrop: m } = placeOf(universe(s.set), s.mood);
