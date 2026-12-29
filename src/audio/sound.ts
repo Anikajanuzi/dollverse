@@ -3,8 +3,8 @@ type Fx = "tap" | "dress" | "sparkle" | "whoosh" | "shutter" | "unlock" | "undo"
 type Tune = { bpm: number; steps: number; melody: (number | null)[]; bass: number[]; chords: number[][]; lead: OscillatorType; drums: boolean };
 
 const N = null;
-/** Notes are semitones from A4. Both tunes were written for this game. */
-const TUNES: Record<"waltz" | "bounce", Tune> = {
+/** Notes are semitones from A4. All tunes were written for this game. */
+const TUNES: Record<"waltz" | "bounce" | "shimmer", Tune> = {
   waltz: {
     bpm: 132, steps: 3, lead: "sine", drums: false,
     melody: [3, N, 7, 10, N, 7, 8, N, 5, 3, N, N, 1, N, 5, 8, N, 12, 10, N, N, N, 7, 8, 10, N, 15, 14, N, 10, 12, N, 8, 7, N, N, 5, N, 8, 7, N, 2, 3, N, N, N, N, N],
@@ -15,12 +15,17 @@ const TUNES: Record<"waltz" | "bounce", Tune> = {
     melody: [7, N, 7, 5, N, 3, N, 5, 7, N, 10, N, 7, N, N, N, 5, N, 5, 3, N, 2, N, 3, 5, N, 2, N, -2, N, N, N, 3, N, 3, 7, N, 8, N, 7, 5, N, 3, N, 5, N, 7, N, 8, N, 7, 5, N, 3, N, 2, 3, N, N, 3, N, N, N, N],
     bass: [-21, -21, -24, -24, -16, -16, -14, -14, -24, -24, -16, -16, -14, -14, -21, -21], chords: [[-9, -5, -2], [-9, -5, -2], [-12, -9, -5], [-12, -9, -5], [-4, 0, 3], [-4, 0, 3], [-2, 2, 5], [-2, 2, 5], [-12, -9, -5], [-12, -9, -5], [-4, 0, 3], [-4, 0, 3], [-2, 2, 5], [-2, 2, 5], [-9, -5, -2], [-9, -5, -2]],
   },
+  shimmer: {
+    bpm: 208, steps: 4, lead: "triangle", drums: true,
+    melody: [5, N, 9, 12, N, 12, N, 9, 10, N, 9, N, 5, N, N, N, 2, N, 5, 10, N, 10, N, 9, 7, N, 5, N, 7, N, N, N, 9, N, 12, 16, N, 14, N, 12, 14, N, 12, 10, N, 9, N, N, 10, N, 9, 7, N, 4, N, 7, 5, N, N, 0, 5, N, N, N],
+    bass: [-16, -16, -19, -19, -23, -23, -21, -21, -16, -12, -23, -23, -23, -21, -16, -16], chords: [[-7, -4, 0], [-7, -4, 0], [-7, -3, 0], [-7, -3, 0], [-7, -2, 2], [-7, -2, 2], [-9, -5, -2], [-5, -2, 1], [-7, -4, 0], [-3, 0, 4], [-7, -2, 2], [-7, -2, 2], [-7, -2, 2], [-5, -2, 1], [-7, -3, 0], [-7, -3, 0]],
+  },
 };
 const hz = (n: number) => 440 * 2 ** (n / 12);
 
 class Sound {
   private ctx?: AudioContext; private music?: GainNode; private fx?: GainNode; private room?: ConvolverNode;
-  private tune: "waltz" | "bounce" | null = null; private step = 0; private next = 0; private timer?: ReturnType<typeof setInterval>;
+  private tune: "waltz" | "bounce" | "shimmer" | null = null; private step = 0; private next = 0; private timer?: ReturnType<typeof setInterval>;
   private level = { music: 0.5, sfx: 0.7, muted: false };
 
   /** Browsers only allow sound after a tap or key press, so this runs on the first one. */
@@ -39,7 +44,7 @@ class Sound {
     if (!this.ctx) return; const now = this.ctx.currentTime, { music, sfx, muted } = this.level;
     this.music!.gain.setTargetAtTime(muted ? 0 : music * 0.5, now, t); this.fx!.gain.setTargetAtTime(muted ? 0 : sfx * 0.7, now, t);
   }
-  playTune(t: "waltz" | "bounce" | null) { if (t === this.tune) return; this.tune = t; this.step = 0; clearInterval(this.timer); this.timer = undefined; if (t && this.ctx) this.run(); }
+  playTune(t: "waltz" | "bounce" | "shimmer" | null) { if (t === this.tune) return; this.tune = t; this.step = 0; clearInterval(this.timer); this.timer = undefined; if (t && this.ctx) this.run(); }
   private run() { if (this.timer) return; this.next = this.ctx!.currentTime + 0.1; this.timer = setInterval(() => this.schedule(), 90); }
 
   private schedule() {

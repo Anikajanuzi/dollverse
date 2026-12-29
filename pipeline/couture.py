@@ -172,7 +172,7 @@ def _():
     ms = [b.mesh("bodice", "cotton", 0), under, sk, ruffle("hemlace", hem_ring(sk), 0.022, kind="lace", zone=1, flare=0.35), ruffle("underlace", hem_ring(under), 0.020, kind="lace", zone=1, flare=0.3)]
     lp = min(tops(b, 1.27), key=lambda l: abs(l["p"][:, 0]).mean())
     ms += [ruffle("neck", lp, 0.013, down=(0, 1, 0), kind="lace", zone=1, flare=0.15, amp=0.0018, freq=1.2), piping("necktrim", lp, 0.0024, "satin", 2)]
-    ms += puff(-0.2, 0.34, 0.040, "cotton", 0, trim="satin", extra=0.16, pressure=12, neck=0.104, base=0.0085)
+    ms += puff(-0.2, 0.34, 0.040, "cotton", 0, trim="satin", neck=0.104, base=0.0085)
     ring = hem_ring(sk, 1)
     ms.append(piping("sash", ring, 0.0085, "satin", 2))
     on(b, sk)
