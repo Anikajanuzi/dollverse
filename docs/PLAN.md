@@ -9,6 +9,7 @@ The mood board is early-2000s CGI film and fashion-game art: big expressive eyes
 | Fashion District | Bigger head, almond eyes, full lips | Chrome frames, glassy blue | Bungee | Bouncy pop |
 | Glamour World | A softer half-step towards the District doll: big eyes, big hair | Pink enamel frames, polka dots | Pacifico | Shimmering light pop |
 | Monster Academy | Halfway to the District doll, in every skin colour a monster can have | Violet frames, cobwebs, bats and moons | Griffy | Creeping music box |
+| Ocean Kingdom | Halfway between the princess and the District doll | Turquoise frames, scallop scales, shells and pearls | Spirax | Slow barcarolle, like a swell |
 | Galaxy World | A third of the way to the District doll, with human and starlight skins | Periwinkle frames, orbits and ringed planets | Righteous | Drifting synth |
 
 ## Structure
@@ -30,7 +31,7 @@ tests/               unit, e2e (browser), backend (real Supabase services)
 ```
 
 ## Adding a world
-1. Build its rooms (`pipeline/glamour_rooms.py` is the fullest example), its pets and toys (`glamour_props.py`) and garments (`glamour.py`, `glitz.py`). Monster Academy's files start with `monster`, Galaxy World's with `galaxy`.
+1. Build its rooms (`pipeline/glamour_rooms.py` is the fullest example), its pets and toys (`glamour_props.py`) and garments (`glamour.py`, `glitz.py`). Monster Academy's files start with `monster`, Ocean Kingdom's with `ocean`, Galaxy World's with `galaxy`; `ocean_kit.py` holds the shells and spirals its rooms, toys and clothes share.
    Its pictures come from `node tools/worldart.mjs <world>`: clothes, hair, rooms and the portraits on its card.
 2. Create `src/universes/<id>/` exporting a `Universe`: doll style, theme colours, set, backdrops, collections, garments, starter dolls, poses, music.
 3. Add it to `UNIVERSES` in `registry.ts`. The engine, wardrobe, saving and interface need no changes. `tests/unit/game.test.ts` checks that no file is missing.

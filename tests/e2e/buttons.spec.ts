@@ -30,7 +30,7 @@ async function pressAll(p: Page, where: string, dead: string[], skip: string[] =
 }
 
 // Hearts, storybooks and colour dots have tests of their own below; each world presses its own clothes.
-for (const world of ["enchanted", "district", "glamour", "monster", "galaxy"]) for (const half of ["wardrobe and look", "rooms and the rest"]) test(`every button does something: ${world}, ${half}`, async ({ page }, info) => {
+for (const world of ["enchanted", "district", "glamour", "monster", "ocean", "galaxy"]) for (const half of ["wardrobe and look", "rooms and the rest"]) test(`every button does something: ${world}, ${half}`, async ({ page }, info) => {
   test.skip(info.project.name === "phone", "same buttons as on the desktop"); test.setTimeout(900_000);
   const dead: string[] = []; let n = 0; await page.setViewportSize({ width: 900, height: 520 });
   await page.goto("/"); await page.getByRole("button", { name: "Play as guest" }).click(); await page.getByRole("button", { name: "Settings" }).click(); await page.getByRole("button", { name: "Fastest" }).click(); await page.getByRole("dialog").getByRole("button", { name: "Close" }).click(); await page.locator(`.poster[data-world=${world}]`).click();
@@ -97,13 +97,13 @@ test("a browser without 3D is told why", async ({ page }) => {
   await expect(page.locator(".loading")).toContainText("not letting the game use 3D"); await page.getByRole("button", { name: "Back to the worlds" }).click(); await expect(page.locator(".posters")).toBeVisible();
 });
 
-test("a world that is not built yet answers, and never lets anyone in", async ({ page }) => {
-  await page.goto("/"); await page.getByRole("button", { name: "Play as guest" }).click(); await expect(page.locator(".poster")).toHaveCount(6);
-  for (const w of ["ocean"]) { const card = page.locator(`.poster[data-world=${w}]`); await expect(card).toContainText("Not built yet"); await card.click(); await expect(card).toContainText("You can\u2019t go in yet"); await expect(page.locator(".hush")).toContainText("is not built yet"); await expect(page.locator(".posters")).toBeVisible(); }
+test("six worlds stand side by side, and every one opens", async ({ page }) => {
+  await page.goto("/"); await page.getByRole("button", { name: "Play as guest" }).click(); await expect(page.locator(".poster")).toHaveCount(6); await expect(page.getByText("Not built yet")).toHaveCount(0);
+  for (const b of await page.locator(".poster .plate b").all()) await expect(b).toContainText("Step inside");
   expect(await page.evaluate(() => document.querySelector(".select")!.scrollWidth <= innerWidth)).toBe(true);
 });
 
-for (const [id, title, rooms] of [["glamour", "Glamour World", ["Walk-in closet", "Pool terrace", "Paris street", "Sunny beach", "Hollywood dressing room", "Premiere night"]], ["monster", "Monster Academy", ["Potions lab", "Crypt dorm", "Graveyard courtyard", "Creepy café", "Full moon ball"]], ["galaxy", "Galaxy World", ["Crystal moon garden", "Zero gravity disco", "Dream pod", "Milky Way diner", "Constellation hall"]]] as const) test(`${title}: walk through every room, and find it again after a reload`, async ({ page }) => {
+for (const [id, title, rooms] of [["glamour", "Glamour World", ["Walk-in closet", "Pool terrace", "Paris street", "Sunny beach", "Hollywood dressing room", "Premiere night"]], ["monster", "Monster Academy", ["Potions lab", "Crypt dorm", "Graveyard courtyard", "Creepy café", "Full moon ball"]], ["ocean", "Ocean Kingdom", ["Clam shell bedroom", "Sunken ship", "Glowing deep", "Coral concert", "Mermaid cove"]], ["galaxy", "Galaxy World", ["Crystal moon garden", "Zero gravity disco", "Dream pod", "Milky Way diner", "Constellation hall"]]] as const) test(`${title}: walk through every room, and find it again after a reload`, async ({ page }) => {
   const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && /missing thing/.test(m.text())) errors.push(m.text()); });
   await start(page, id); await create(page); await dock(page, "Rooms");
   for (const room of rooms) { const b = page.locator(".panel").getByRole("button", { name: room }); await b.click(); await expect(b).toHaveAttribute("aria-pressed", "true"); await expect(page.locator(".travel")).toHaveAttribute("data-shut", "false", { timeout: 60_000 }); }
@@ -115,7 +115,7 @@ for (let part = 0; part < 4; part++) test(`every story piece can be worn: ${part
   test.skip(info.project.name === "phone", "same buttons as on the desktop"); test.setTimeout(900_000);
   const errors: string[] = [], failed: string[] = []; page.on("pageerror", (e) => errors.push(e.message)); await page.setViewportSize({ width: 900, height: 520 });
   await page.goto("/"); await page.getByRole("button", { name: "Play as guest" }).click(); await page.getByRole("button", { name: "Settings" }).click(); await page.getByRole("button", { name: "Fastest" }).click(); await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
-  await page.locator(`.poster[data-world=${["enchanted", "district", "glamour", "monster"][part]}]`).click(); await expect(page.locator(".newdoll")).toBeVisible(); await expect(page.locator(".loading")).toHaveCount(0); await create(page); await dock(page, "Wardrobe");
+  await page.locator(`.poster[data-world=${["enchanted", "district", "glamour", "monster", "ocean"][part]}]`).click(); await expect(page.locator(".newdoll")).toBeVisible(); await expect(page.locator(".loading")).toHaveCount(0); await create(page); await dock(page, "Wardrobe");
   await openBooks(page); const panel = page.locator(".panel");
   for (const s of STORIES.filter((_, i) => i % 4 === part)) {
     const book = panel.locator(".books").getByRole("button", { name: s.name, exact: true }); await book.click(); await expect(book).toHaveAttribute("aria-pressed", "true"); await expect(panel.locator(".piece")).toHaveCount(s.items.length);

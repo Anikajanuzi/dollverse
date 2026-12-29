@@ -251,7 +251,9 @@ export class Doll {
     const outer = this.worn.has("outer") ? reach(this.worn.get("outer")!.group) : 0; // a skirt wider than the coat falls in front of it
     for (const w of all) { const over = boxes(LAYER[w.slot]), h = w.slot === "legs" || (outer && (w.slot === "dress" || w.slot === "bottom") && reach(w.group) > outer) ? over.map(close) : over; for (const f of w.fabrics) setHide(f.m.u, h); }
     const s = this.worn.get("shoes")?.model.meta;
-    this.animator.shoes = { heel: s?.heel ?? 0, lift: s?.lift ?? 0 };
+    // shoes waiting underneath a mermaid tail do not lift her off the floor
+    const tail = [...this.worn.values()].some((w) => (w.slot === "bottom" || w.slot === "dress") && (w.model.meta.hide ?? []).some((b) => b.y[0] === -1 && b.y[1] > 1));
+    this.animator.shoes = tail ? { heel: 0, lift: 0 } : { heel: s?.heel ?? 0, lift: s?.lift ?? 0 };
     this.animator.clear = Math.max(0, ...all.map((w) => w.model.meta.arms ?? 0));
     this.bodySkin.u.uMidriff.value = this.worn.has("top") && this.worn.has("bottom") ? 1 : 0;
     this.bodySkin.u.uCami.value = this.worn.has("dress") || this.worn.has("top") ? 0 : 1;

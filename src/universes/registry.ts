@@ -6,14 +6,11 @@ import { enchanted } from "./enchanted";
 import { galaxy } from "./galaxy";
 import { glamour } from "./glamour";
 import { monster } from "./monster";
-import type { Universe, UpcomingUniverse } from "./types";
+import { ocean } from "./ocean";
+import type { Universe } from "./types";
 
 /** Add a finished world here; nothing else in the game needs to change. */
-export const UNIVERSES: Universe[] = [enchanted, district, glamour, monster, galaxy];
-
-export const UPCOMING: UpcomingUniverse[] = [
-  { id: "ocean", name: "Ocean Kingdom", tagline: "Pearls and palaces under the tide", colors: ["#0f6f9a", "#4fd0d0", "#ffc8e0"], motif: "shell", promise: "A pearl palace, mermaid tails and gowns that float." },
-];
+export const UNIVERSES: Universe[] = [enchanted, district, glamour, monster, ocean, galaxy];
 
 const byId = new Map(UNIVERSES.map((u) => [u.id, u]));
 export const universe = (id: string | undefined): Universe => byId.get(id ?? "") ?? UNIVERSES[0];

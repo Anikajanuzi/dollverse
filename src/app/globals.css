@@ -76,19 +76,7 @@ h2, h3 { font-family: var(--display); line-height: 1.15; }
 .poster[data-world="district"] img { border-radius: 18px 18px 18px 82px; }
 .poster:active { transform: scale(.97); }
 /* Worlds still to be made: a moving drawing instead of a photograph, and a plate that says so. */
-.teaser { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); border-radius: inherit; } .teaser .layer { transform: translate(calc(var(--mx, 0) * var(--d) * -1px), calc(var(--my, 0) * var(--d) * -.6px)) scale(1.03); transform-origin: 50% 60%; transition: transform .25s ease-out; }
-.poster[data-world="monster"] .arch { border-radius: 50% 50% 14px 14px / 34% 34% 14px 14px; } .poster[data-world="monster"] img { border-radius: 50% 50% 8px 8px / 34% 34% 8px 8px; } .poster[data-world="ocean"] .arch { border-radius: 44% 44% 44% 44% / 24% 24% 18% 18%; } .poster[data-world="galaxy"] .arch { border-radius: 90px 26px 90px 26px; } .poster[data-world="galaxy"] img { border-radius: 82px 18px 82px 18px; }
-.upcoming .plate b { background: #ffffff26; box-shadow: inset 0 0 0 1.5px #fff9; text-shadow: none; } .upcoming[data-asked="true"] .plate b { background: #fff; color: #3a1050; }
-.teaser .lit { animation: lit 3.4s ease-in-out infinite; } @keyframes lit { 50% { opacity: .35; } }
-.teaser .flap { animation: flap 1.1s ease-in-out infinite alternate; } @keyframes flap { to { transform: translateY(-9px) scaleX(.72); } }
-.teaser .swim { animation: swim 3.6s ease-in-out infinite alternate; } @keyframes swim { to { transform: translate(26px, -5px); } }
-.teaser .bubble { animation: float 6s linear infinite; } @keyframes float { 0% { transform: translateY(30px); opacity: 0; } 20%, 80% { opacity: 1; } 100% { transform: translateY(-130px); opacity: 0; } }
-.teaser .hover { animation: hover 4s ease-in-out infinite alternate; } @keyframes hover { to { transform: translateY(-12px) rotate(2deg); } }
-.teaser .comet { animation: comet 5s ease-in infinite; } @keyframes comet { 0% { transform: translate(120px, -60px); opacity: 0; } 12% { opacity: 1; } 34%, 100% { transform: translate(-130px, 66px); opacity: 0; } }
-.teaser .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3.5s ease-in-out infinite alternate; } @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
-.upcoming[data-asked="true"] .arch { animation: hop .7s cubic-bezier(.3, 1.6, .5, 1); } @keyframes hop { 0% { transform: scale(.94) rotate(-2deg); } 40% { transform: scale(1.04) rotate(2deg); } 100% { transform: none; } }
-.upcoming[data-asked="true"] .react { transform-origin: 150px 190px; animation: scatter 1.5s ease-out; } @keyframes scatter { 30% { transform: scale(1.8) rotate(9deg); } 60% { transform: scale(1.5) rotate(-6deg); } 100% { transform: none; } }
-.hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.poster[data-world="monster"] .arch { border-radius: 50% 50% 14px 14px / 34% 34% 14px 14px; } .poster[data-world="monster"] img { border-radius: 50% 50% 8px 8px / 34% 34% 8px 8px; } .poster[data-world="ocean"] .arch { border-radius: 44% 44% 44% 44% / 24% 24% 18% 18%; } .poster[data-world="ocean"] img { border-radius: 42% 42% 42% 42% / 23% 23% 17% 17%; } .poster[data-world="galaxy"] .arch { border-radius: 90px 26px 90px 26px; } .poster[data-world="galaxy"] img { border-radius: 82px 18px 82px 18px; }
 .poster .second { opacity: 0; } .poster:hover .second, .poster:focus-visible .second { opacity: 1; transform: scale(1.05); }
 .plate { position: absolute; bottom: -20px; width: 112%; min-height: 132px; align-content: center; padding: 12px 14px 14px; text-align: center; border-radius: 16px; background: linear-gradient(180deg, color-mix(in srgb, var(--night-2) 94%, #fff), var(--night)); box-shadow: 0 0 0 2px var(--frame), 0 0 0 3.5px var(--frame-lo), 0 12px 26px #0009; display: grid; gap: 3px; justify-items: center; }
 .plate strong { font: 700 clamp(17px, 1.9vw, 25px)/1.1 var(--display); background: linear-gradient(180deg, #fff, var(--frame-hi) 45%, var(--gloss-a)); -webkit-background-clip: text; background-clip: text; color: transparent; }
