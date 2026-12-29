@@ -33,7 +33,7 @@ Last checked 29 December 2026.
 - In the new rooms the furniture cannot be used by the doll, and the photo booth's strip shows drawn faces, not your doll
 - On a phone a wide gown hides some of the things to touch; the Rooms panel has a button for each
 - Mirrors in the closet, the ballet studio and the Hollywood dressing room are painted glass and do not reflect the doll
-- The eight newest places borrow their playthings from other rooms
+- Seven of the eight newest places borrow their playthings from other rooms, and the Underwater palace has none yet
 - Pets stand beside the doll; they do not walk with the doll on the runway or sit in the doll's arms
 
 ## Not built yet
