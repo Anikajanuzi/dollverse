@@ -1,5 +1,5 @@
 """Regenerates every model and mask:  python3 pipeline/build.py [character] [hair] [garments] [garment-id ...]
-Needs numpy, scipy, pillow and the CC0 MakeHuman data folder (see docs/ASSET_PIPELINE.md)."""
+Needs numpy, scipy, pillow and the CC0 MakeHuman data folder (see docs/ADDING.md)."""
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor

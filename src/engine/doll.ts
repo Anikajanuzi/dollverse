@@ -207,8 +207,9 @@ export class Doll {
   private refresh() {
     const all = [...this.worn.values()];
     const boxes = (min: number): HideBox[] => all.filter((w) => LAYER[w.slot] > min && w.reveal >= 2.2).flatMap((w) => w.model.meta.hide ?? []);
-    setHide(this.bodySkin.u, boxes(0).map((b) => (b.back === 2 ? { ...b, back: 1 } : b)));
-    for (const w of all) { const h = boxes(LAYER[w.slot]); for (const f of w.fabrics) setHide(f.m.u, h); }
+    const close = (b: HideBox) => (b.back === 2 ? { ...b, back: 1 as const } : b); // legs and stockings show through an open robe
+    setHide(this.bodySkin.u, boxes(0).map(close));
+    for (const w of all) { const h = w.slot === "legs" ? boxes(LAYER.legs).map(close) : boxes(LAYER[w.slot]); for (const f of w.fabrics) setHide(f.m.u, h); }
     const s = this.worn.get("shoes")?.model.meta;
     this.animator.shoes = { heel: s?.heel ?? 0, lift: s?.lift ?? 0 };
     this.animator.clear = Math.max(0, ...all.map((w) => w.model.meta.arms ?? 0));
@@ -224,7 +225,8 @@ export class Doll {
     if (!this.hair) return;
     const hat = this.worn.get("head")?.model.meta.hat;
     const buns = ["prima-bun", "space-buns", "star-ponytail", "half-up", "cloud-puffs", "plaited-crown", "ribbon-ponytail"].includes(this.hair.id);
-    setHide(this.hair.mat.u, hat ? [{ y: [hat > 1 ? hat : buns ? 1.735 : 1.76, 3], arm: [-9, 9] }] : []);
+    const under: HideBox[] = hat ? [{ y: [hat > 1 ? hat : buns ? 1.735 : 1.76, 3], arm: [-9, 9] }] : [];
+    for (const m of [this.hair.mat, ...this.hair.ties]) setHide(m.u, under); // bows and bands go under the hat with the hair
   }
 
   slotOf(name: string) { for (const [s, w] of this.worn) if (w.id === name) return s; return null; }

@@ -79,7 +79,27 @@ const arcade: Room = {
   ],
 };
 
+const teen: Room = {
+  id: "teen", name: "2004 bedroom",
+  set: { file: "teen", floor: { a: "#ffd8f0", b: "#c8a0f0", line: "#ffffff", pattern: "checker", gloss: 0.35, radius: 9, dais: 1.53, daisColor: "#ff9cd4", light: 1.9, daisLight: 1.5, mark: "star" } },
+  things: [visit("puppy"), visit("boombox"), visit("lava")],
+  backdrops: [
+    light("afterschool", "After school", {
+      sky: ["#4a9cf4", "#a0dcff", "#ffe4f0"], stars: 0, moon: 0,
+      key: { color: "#fff4ea", intensity: 2.9, position: [-2.7, 3.2, 2.9] }, fill: { color: "#ffc4e8", intensity: 0.65, position: [3, 1.6, 3] },
+      rim: { color: "#c8f0ff", intensity: 1.9, position: [2.2, 2.6, -2.8] }, rim2: { color: "#ff9cd8", intensity: 1.5, position: [-2.6, 1.8, -2.2] }, hemi: { sky: "#f0e0ff", ground: "#c880c0", intensity: 0.75 },
+      setLevel: 1.15, glow: "#fff0d8", particles: "stars", particleColor: "#ffe0f8", env: 0.3,
+    }, { bloom: 0.18, lift: "#341648", warmth: 0.16, vignette: 0.24 }),
+    light("sleepover", "Sleepover glow", {
+      sky: ["#181050", "#40309c", "#a058c8"], stars: 1, moon: 0,
+      key: { color: "#ffe4e4", intensity: 2.7, position: [-2.7, 3.2, 2.9] }, fill: { color: "#a0a8ff", intensity: 0.6, position: [3, 1.6, 3] },
+      rim: { color: "#70e4ff", intensity: 2.3, position: [2.2, 2.6, -2.8] }, rim2: { color: "#ff70c8", intensity: 1.9, position: [-2.6, 1.8, -2.2] }, hemi: { sky: "#b0a0ff", ground: "#7a4aa0", intensity: 0.55 },
+      setTint: "#a890ff", setLevel: 0.95, glow: "#ffd8f0", particles: "stars", particleColor: "#e8ffc0", env: 0.26,
+    }, { bloom: 0.36, lift: "#160a48", warmth: 0, vignette: 0.42 }),
+  ],
+};
+
 export const ROOMS: Room[] = [
   { id: "loft", name: "Style loft", set: { file: SET, floor: FLOOR }, things: THINGS, backdrops: Object.entries(MOODS).map(([id, m]) => ({ id, ...m })) },
-  mall, rooftop, studio, arcade,
+  mall, rooftop, studio, arcade, teen,
 ];

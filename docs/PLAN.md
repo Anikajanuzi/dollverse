@@ -16,7 +16,8 @@ public/assets/       The generated files the game loads
 src/core/            Saved data model and colour palettes
 src/engine/          Three.js, no React: doll, animation, fabric, hair, set, film grade
 src/universes/       One folder per world, plus registry.ts
-src/wardrobe/        Garment catalogue types and layering rules
+src/wardrobe/        Layering rules, search, surprise outfits, and stories/ with the twenty shared collections
+src/pets/            The companions and what they can wear
 src/view/            Camera and touch/mouse controls (Director), React Three Fiber mount
 src/state/           Game store with undo/redo; autosave and sign-in
 src/persistence/     Browser storage, Supabase storage, and the merge between them
@@ -33,7 +34,7 @@ tests/               unit, e2e (browser), backend (real Supabase services)
 
 ## Adding a room
 A world lists its `rooms`; the first is where a doll starts. The Rooms panel, the curtains and saving need no changes.
-1. Write a builder in `pipeline/rooms.py`, add it to `ROOMS`, and run `python3 pipeline/rooms.py <room> 32` (about 3 minutes, on its own set of files). A plaything goes in `pipeline/room_props.py`.
+1. Write a builder in `pipeline/places.py`, add it to `PLACES`, and run `python3 pipeline/places.py <room> 40` (a few minutes, on its own set of files; 6 instead of 40 gives a quick draft). A plaything goes in `pipeline/room_props.py`.
 2. Run `node pipeline/compress.mjs`.
 3. Describe it in the world's `rooms.ts`: name, floor, things to touch, and one or more lights. Every light needs an id no other room in that world uses, because the saved game remembers only that id.
 4. Add its picture, `public/assets/ui/mood-<world>-<first light>.webp`. The unit tests fail while a file is missing.
