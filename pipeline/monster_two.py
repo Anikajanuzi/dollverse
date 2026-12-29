@@ -211,7 +211,7 @@ def wraps(ys, r=.0100, off=.0085, kind="cotton", zone=0, seed=0):
 def _():
     b = body(square(1.312, .080, 1.36), 1.050, off=.0062); sk = skirt("skirt", "cotton", 1.070, .020, .120, folds=7, fold=.022, power=1.8, rows=36, n=170, zone=0, legs=.55, clear=.0085, sway=.6, lift=lambda a, t: .62 * smooth(.45, 1, t) * np.exp(-((((a + np.pi) % PI2) - np.pi - .45) / .34) ** 2)); on(b, sk); c = Cloth(sk); q, n = ring_points(lambda a: 1.072 - .020 * np.cos(a), 150, off=.0165)
     ms = [b.mesh("bodice", "cotton", 0), sk, wraps(np.arange(1.105, 1.300, .026), .0135, .0092), c.lines("wrapped", [(np.linspace(0, 360, 180), v + .035 * np.sin(np.radians(np.linspace(0, 360, 180)) + v * 20)) for v in np.arange(.10, .92, .085)], .0075, "cotton", 0, flat=.22), finish("girdle", *tube(q, .0150, 10, closed=True, flat=.25, up=n)[:2], "gold", 1), piping("neck", neckline(b), .0044, "gold", 1), piping("hem", hem_ring(sk), .0036, "gold", 1)]
-    ms += [sewn("panel", [boxy((.030, .150, .0030), at(-.018, .915, .010), .12)], "satin", 2), sewn("scarab", put(scarab(1.35), q[0] + n[0] * .010, n[0]), "gem", 2), sewn("bars", [tube(np.array([at(-.018 + x, y, .0145) for x in (-.030, 0, .030)]), .0028, 5)[:2] for y in (.780, .820, .860, .900, .940, .980)], "gold", 1)]; return ms, {"arms": 10, "hide": [torso(.84, 1.28)]}
+    ms += [sewn("panel", [boxy((.030, .150, .0030), at(-.018, .915, .010), .12)], "satin", 2), sewn("scarab", put(scarab(1.35), q[0] + n[0] * .010, n[0]), "gem", 2), sewn("bars", [tube(np.array([at(-.018 + x, y, .0145) for x in (-.030, 0, .030)]), .0028, 5)[:2] for y in (.780, .820, .860, .900, .940, .980)], "gold", 1)]; return ms, {"arms": 10, "hide": [torso(.775, 1.28)]}
 
 
 def scarab(s=1.0):
