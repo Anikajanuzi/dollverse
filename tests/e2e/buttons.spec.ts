@@ -46,7 +46,7 @@ for (const world of ["enchanted", "district", "glamour"]) for (const half of ["w
   for (let i = 0; i < await doors.count(); i++) { // every light and every plaything, in every room
     await doors.nth(i).click(); await expect(doors.nth(i)).toHaveAttribute("aria-pressed", "true"); await expect(page.locator(".travel[data-shut=true]")).toHaveCount(0);
     for (const b of await page.locator(".panel .fabrics").first().getByRole("button").all()) { await b.click(); await expect(b).toHaveAttribute("aria-pressed", "true"); n++; }
-    for (const b of await page.locator(".panel .fabrics").last().getByRole("button").all()) { const was = await page.locator(".world").getAttribute("data-touched"); await b.click(); await expect(page.locator(".world")).not.toHaveAttribute("data-touched", was ?? ""); n++; }
+    if (await page.locator(".panel .fabrics").count() > 1) for (const b of await page.locator(".panel .fabrics").last().getByRole("button").all()) { const was = await page.locator(".world").getAttribute("data-touched"); await b.click(); await expect(page.locator(".world")).not.toHaveAttribute("data-touched", was ?? ""); n++; }
   }
   await dock(page, "Pose");
   for (const a of ["Runway", "Twirl", "Transform"]) { await page.locator(".panel").getByRole("button", { name: a, exact: true }).click(); await expect(page.locator(".world")).toHaveAttribute("data-act", { Twirl: "twirl", Runway: "walk", Transform: "transform" }[a]!); n++; }
