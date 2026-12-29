@@ -10,7 +10,7 @@ import "@fontsource/quicksand/latin-500.css";
 import "@fontsource/quicksand/latin-700.css";
 import "./globals.css";
 
-export const metadata: Metadata = { title: "Dollverse", description: "Step inside the animated movie worlds of Dollverse: create a doll, dress up, and collect the memories.", other: { "claude:search": "A browser dress-up game in the spirit of 2000s animated doll movies and fashion computer games. Create 3D dolls, change hair, face and make-up, try on and recolour clothes, pose, take photos and explore four themed worlds." } };
+export const metadata: Metadata = { title: "Dollverse", description: "Step inside the animated movie worlds of Dollverse: create a doll, dress up, and collect the memories.", other: { "claude:search": "A browser dress-up game in the spirit of 2000s animated doll movies and fashion computer games. Create 3D dolls, change hair, face and make-up, try on and recolour clothes, pose, take photos and explore five themed worlds." } };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#2a1548" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en"><body>{children}</body></html>;

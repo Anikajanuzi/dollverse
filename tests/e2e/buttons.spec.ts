@@ -30,7 +30,7 @@ async function pressAll(p: Page, where: string, dead: string[], skip: string[] =
 }
 
 // Hearts, storybooks and colour dots have tests of their own below; each world presses its own clothes.
-for (const world of ["enchanted", "district", "glamour", "monster"]) for (const half of ["wardrobe and look", "rooms and the rest"]) test(`every button does something: ${world}, ${half}`, async ({ page }, info) => {
+for (const world of ["enchanted", "district", "glamour", "monster", "galaxy"]) for (const half of ["wardrobe and look", "rooms and the rest"]) test(`every button does something: ${world}, ${half}`, async ({ page }, info) => {
   test.skip(info.project.name === "phone", "same buttons as on the desktop"); test.setTimeout(900_000);
   const dead: string[] = []; let n = 0; await page.setViewportSize({ width: 900, height: 520 });
   await page.goto("/"); await page.getByRole("button", { name: "Play as guest" }).click(); await page.getByRole("button", { name: "Settings" }).click(); await page.getByRole("button", { name: "Fastest" }).click(); await page.getByRole("dialog").getByRole("button", { name: "Close" }).click(); await page.locator(`.poster[data-world=${world}]`).click();

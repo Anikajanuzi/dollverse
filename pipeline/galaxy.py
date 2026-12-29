@@ -49,6 +49,14 @@ def quilt(base, amp, pitch, y0=0.0, apitch=.19):
     return lambda x, y, z, a: base + amp * np.where(a > .08, np.abs(np.sin(np.pi * a / apitch)), np.abs(np.sin(np.pi * (y - y0) / pitch))) ** .55
 
 
+def stuck(parts, x0, y0, out=.0105, roll=0.0):
+    """A flat print or patch that follows the cloth it sits on: local x, y are kept, local z stands off."""
+    c, s_ = np.cos(roll), np.sin(roll); P = []
+    for p, t in parts:
+        p = np.asarray(p, float); x, y = x0 + p[:, 0] * c - p[:, 1] * s_, y0 + p[:, 0] * s_ + p[:, 1] * c; key = np.round(np.c_[x, y] / .002).astype(int); u, inv = np.unique(key, axis=0, return_inverse=True); z = np.array([at(a * .002, b * .002, 0)[2] for a, b in u]); bad = ~np.isfinite(z); z[bad] = np.nanmedian(z); P.append((np.stack([x, y, z[inv.ravel()] + out + p[:, 2]], 1), t))
+    return P
+
+
 # ================================================================ STAR SIGNALS (creature features)
 @garment("signal-antennae")
 def _():
@@ -132,8 +140,8 @@ def _():
 # ================================================================ COSMIC CADET
 @garment("puffer-spacesuit")
 def _():
-    sh = Shell(scoop(.074, .030, .020, 1.470), above(.150), arms_to(1.74), offset=quilt(.0135, .0105, .068), relax=22, bridge=36, thick=.004); on(sh); g = lambda x, y, o=.026: at(x, y, o); q, n = collar(1.468, .0150); ms = [sh.mesh("suit", "satin", 0), finish("neck", *tube(q, .0165, 12, closed=True, flat=.75, up=n)[:2], "vinyl", 1, w="neck")] + [piping("cuff", l, .0115, "vinyl", 1) for l in sh.loops() if l["p"][:, 1].mean() < 1.40]
-    r = rocketlet(.036); ms += [W1(1.066, .0150, "vinyl", 1, .0270, .4), sewn("panel", [boxy((.046, .032, .008), g(0, 1.262, .030), .35)], "vinyl", 1), sewn("keys", [sphere(g(-.028 + .0185 * i, 1.274, .039), .0062, 12, 8, (1, 1, .6)) for i in range(4)] + [boxy((.030, .0060, .003), g(0, 1.250, .039), .3)], "glow", 2)]
+    sh = Shell(scoop(.074, .030, .020, 1.470), above(.150), arms_to(1.74), offset=quilt(.0190, .0210, .086, apitch=.23), relax=40, bridge=80, thick=.004); on(sh); g = lambda x, y, o=.026: at(x, y, o + .004); q, n = collar(1.468, .0150); ms = [sh.mesh("suit", "satin", 0), finish("neck", *tube(q, .0165, 12, closed=True, flat=.75, up=n)[:2], "vinyl", 1, w="neck")] + [piping("cuff", l, .0115, "vinyl", 1) for l in sh.loops() if l["p"][:, 1].mean() < 1.40]
+    r = rocketlet(.036); ms += [W1(1.066, .0170, "vinyl", 1, .0330, .5), sewn("panel", [boxy((.046, .032, .008), g(0, 1.262, .030), .35)], "vinyl", 1), sewn("keys", [sphere(g(-.028 + .0185 * i, 1.274, .039), .0062, 12, 8, (1, 1, .6)) for i in range(4)] + [boxy((.030, .0060, .003), g(0, 1.250, .039), .3)], "glow", 2)]
     return ms + [sewn("badge", put([sphere((0, 0, 0), .020, 20, 10, (1, 1, .14))], g(.074, 1.335, .024), (.5, .1, 1)), "vinyl", 1), sewn("rocket", put(r[0] + r[1], g(.074, 1.335, .028), (.5, .1, 1), roll=-.5), "glow", 2), sewn("clasp", put([boxy((.022, .015, .006), (0, 0, 0), .3)], g(0, 1.066, .040), (0, 0, 1)), "silver", 2)], {"hide": [torso(.18, 1.42), sleeve(-.2, 1.68)]}
 
 
@@ -146,19 +154,19 @@ def _():
 
 @garment("space-puffer-jacket")
 def _():
-    b = Shell(above(1.075), jacket_open(.006, .012), scoop(.078, .046, .020), arms_to(1.70), offset=quilt(.0170, .0125, .058), relax=22, bridge=60, thick=.005); on(b); big_ = max(b.loops(), key=lambda l: len(l["p"])); ms = [b.mesh("jacket", "vinyl", 0, extras=IR), piping("edge", big_, .0085, "knit", 1)] + [piping("cuff", l, .0120, "knit", 1) for l in sleeves_of(b)]
+    b = Shell(above(1.075), jacket_open(.006, .012), scoop(.078, .046, .020), arms_to(1.70), offset=quilt(.0215, .0200, .072, apitch=.21), relax=45, bridge=140, thick=.005); on(b); big_ = max(b.loops(), key=lambda l: len(l["p"])); ms = [b.mesh("jacket", "vinyl", 0, extras=IR), piping("edge", big_, .0085, "knit", 1)] + [piping("cuff", l, .0120, "knit", 1) for l in sleeves_of(b)]
     k = [on_front(.013, y, .034) for y in (1.36, 1.27, 1.18, 1.09)]; return ms + [sewn("pull", [boxy((.0050, .0110, .0026), q, .4) for q in k], "silver", 2), sewn("badge", put([sphere((0, 0, 0), .021, 20, 10, (1, 1, .12))] + shift([PS(.014, .004)], (0, 0, .004)), at(.076, 1.310, .033), (.45, 0, 1)), "silver", 2)], {"hide": [sleeve(.05, 1.63), {"y": [1.11, 1.33], "arm": [-9, .05], "back": 1}]}
 
 
 @garment("mission-tee")
 def _():
     b = body(climb(scoop(.092, .036, .020), .104), 1.120, arms=.46, off=.0088, loose=True, fit=.05); on(b); g = lambda x, y: at(x, y, .0112); r = rocketlet(.076); o = [orbit(.047, .0026, .42, -.35, a0=2.7, a1=PI2 + .5)]
-    return [b.mesh("tee", "cotton", 0)] + [piping("neck", neckline(b), .0042, "knit", 1)] + [piping("hem", l, .0034, "knit", 1) for l in b.loops() if l["p"][:, 1].mean() < 1.2 or l["arm"].mean() > .3] + [sewn("moon", put([sphere((0, 0, 0), .046, 32, 10, (1, 1, .06))], g(0, 1.262), (0, 0, 1)), "satin", 1), sewn("rocket", put([(p * [1, 1, .35], t) for p, t in r[0]], g(0, 1.262) + [0, 0, .004], (0, 0, 1), roll=-.6), "satin", 2), sewn("fins", put([(p * [1, 1, .35], t) for p, t in r[1]] + [(p * [1, 1, .10], t) for p, t in o], g(0, 1.262) + [0, 0, .0045], (0, 0, 1), roll=-.6), "satin", 0)], {"hide": [torso(1.16, 1.36), sleeve(.05, .34)]}
+    return [b.mesh("tee", "cotton", 0)] + [piping("neck", neckline(b), .0042, "knit", 1)] + [piping("hem", l, .0034, "knit", 1) for l in b.loops() if l["p"][:, 1].mean() < 1.2 or l["arm"].mean() > .3] + [sewn("moon", stuck([disc(.050, .0016, 44)], 0, 1.262, .0045), "satin", 1), sewn("rocket", stuck([(p * [1, 1, .30], t) for p, t in r[0]], 0, 1.262, .0085, -.6), "satin", 2), sewn("fins", stuck([(p * [1, 1, .33], t) for p, t in r[1]] + [(p * [1, 1, .05], t) for p, t in o], 0, 1.262, .0092, -.6), "satin", 0)], {"hide": [torso(1.16, 1.36), sleeve(.05, .34)]}
 
 
 @garment("flight-trousers")
 def _():
-    b = pants("trousers", "cotton", 1.050, .085, .0105, flare=.004, baggy=.016, relax=14); on(b); g = lambda x, y, o=.016: at(x, y, o); P, F = [], []
+    b = pants("trousers", "cotton", 1.050, .085, .0105, flare=.004, baggy=.010, relax=14); on(b); g = lambda x, y, o=.016: at(x, y, o); P, F = [], []
     for s in (1, -1): P += put([boxy((.034, .046, .010), (0, 0, 0), .35)], g(s * .108, .690, .010), (s * .9, 0, 1)); F += put([boxy((.036, .013, .004), (0, .034, .009), .3)], g(s * .108, .690, .010), (s * .9, 0, 1))
     m, f = merge(P), merge(F); kn = lambda q: skin_near(q, 20, soft=.05); return [b.mesh("trousers", "cotton", 0)] + belt(1.042, .0140, "vinyl", 1, .0155) + [piping("cuff", l, .0100, "knit", 1) for l in b.loops() if l["p"][:, 1].mean() < .3] + [finish("pockets", *m, "cotton", 0, torso=False, w=kn(m[0])), finish("flaps", *f, "vinyl", 1, torso=False, w=kn(f[0]))] + pair([piece("stripe", *merge([tube(np.array([on_shin(y, 1.35, .0185)[0] for y in np.linspace(.44, .13, 14)]), .0050, 6, flat=.4)[:2]]), "satin", 2)]), {"hide": [torso(.12, 1.02)]}
 
@@ -312,7 +320,7 @@ def _():
 
 @garment("nebula-wrap-top")
 def _():
-    b = body(one_shoulder(1.312), 1.120, dip=.02, off=.0066); on(b); P = []
+    b = body(one_shoulder(1.332), 1.120, dip=.02, off=.0066); on(b); P = []
     for i in range(5): q = np.array([at(x, 1.150 + .020 * i + (.42 + .06 * i) * (x + .10) * .62 * (1 + .5 * (x > .02) * (x - .02) * 6), .0110) for x in np.linspace(-.105, .098, 30)]); q = q[np.isfinite(q).all(1)]; P.append(tube(gaussian_filter1d(q, 1.5, axis=0, mode="nearest"), .0105 * np.sin(np.linspace(.35, np.pi - .35, len(q))) ** .6, 9, flat=.40, up=np.tile([0, 0, 1.0], (len(q), 1)))[:2])
     p_, r_ = saturn(.0165); c = at(-.050, 1.200, .020); return [b.mesh("top", "satin", 0, extras=IR), sewn("folds", P, "satin", 0)] + edges(b, .0030, "gold", 1) + [sewn("ring", put(r_, c, (-.4, 0, 1)), "gold", 1), sewn("planet", put(p_, c, (-.4, 0, 1)), "pearl", 2)], {"hide": [torso(1.15, 1.27)]}
 
@@ -335,7 +343,7 @@ def _():
     M_ = hat_axes((.10, -.10)); c = HAT_C; ms = []; k = dense([(.0005, .118), (.050, .108), (.084, .070), (.096, .020), (.097, -.004)], 26); p, t, g = spun(c, M_, k[:, 0], k[:, 1]); b = dense([(.128, -.002), (.150, .001), (.205, .003), (.212, .000), (.205, -.003), (.150, -.004), (.128, -.002)], 22); q, t2, g2 = spun(c, M_, b[:, 0], b[:, 1], n=120); b3 = dense([(.226, -.001), (.232, .002), (.238, -.001), (.232, -.004), (.226, -.001)], 10); q3, t3, g3 = spun(c, M_, b3[:, 0], b3[:, 1], n=120)
     n0, n2 = g.shape[0], g2.shape[0]; S = []
     for i in range(6): a = i / 6; A_, B_ = g[int(a * n0), -1], g2[int(a * n2), 0]; C_, D_ = g2[int(a * n2), 11], g3[int(a * g3.shape[0]), 0]; S += [tube(np.array([A_, B_]), .0026, 6)[:2], tube(np.array([g2[int(a * n2), g2.shape[1] // 2], g3[int(a * g3.shape[0]), 5]]), .0020, 6)[:2]]
-    return [H("planet", [(p, t)], "satin", 0), H("rings", [(q, t2), (q3, t3)], "satin", 1), H("struts", S + [sphere(c + M_ @ np.array([0, .122, 0]) if M_.shape == (3, 3) else c + [0, .122, 0], .0085, 12, 8)], "gold", 2)], {"hide": [], "hat": 1.714}
+    return [H("planet", [(p, t)], "satin", 0), H("rings", [(q, np.asarray(t2)[:, ::-1]), (q3, np.asarray(t3)[:, ::-1])], "satin", 1), H("struts", S + [sphere(c + M_ @ np.array([0, .122, 0]) if M_.shape == (3, 3) else c + [0, .122, 0], .0085, 12, 8)], "gold", 2)], {"hide": [], "hat": 1.714}
 
 
 @garment("pocket-planet-bag")

@@ -1,3 +1,110 @@
 import type { Collection, GarmentDef } from "@/wardrobe/types";
-export const collections: Collection[] = [];
-export const garments: GarmentDef[] = [];
+
+export const collections: Collection[] = [
+  { id: "star-signals", name: "Star Signals", story: "Antennae, fins, a comet for a tail. Everyone looks like this a few light years from here." },
+  { id: "cosmic-cadet", name: "Cosmic Cadet", story: "Regulation issue, after she had a word with the regulations." },
+  { id: "hologram-pop", name: "Hologram Pop", story: "Number one on every planet with a radio." },
+  { id: "orbit-couture", name: "Orbit Couture", story: "Everything here has at least one ring. Some have moons." },
+  { id: "meteor-rock", name: "Meteor Rock", story: "Hot from the upper atmosphere and still glowing at the seams." },
+  { id: "aurora-royals", name: "Aurora Royals", story: "Grown, not sewn, in the crystal caves at the top of the world." },
+  { id: "little-green-friends", name: "Little Green Friends", story: "They came in peace. They stayed for the shoes.", unlock: { kind: "saveOutfit", count: 1, hint: "Save an outfit to open this collection. Somebody up there is taking notes." } },
+];
+
+const G = (id: string, name: string, slot: GarmentDef["slot"], category: GarmentDef["category"], collection: string, blurb: string, zones: string[], colors: string[], more: Partial<GarmentDef> = {}): GarmentDef =>
+  ({ id, name, slot, category, collection, blurb, zones, colors, ...more });
+
+const M = { patternable: false };
+const BELT = { ...M, needs: "Shows over tops, trousers and narrow skirts." };
+
+export const garments: GarmentDef[] = [
+  // Star Signals
+  G("signal-antennae", "Signal antennae", "horns", "creature", "star-signals", "Reception is excellent on rooftops.", ["Springs", "Lights"], ["#dfe4f6", "#ffd84c"], M),
+  G("crystal-crest", "Crystal crest", "horns", "creature", "star-signals", "It hums very softly when she is happy.", ["Crystals", "Roots"], ["#b8d8ff", "#ff9ad8"], M),
+  G("finned-ears", "Finned ears", "horns", "creature", "star-signals", "For hearing the music between planets.", ["Fins", "Ribs"], ["#ffb0e0", "#f4f0ff"], M),
+  G("comet-tail", "Comet tail", "tail", "creature", "star-signals", "Passes this way every seventy-six years.", ["Trail", "Streaks", "Stars"], ["#6f8cff", "#a8fff4", "#fff0a0"], M),
+  G("crystal-tail", "Crystal tail", "tail", "creature", "star-signals", "Chimes on the stairs.", ["Crystals", "Joints"], ["#ff8fc8", "#f2d08a"], M),
+  G("star-freckles", "Star freckles", "marks", "creature", "star-signals", "Join them up and they point home.", ["Stars"], ["#fff0a0"], M),
+  G("circuit-lines", "Light lines", "marks", "creature", "star-signals", "They glow a little brighter near a dance floor.", ["Lines", "Nodes"], ["#7df0ff", "#ff9ad8"], M),
+  G("orbit-brow", "Little planet", "marks", "creature", "star-signals", "Small, but it has four moons and a mayor.", ["Planet", "Ring and moons"], ["#ff7a9c", "#f2d08a"], M),
+  G("star-fangs", "Star-tipped teeth", "fangs", "creature", "star-signals", "The dentist was delighted.", ["Teeth", "Stars"], ["#ffffff", "#7df0ff"], M),
+  // Cosmic Cadet
+  G("puffer-spacesuit", "Marshmallow spacesuit", "dress", "dresses", "cosmic-cadet", "Pockets for snacks, a button for more snacks.", ["Padding", "Seals and panel", "Lights"], ["#fff6fb", "#ff7a8c", "#7df0e8"]),
+  G("space-puffer-jacket", "Moonwalk puffer", "outer", "outerwear", "cosmic-cadet", "Warm to minus two hundred and seventy.", ["Padding", "Ribbing", "Badge and pulls"], ["#9fd8ff", "#ff7a8c", "#fff0a0"], M),
+  G("mission-tee", "Mission tee", "top", "tops", "cosmic-cadet", "From the gift shop on the far side.", ["Cotton", "Moon and ribbing", "Rocket"], ["#3a3aa8", "#fff0c0", "#ff7a8c"]),
+  G("flight-trousers", "Flight trousers", "bottom", "bottoms", "cosmic-cadet", "One pocket for each knee.", ["Cotton", "Belt and flaps", "Stripes"], ["#8a90e0", "#ff7a8c", "#fff0a0"]),
+  G("moon-boots", "Moon boots", "shoes", "shoes", "cosmic-cadet", "One small step, very bouncy.", ["Padding", "Fluff and sole", "Straps and star"], ["#ffffff", "#ff9ab0", "#7df0e8"], M),
+  G("bubble-helmet", "Bubble helmet", "head", "accessories", "cosmic-cadet", "Room inside for any hairstyle. She checked.", ["Glass", "Rim", "Lights"], ["#e8f8ff", "#ff7a8c", "#fff0a0"], M),
+  G("mission-headset", "Mission headset", "head", "accessories", "cosmic-cadet", "Ground control, please send biscuits.", ["Band", "Cups and mic", "Stars"], ["#ffffff", "#ff7a8c", "#7df0e8"], M),
+  G("jetpack", "Pocket jetpack", "back", "fantasy", "cosmic-cadet", "Zero to dinner in four seconds.", ["Tanks", "Straps and fittings", "Flames"], ["#fff6fb", "#ff7a8c", "#ffd060"], M),
+  G("cadet-gloves", "Cadet gloves", "hands", "accessories", "cosmic-cadet", "The dial on the left goes up to stardust.", ["Vinyl", "Cuffs and dial"], ["#fff6fb", "#ff7a8c"], M),
+  G("gravity-belt", "Gravity belt", "waist", "accessories", "cosmic-cadet", "Off, low, medium and wheee.", ["Belt", "Buckle", "Lights"], ["#ff7a8c", "#dfe4f6", "#7df0e8"], BELT),
+  G("bubble-blaster", "Planet bubble wand", "held", "accessories", "cosmic-cadet", "Every bubble becomes a very short-lived moon.", ["Wand", "Ring", "Bubbles"], ["#ff7a8c", "#f2d08a", "#c8f0ff"], M),
+  G("rocket-bag", "Rocket bag", "bag", "bags", "cosmic-cadet", "Seats one lipstick and a sandwich.", ["Body", "Fins and strap", "Window and fire"], ["#fff6fb", "#ff7a8c", "#7df0e8"], M),
+  // Hologram Pop
+  G("light-wave-dress", "Light wave dress", "dress", "dresses", "hologram-pop", "It moves with the bass line.", ["Hologram", "First wave", "Second wave"], ["#8a68f0", "#7df0ff", "#ff8fd8"], M),
+  G("prism-corset", "Prism corset", "top", "tops", "hologram-pop", "Catches one sunbeam, returns seven.", ["Hologram", "Light", "Prisms"], ["#ff9ad8", "#7df0ff", "#e8f0ff"], M),
+  G("inflatable-skirt", "Inflatable skirt", "bottom", "bottoms", "hologram-pop", "Also a perfectly good pool float.", ["Hologram", "Band and hem", "Stars"], ["#8fe0ff", "#ff8fd8", "#fff0a0"], M),
+  G("prism-raincoat", "Clear sky raincoat", "outer", "outerwear", "hologram-pop", "For meteor showers, light ones.", ["Film", "Light edging and belt", "Buttons"], ["#c8d8ff", "#ff8fd8", "#7df0ff"], M),
+  G("hover-platforms", "Hover platforms", "shoes", "shoes", "hologram-pop", "They leave the ground when nobody is looking.", ["Hologram and sole", "Light", "Stars"], ["#c0a8ff", "#7df0ff", "#ff8fd8"], M),
+  G("laser-visor", "Laser visor", "face", "glasses", "hologram-pop", "Everything looks better at the speed of light.", ["Frame", "Beam", "Shield"], ["#ffffff", "#ff5fc0", "#8fa8ff"], M),
+  G("glow-bangles", "Glow bangles", "wrist", "jewelry", "hologram-pop", "Snap, shake, dance until morning.", ["First", "Second", "Third"], ["#ff8fd8", "#7df0ff", "#fff0a0"], M),
+  G("light-line-tights", "Light line tights", "legs", "accessories", "hologram-pop", "Plug in overnight.", ["Tights", "Lines"], ["#5a4ac0", "#7df0ff"], M),
+  G("pixel-heart-bag", "Pixel heart bag", "bag", "bags", "hologram-pop", "Worth one extra life.", ["Pixels", "Shine"], ["#ff5fa8", "#ffd0f0"], M),
+  G("pixel-star-earrings", "Pixel star earrings", "ears", "jewelry", "hologram-pop", "Eight bits each.", ["Pixels", "Light"], ["#ffd84c", "#fff8d0"], M),
+  G("jelly-star-clips", "Jelly star clips", "clip", "accessories", "hologram-pop", "Five of them. A sixth got away.", ["Jelly", "Glow"], ["#ff9ad8", "#a8fff4"], M),
+  G("hologram-fan", "Hologram fan", "held", "accessories", "hologram-pop", "Snaps open like a sunrise.", ["Film", "Ribs", "Light"], ["#c8b0ff", "#dfe4f6", "#7df0ff"], M),
+  // Orbit Couture
+  G("ringed-planet-gown", "Ringed planet gown", "dress", "dresses", "orbit-couture", "Please allow two metres on either side.", ["Satin", "Rings", "Bands and stars"], ["#ff9ab8", "#ffe0a0", "#a890ff"], M),
+  G("nebula-wrap-top", "Nebula wrap top", "top", "tops", "orbit-couture", "Folded around one very small planet.", ["Satin", "Edging and ring", "Planet"], ["#7a68e0", "#f2d08a", "#ffb0c8"]),
+  G("planet-hem-skirt", "Nine planets skirt", "bottom", "bottoms", "orbit-couture", "Yes, nine. She counts them all.", ["Satin", "Rings and hem", "Planets"], ["#3a3ab0", "#f2d08a", "#ff9ab0"], M),
+  G("eclipse-coat", "Eclipse coat", "outer", "outerwear", "orbit-couture", "Totality lasts from collar to hem.", ["Wool", "Lining and edges", "Moons"], ["#34308c", "#ff9a78", "#f2d08a"]),
+  G("saturn-hat", "Saturn hat", "head", "accessories", "orbit-couture", "Best worn in rooms with wide doors.", ["Planet", "Rings", "Gold"], ["#ff9ab8", "#ffe0a0", "#f2d08a"], M),
+  G("satellite-fascinator", "Satellite fascinator", "clip", "accessories", "orbit-couture", "Picks up forty channels, all of them opera.", ["Dish", "Metal", "Panels"], ["#fff6fb", "#f2d08a", "#5a68e0"], M),
+  G("pocket-planet-bag", "Pocket planet", "bag", "bags", "orbit-couture", "Bigger on the inside. Most planets are.", ["Planet", "Bands", "Rings and chain"], ["#8fc8ff", "#ffd0e8", "#f2d08a"], M),
+  G("orbit-heels", "Orbit heels", "shoes", "shoes", "orbit-couture", "Two moons on every heel.", ["Satin", "Gold", "Planets"], ["#7a68e0", "#f2d08a", "#ffb0c8"], M),
+  G("solar-system-necklace", "Solar system necklace", "neck", "jewelry", "orbit-couture", "Not to scale, but very nearly in tune.", ["Gold", "Stones", "Moons"], ["#f2d08a", "#ff7a9c", "#c8e0ff"], M),
+  G("planet-drop-earrings", "Planet earrings", "ears", "jewelry", "orbit-couture", "One for each hemisphere.", ["Planets", "Rings"], ["#ff8fb0", "#f2d08a"], M),
+  G("orbit-cuffs", "Orbit cuffs", "wrist", "jewelry", "orbit-couture", "The moons change places when she waves.", ["Rings", "Moons"], ["#f2d08a", "#8fa8ff"], M),
+  G("milky-gloves", "Milky Way gloves", "hands", "accessories", "orbit-couture", "Forty-six stars up each arm.", ["Satin", "Gold", "Stars"], ["#34308c", "#f2d08a", "#fff4c8"], M),
+  G("pocket-orrery", "Pocket orrery", "held", "accessories", "orbit-couture", "Turn the sun to move dinner time.", ["Brass", "Sun", "Planets"], ["#f2d08a", "#ffd84c", "#8fa8ff"], M),
+  // Meteor Rock
+  G("molten-dress", "Molten dress", "dress", "dresses", "meteor-rock", "Do not iron. It irons you.", ["Leather", "Lava", "Crystals"], ["#3a2a4c", "#ff8a4c", "#ff6fb0"], M),
+  G("eruption-corset", "Eruption corset", "top", "tops", "meteor-rock", "Goes off at the chorus.", ["Leather", "Lava", "Crystals"], ["#3a2a4c", "#ff8a4c", "#ff6fb0"], M),
+  G("crater-mini", "Crater skirt", "bottom", "bottoms", "meteor-rock", "Nine craters, all of them named after drummers.", ["Leather", "Lava", "Crystals"], ["#4a3460", "#ffa04c", "#ff6fb0"], M),
+  G("shard-jacket", "Shard shoulder jacket", "outer", "outerwear", "meteor-rock", "Hugs should come from the left.", ["Leather", "Lava", "Crystals"], ["#33244a", "#ff7a6a", "#c08aff"], M),
+  G("meteor-boots", "Meteor boots", "shoes", "shoes", "meteor-rock", "Every entrance is an impact.", ["Leather", "Lava", "Crystals"], ["#3a2a4c", "#ff8a4c", "#ff6fb0"], M),
+  G("asteroid-bag", "Asteroid bag", "bag", "bags", "meteor-rock", "Passed very close to Earth, then came shopping.", ["Rock", "Lava", "Crystals"], ["#5a4878", "#ff8a4c", "#ff8fd0"], M),
+  G("shard-choker", "Shard choker", "neck", "jewelry", "meteor-rock", "Sharp on the outside only.", ["Band", "Glow", "Crystals"], ["#33244a", "#ff8a4c", "#ff6fb0"], M),
+  G("lava-tights", "Lava tights", "legs", "accessories", "meteor-rock", "Warm feet, all winter.", ["Tights", "Lava"], ["#3a2a4c", "#ff8a5c"], M),
+  G("shard-earrings", "Shard earrings", "ears", "jewelry", "meteor-rock", "They ring when the amp is on.", ["Crystals", "Embers"], ["#ff6fb0", "#ffb04c"], M),
+  G("comet-guitar", "Comet guitar", "held", "accessories", "meteor-rock", "Six strings, one tail, no volume below eleven.", ["Body", "Light", "Strings"], ["#ff4f8c", "#ffd060", "#eef0ff"], M),
+  G("ember-belt", "Ember belt", "waist", "accessories", "meteor-rock", "Swings a beat behind her.", ["Leather", "Glow", "Crystals"], ["#33244a", "#ff8a4c", "#c08aff"], BELT),
+  // Aurora Royals
+  G("aurora-gown", "Aurora gown", "dress", "dresses", "aurora-royals", "Seen best from the far north, on a clear night.", ["Silk", "First light", "Second light and crystals"], ["#7ad8d0", "#a890ff", "#ff9ad8"], M),
+  G("crystal-breastplate", "Crystal bodice", "top", "tops", "aurora-royals", "Forty facets and a very straight back.", ["Silk", "Crystals", "Lights"], ["#a8b8ff", "#c8f0ff", "#ff9ad8"], M),
+  G("icefall-skirt", "Icefall skirt", "bottom", "bottoms", "aurora-royals", "Tinkles when she takes the stairs.", ["Silk", "Silver and lights", "Crystals"], ["#8fb0ff", "#c8ffe8", "#d8f0ff"], M),
+  G("aurora-cape", "Northern lights cape", "back", "fantasy", "aurora-royals", "The sky lent it to her. It wants it back by dawn.", ["Net", "Lights", "Stars"], ["#8a90ff", "#7df0c8", "#ffd0f4"], M),
+  G("spire-crown", "Crystal spire crown", "head", "accessories", "aurora-royals", "Still growing, about a centimetre a century.", ["Crystals", "Silver", "Stones"], ["#b8d8ff", "#e8ecff", "#ff9ad8"], M),
+  G("starlight-sceptre", "Starlight sceptre", "held", "accessories", "aurora-royals", "Points at things and makes them royal.", ["Silver", "Crystals", "Lights"], ["#e8ecff", "#a8c8ff", "#fff0a0"], M),
+  G("icicle-heels", "Icicle heels", "shoes", "shoes", "aurora-royals", "They never melt. She has tried saunas.", ["Glass", "Crystals", "Silver"], ["#c8e4ff", "#a890ff", "#e8ecff"], M),
+  G("crystal-gauntlets", "Crystal gauntlets", "hands", "accessories", "aurora-royals", "For waving at entire planets.", ["Silk", "Crystals", "Silver"], ["#a8b8ff", "#c8f0ff", "#e8ecff"], M),
+  G("frostlight-collar", "Frostlight collar", "neck", "jewelry", "aurora-royals", "Thirty drops of frozen starlight.", ["Silver", "Crystals", "Stones"], ["#e8ecff", "#a8e8ff", "#ff9ad8"], M),
+  G("frost-drop-earrings", "Frost drop earrings", "ears", "jewelry", "aurora-royals", "Caught just before they landed.", ["Silver", "Crystals"], ["#e8ecff", "#a8d8ff"], M),
+  G("geode-clutch", "Geode clutch", "bag", "bags", "aurora-royals", "Plain outside. Then you open it.", ["Stone", "Crystals", "Silver"], ["#6a5a9c", "#c890ff", "#e8ecff"], M),
+  G("aurora-wings", "Aurora wings", "back", "fantasy", "aurora-royals", "Made of evening.", ["Light", "Silver"], ["#a8f0e8", "#e8ecff"], M),
+  G("comet-ear-climber", "Comet ear climber", "helix", "jewelry", "aurora-royals", "Seven stars on their way up.", ["Silver", "Stars"], ["#e8ecff", "#b8f0ff"], M),
+  // Little Green Friends
+  G("saucer-dress", "Saucer dress", "dress", "dresses", "little-green-friends", "Parks anywhere.", ["Hologram", "Trim and visitor", "Lights"], ["#c0b8ff", "#8fe0a0", "#fff0a0"], M),
+  G("visitor-hoodie", "Visitor hoodie", "top", "tops", "little-green-friends", "It blends in perfectly, it says.", ["Knit", "Eyes and lining", "Smile and lights"], ["#8fe0a0", "#2a2460", "#fff0a0"], M),
+  G("crop-circle-skirt", "Crop circle skirt", "bottom", "bottoms", "little-green-friends", "Nobody saw who made it.", ["Cotton", "Circles", "Lights"], ["#ffd84c", "#4ab88a", "#fff8d0"], M),
+  G("landing-saucer-hat", "Saucer landing hat", "head", "accessories", "little-green-friends", "The pilot is only stopping for a minute.", ["Saucer", "Pilot", "Lights"], ["#c8c0ff", "#8fe0a0", "#fff0a0"], M),
+  G("moonbeam-cow-earrings", "Borrowed cow earrings", "ears", "jewelry", "little-green-friends", "Both cows were returned, with gifts.", ["Saucers", "Beams", "Cows"], ["#dfe4f6", "#fff0a0", "#7a4ac0"], M),
+  G("zorp-plush-bag", "Zorp the bag", "bag", "bags", "little-green-friends", "Waves at strangers.", ["Plush", "Eyes and strap", "Lights and heart"], ["#8fe0a0", "#2a2460", "#ff9ad8"], M),
+  G("visitor-slippers", "Visitor slippers", "shoes", "shoes", "little-green-friends", "Take us to your sofa.", ["Plush", "Eyes and sole", "Lights"], ["#8fe0a0", "#2a2460", "#fff0a0"], M),
+  G("abduction-socks", "Lift-off socks", "legs", "accessories", "little-green-friends", "Occasionally one goes missing. Now we know.", ["Knit", "Stripes and saucers", "Beams"], ["#6a5ad8", "#8fe0a0", "#fff0a0"], M),
+  G("peace-balloon", "Friendly balloon", "held", "accessories", "little-green-friends", "Floats even where there is no air.", ["Balloon", "Eyes", "Lights and string"], ["#8fe0a0", "#2a2460", "#fff0a0"], M),
+  G("visitor-shades", "Visitor shades", "face", "glasses", "little-green-friends", "A disguise. It is working.", ["Frame", "Lenses", "Lights"], ["#8fe0a0", "#3a2a8c", "#fff0a0"], M),
+  G("we-come-in-peace-pendant", "We come in peace pendant", "neck", "jewelry", "little-green-friends", "And we brought snacks.", ["Silver", "Visitor", "Eyes"], ["#e8ecff", "#8fe0a0", "#2a2460"], M),
+  G("tentacle-scarf", "Tentacle scarf", "neck", "accessories", "little-green-friends", "Holds on by itself.", ["Velvet", "Suckers"], ["#a07ae8", "#ffb0d8"], M),
+  G("peeking-pal-clip", "Peeking pal", "clip", "accessories", "little-green-friends", "Reads over her shoulder.", ["Pal", "Eyes", "Lights"], ["#8fe0a0", "#2a2460", "#fff0a0"], M),
+];

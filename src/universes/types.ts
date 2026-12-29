@@ -49,7 +49,7 @@ export interface Universe {
 }
 
 /** Worlds that are designed but not built. Their cards move and answer, but always say the world is not ready. */
-export interface UpcomingUniverse { id: string; name: string; tagline: string; colors: [string, string, string]; motif: "shell" | "planet"; /** Said when its card is pressed. */ promise: string }
+export interface UpcomingUniverse { id: string; name: string; tagline: string; colors: [string, string, string]; motif: "shell"; /** Said when its card is pressed. */ promise: string }
 
 /** Where a saved backdrop is: the room and the light. Unknown ids lead to the world's first room. */
 export function placeOf(u: Universe, backdrop: string | undefined): { room: Room; backdrop: Backdrop } {
