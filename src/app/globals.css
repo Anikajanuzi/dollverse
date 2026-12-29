@@ -188,7 +188,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 /* ---------- each world's printed pattern (its theme's --pattern values, see universes/patterns.ts) ---------- */
 /* the words always sit on a plain patch */
 .tabs button, .fabrics button, .switch button, .gloss.alt, .tag { background: radial-gradient(closest-side, #fff 45%, #ffffffb0 75%, transparent), var(--pattern-soft, none), linear-gradient(180deg, #fff, var(--paper-2)); }
-.gloss:not(.alt), .tabs [aria-pressed="true"], .fabrics [aria-pressed="true"], .switch [aria-pressed="true"], .plate b { background: var(--pattern-hot, none), linear-gradient(180deg, var(--gloss-a), var(--gloss-b)); }
+.gloss:not(.alt), .tabs [aria-pressed="true"], .fabrics [aria-pressed="true"], .switch [aria-pressed="true"], .plate b { background: radial-gradient(closest-side, color-mix(in srgb, var(--gloss-b) 82%, var(--gloss-a)) 48%, transparent), var(--pattern-hot, none), linear-gradient(180deg, var(--gloss-a), var(--gloss-b)); }
 .round .orb { background: radial-gradient(circle, #fff 34%, #ffffffa0 58%, transparent 74%), var(--pattern-soft, none), radial-gradient(circle at 50% 115%, var(--gloss-a), #fff 72%); }
 .round[aria-pressed="true"] .orb { background: var(--pattern-hot, none), radial-gradient(circle at 50% 10%, var(--gloss-a), var(--gloss-b)); }
 .inner h2, .inner h3 { justify-self: start; width: fit-content; padding: 2px 12px 3px; margin-left: -4px; border-radius: 99px; background: color-mix(in srgb, var(--paper) 88%, transparent); }
