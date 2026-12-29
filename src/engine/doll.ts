@@ -21,6 +21,37 @@ function reach(o: THREE.Object3D) {
   return w;
 }
 
+/** The colour of the cloth that covers the front of the body between two heights. */
+function clothAt(w: Worn, lo: number, hi: number) {
+  let best = w.fabrics[0], most = -1;
+  for (const f of w.fabrics) {
+    if (f.part.attach || f.m.transparent) continue;
+    const g = f.part.geometry, key = `cover${lo}`; if (g.userData[key] === undefined) { const p = g.attributes.position; let n = 0; if (p) for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y > lo && y < hi && p.getZ(i) > 0) n++; } g.userData[key] = n; }
+    if ((g.userData[key] as number) > most) { most = g.userData[key] as number; best = f; }
+  }
+  return best.m.color;
+}
+
+/** Where the cloth ends on the middle of the back, going up from the waist. A strap higher up does not count. */
+function backEdge(model: Model) {
+  const ys: number[] = [];
+  for (const { attach, geometry } of model.parts) { const p = geometry.attributes.position; if (!attach && p) for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i)) < 0.03 && p.getZ(i) < 0 && p.getY(i) > 0.98) ys.push(p.getY(i)); }
+  ys.sort((a, b) => a - b); let top = ys[0] ?? 9;
+  for (const y of ys) { if (y - top > 0.035) break; top = y; }
+  return top;
+}
+const HIDES = new WeakMap<Model, HideBox[]>();
+/** What a garment hides. Where its back is cut lower than its front, the skin of the back stays. */
+function hides(w: Worn): HideBox[] {
+  let h = HIDES.get(w.model);
+  if (!h) {
+    const edge = w.slot === "dress" || w.slot === "top" ? backEdge(w.model) - 0.012 : 9;
+    h = (w.model.meta.hide ?? []).flatMap((b) => (!b.back && b.arm[0] < -1 && b.y[1] < 9 && b.y[0] < edge && b.y[1] > edge ? [{ ...b, y: [b.y[0], edge] as [number, number] }, { ...b, y: [edge, b.y[1]] as [number, number], back: -1 }] : [b]));
+    HIDES.set(w.model, h);
+  }
+  return h;
+}
+
 /** Too small, or too high, for hair to rest on. */
 const SMALL = new Set<Slot>(["face", "helix", "nose", "septum", "brow", "lip", "navel", "clip", "waist", "wrist"]);
 
@@ -110,6 +141,7 @@ export class Doll {
     this.want.look = l;
     applySkin(this.skin, l); applySkin(this.bodySkin, l); this.tintSlip();
     for (const w of this.worn.values()) { const o = this.want.outfit[w.slot]; if (o && COVERS.has(w.slot)) this.dye(w, o.colors, o.pattern); }
+    this.line();
     const s: Record<string, number> = { s_curvy: 0, s_slim: 0, s_straight: 0, f_elf: l.elfEars };
     if (l.shape !== "classic") s["s_" + l.shape] = l.shapeAmount;
     for (const [k, v] of Object.entries(l.face)) s["f_" + k] = v;
@@ -153,7 +185,7 @@ export class Doll {
     for (const [slot, w] of this.worn) if (outfit[slot]?.id !== w.id && !outfit[slot]) this.takeOff(slot);
     this.refresh();
     const jobs = wornItems(outfit).map(async ([slot, item]) => {
-      if (this.worn.get(slot)?.id === item.id) { this.dye(this.worn.get(slot)!, item.colors, item.pattern); return; }
+      if (this.worn.get(slot)?.id === item.id) { this.dye(this.worn.get(slot)!, item.colors, item.pattern); this.line(); return; }
       const model = await loadModel(garmentPath(item.id));
       if (this.want.outfit[slot]?.id !== item.id || this.worn.get(slot)?.id === item.id) return;
       const made = this.make(slot, item.id, model, animate);
@@ -213,7 +245,7 @@ export class Doll {
   /** Recompute what hides what, shoe height and hand poses. */
   private refresh() {
     const all = [...this.worn.values()];
-    const boxes = (min: number): HideBox[] => all.filter((w) => LAYER[w.slot] > min && w.reveal >= 2.2).flatMap((w) => w.model.meta.hide ?? []);
+    const boxes = (min: number): HideBox[] => all.filter((w) => LAYER[w.slot] > min && w.reveal >= 2.2).flatMap(hides);
     const close = (b: HideBox) => (b.back === 2 ? { ...b, back: 1 as const } : b); // legs and stockings show through an open robe
     setHide(this.bodySkin.u, boxes(0).map(close));
     const outer = this.worn.has("outer") ? reach(this.worn.get("outer")!.group) : 0; // a skirt wider than the coat falls in front of it
@@ -223,10 +255,17 @@ export class Doll {
     this.animator.clear = Math.max(0, ...all.map((w) => w.model.meta.arms ?? 0));
     this.bodySkin.u.uMidriff.value = this.worn.has("top") && this.worn.has("bottom") ? 1 : 0;
     this.bodySkin.u.uCami.value = this.worn.has("dress") || this.worn.has("top") ? 0 : 1;
+    this.line();
     const navel = this.worn.get("navel"); if (navel) navel.group.visible = this.worn.has("top") && this.worn.has("bottom"); // otherwise it would sit on the slip
     this.animator.carry = !!this.worn.get("bag"); this.animator.grip = this.worn.get("held")?.model.meta.grip ?? "";
     if (this.hair) for (const t of this.hair.ties) t.color.set(this.tieColor());
     this.fitHat();
+  }
+  /** Dressed, the built-in slip turns into the lining of what is worn, so it never shows as an undergarment. */
+  private line() {
+    const u = this.bodySkin.u, dress = this.worn.get("dress"), hip = dress ?? (this.worn.has("top") ? this.worn.get("bottom") : undefined);
+    u.uBare.value = dress ? 1 : 0; u.uLined.value.set(dress ? 1 : 0, hip ? 1 : 0);
+    if (dress) u.uLinTop.value.copy(clothAt(dress, 1.1, 1.3)); if (hip) u.uLinHip.value.copy(clothAt(hip, 0.84, 1.03));
   }
   /** A beret sits on the hair: flatten whatever would poke through the crown. */
   private fitHat() {
