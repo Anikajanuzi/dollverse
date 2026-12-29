@@ -34,3 +34,11 @@ export function cobweb(w: number, ink: { thread: string; bat: string; moon: stri
   const webs = [[0, 0], [w, 0], [0, w], [w, w]].map(([x, y]) => at(x, y, 1, `<path d='${spun}'/>`)).join("");
   return tile(w, w, `<g opacity='${strength}'><g fill='none' stroke='${ink.thread}' stroke-width='1.1'>${webs}</g><g fill='${ink.bat}'>${at(w / 2, w / 2, 0.92 * size, BAT)}</g><g fill='${ink.moon}'>${at(w / 2, 1.5, 0.62 * size, MOON)}${at(0.5, w / 2, 0.45 * size, MOON)}${at(w + 0.5, w / 2, 0.45 * size, MOON)}${at(w / 2, w + 1.5, 0.62 * size, MOON)}</g></g>`);
 }
+
+/** Fish scales in overlapping rows, with a scallop shell on some of them and a pearl on others. */
+export function scales(w: number, ink: { line: string; fill: string; shell: string; pearl: string }, strength: number) {
+  const r = w / 2, scale = (x: number, y: number) => `<path d='M${x - r} ${y}A${r} ${r} 0 0 0 ${x + r} ${y}' fill='${ink.fill}' fill-opacity='.35' stroke='${ink.line}' stroke-width='1.3'/><path d='M${x - r * 0.62} ${y}A${r * 0.62} ${r * 0.62} 0 0 0 ${x + r * 0.62} ${y}' fill='none' stroke='${ink.line}' stroke-width='.8' stroke-opacity='.6'/>`;
+  const shell = `<path fill='${ink.shell}' d='M-1.6 5.6-2.2 3.6C-6.6 2.6-8-1.4-6.6-3.4-5.8-5-4.4-4.8-4-4.6-3.6-6.4-1.6-6.8 0-5.8 1.6-6.8 3.6-6.4 4-4.6 4.4-4.8 5.8-5 6.6-3.4 8-1.4 6.6 2.6 2.2 3.6L1.6 5.6z'/><path d='M0 3.4V-4M-1 3.2-3.6-3M1 3.2 3.6-3' stroke='${ink.pearl}' stroke-width='.8' fill='none'/>`;
+  const pearl = `<circle r='3' fill='${ink.pearl}' stroke='${ink.line}' stroke-width='.9'/>`, k = w / 46;
+  return tile(w * 2, w, `<g opacity='${strength}'>${[[-1, 0], [0, 0], [1, 0], [2, 0], [0.5, -1], [1.5, -1], [-0.5, -1], [2.5, -1]].map(([i, j]) => scale(w * i + r, (j ? 0 : r))).join("")}${[[0, 0], [1, 0], [2, 0]].map(([i]) => scale(w * i, w)).join("")}${at(r, w * 0.72, k, shell)}${at(w * 1.5, w * 0.72, k, pearl)}${at(w, w * 0.22, k, pearl)}</g>`);
+}
