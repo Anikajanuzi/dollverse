@@ -14,6 +14,13 @@ interface Worn { id: string; slot: Slot; model: Model; group: THREE.Group; fabri
 
 const VARIANT = new Set(["satin", "cotton", "knit", "velvet", "wool", "vinyl", "leather", "brocade", "sequin", "denim"]);
 
+/** How far something reaches to the side below the hips, in metres. */
+function reach(o: THREE.Object3D) {
+  let w = 0;
+  o.traverse((q) => { const m = q as THREE.Mesh; if (!m.isMesh || !m.visible) return; const g = m.geometry; if (g.userData.girth === undefined) { const p = g.attributes.position; let far = 0; if (p) for (let i = 0; i < p.count; i += 3) if (p.getY(i) < 0.7) far = Math.max(far, Math.abs(p.getX(i))); g.userData.girth = far; } w = Math.max(w, g.userData.girth as number); });
+  return w;
+}
+
 /** Too small, or too high, for hair to rest on. */
 const SMALL = new Set<Slot>(["face", "helix", "nose", "septum", "brow", "lip", "navel", "clip", "waist", "wrist"]);
 
@@ -209,7 +216,8 @@ export class Doll {
     const boxes = (min: number): HideBox[] => all.filter((w) => LAYER[w.slot] > min && w.reveal >= 2.2).flatMap((w) => w.model.meta.hide ?? []);
     const close = (b: HideBox) => (b.back === 2 ? { ...b, back: 1 as const } : b); // legs and stockings show through an open robe
     setHide(this.bodySkin.u, boxes(0).map(close));
-    for (const w of all) { const h = w.slot === "legs" ? boxes(LAYER.legs).map(close) : boxes(LAYER[w.slot]); for (const f of w.fabrics) setHide(f.m.u, h); }
+    const outer = this.worn.has("outer") ? reach(this.worn.get("outer")!.group) : 0; // a skirt wider than the coat falls in front of it
+    for (const w of all) { const over = boxes(LAYER[w.slot]), h = w.slot === "legs" || (outer && (w.slot === "dress" || w.slot === "bottom") && reach(w.group) > outer) ? over.map(close) : over; for (const f of w.fabrics) setHide(f.m.u, h); }
     const s = this.worn.get("shoes")?.model.meta;
     this.animator.shoes = { heel: s?.heel ?? 0, lift: s?.lift ?? 0 };
     this.animator.clear = Math.max(0, ...all.map((w) => w.model.meta.arms ?? 0));
@@ -272,8 +280,7 @@ export class Doll {
   bonePosition(n: string, out = new THREE.Vector3()) { return this.bones[n].getWorldPosition(out); }
   /** How far the clothes reach to the side near the floor, in metres. */
   girth() {
-    let w = 0.16;
-    for (const o of this.root.children) o.traverse((q) => { const m = q as THREE.Mesh; if (!m.isMesh || !m.visible) return; const g = m.geometry; if (g.userData.girth === undefined) { const p = g.attributes.position; let far = 0; if (p) for (let i = 0; i < p.count; i += 3) if (p.getY(i) < 0.7) far = Math.max(far, Math.abs(p.getX(i))); g.userData.girth = far; } w = Math.max(w, g.userData.girth as number); });
+    let w = 0.16; for (const o of this.root.children) w = Math.max(w, reach(o));
     return Math.min(0.9, w);
   }
   dispose() { this.collider.dispose(); for (const s of [...this.worn.keys()]) this.takeOff(s); if (this.hair) this.discard(this.hair.group, [this.hair.mat, ...this.hair.ties]); this.skin.dispose(); this.bodySkin.dispose(); }

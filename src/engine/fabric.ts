@@ -76,7 +76,7 @@ bool hidden() {
   for (int i = 0; i < ${MAX_HIDE}; i++) {
     if (i >= uHideN) break;
     vec4 h = uHide[i];
-    if (vRest.y > h.x && vRest.y < h.y && vCov.y > h.z && vCov.y < h.w && (uHideBack[i] < 0.5 || vRest.z < 0.01 || (uHideBack[i] > 1.5 && abs(vRest.x) > 0.075))) return true;
+    if (vRest.y > h.x && vRest.y < h.y && vCov.y > h.z && vCov.y < h.w && (uHideBack[i] < 0.5 || vRest.z < 0.01 || (uHideBack[i] > 1.5 && abs(vRest.x) > 0.075 + 0.05 * (1.0 - smoothstep(0.4, 1.0, vRest.y))))) return true;
   }
   return false;
 }

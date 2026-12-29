@@ -374,7 +374,7 @@ def _():
     for i in range(1, 80, 2): L_ += put(turn([leaf(.034)], (-1) ** i * .9 + 1.2), vn[i], o[i])
     for i in range(3, 80, 6): F += put(bloom(.019, 5, .25), vn[i] + o[i] * .005, o[i])
     ck = [G_[i, 2] for i in range(0, 80, 4)]; col = sum([put(turn([leaf(.046, .4)], rng.uniform(-.6, .6) + np.pi), q + (q * [1, 0, 1]) * .10 + [0, .006, 0], q * [1, 0, 1] + [0, .08, 0]) for q in ck], []); cl = G_[[0, -1], 1]
-    return ms + [finish("vine", *merge(L_ + [tube(vn, .0024, 5)[:2]]), "satin", 1, w="chest", sway=.95), finish("collarleaves", *merge(col), "satin", 1, w="chest"), finish("blooms", *merge(F), "satin", 2, w="chest", sway=.95), finish("clasp", *merge(sum([put(bloom(.018, 5, .3), q + [0, -.004, .010], (0, 0, 1)) for q in cl], []) + [tube(np.linspace(cl[0], cl[1], 12) + np.outer(np.sin(np.linspace(0, np.pi, 12)), [0, -.018, .040]), .0026, 6)[:2]]), "gold", 2, w="chest")], {"hide": []}
+    return ms + [finish("vine", *merge(L_ + [tube(vn, .0024, 5)[:2]]), "satin", 1, w="chest", sway=.95), finish("collarleaves", *merge(col), "satin", 1, w="chest"), finish("blooms", *merge(F), "satin", 2, w="chest", sway=.95), finish("clasp", *merge(sum([put(bloom(.018, 5, .3), q + [0, -.004, .010], (0, 0, 1)) for q in cl], []) + [tube(np.linspace(cl[0], cl[1], 12) + np.outer(np.sin(np.linspace(0, np.pi, 12)), [0, -.018, .040]), .0026, 6)[:2]]), "gold", 2, w="chest")], {"hide": [{"y": [.335, 1.02], "arm": [-9, .05], "back": 2}]}
 
 
 @garment("thorn-and-rose-corset")

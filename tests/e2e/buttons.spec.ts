@@ -20,7 +20,7 @@ async function pressAll(p: Page, where: string, dead: string[], skip: string[] =
     const state = () => { const c = document.body.cloneNode(true) as HTMLElement; c.querySelectorAll("script, .tag small, .busy, .flash, .unlocked").forEach((e) => e.remove()); c.querySelector(".world")?.removeAttribute("data-act"); return c.innerHTML; };
     const name = (e: Element) => (e.getAttribute("aria-label") ?? e.textContent ?? "").trim();
     for (;;) {
-      const next = [...document.querySelectorAll<HTMLButtonElement>(".panel .scroll button:not(:disabled)")].find((e) => !seen.has(name(e)) && !e.classList.contains("chip") && !(e.getAttribute("aria-pressed") === "true" && !(toggles && e.classList.contains("piece"))) && !/^(Twirl|Runway|Transform|Photo|Take a photo|Save this outfit)$/.test(name(e)));
+      const next = [...document.querySelectorAll<HTMLButtonElement>(".panel .scroll button:not(:disabled)")].find((e) => !seen.has(name(e)) && !e.classList.contains("chip") && !e.classList.contains("love") && !e.closest(".books, .hues") && !(e.getAttribute("aria-pressed") === "true" && !(toggles && e.classList.contains("piece"))) && !/^(Twirl|Runway|Transform|Photo|Take a photo|Save this outfit)$/.test(name(e)));
       if (!next) return { n: seen.size - had, dead };
       const n = name(next), before = state(); seen.add(n); next.click();
       let ok = false; for (let i = 0; i < 400 && !ok; i++) { await wait(25); ok = state() !== before; } if (!ok) dead.push(n);
@@ -29,14 +29,18 @@ async function pressAll(p: Page, where: string, dead: string[], skip: string[] =
   dead.push(...r.dead.map((d) => `${where}: ${d}`)); return r.n;
 }
 
-for (const world of ["enchanted", "district", "glamour"]) test(`every button does something: ${world}`, async ({ page }, info) => {
+// Hearts, storybooks and colour dots have tests of their own below; each world presses its own clothes.
+for (const world of ["enchanted", "district", "glamour"]) for (const half of ["wardrobe and look", "rooms and the rest"]) test(`every button does something: ${world}, ${half}`, async ({ page }, info) => {
   test.skip(info.project.name === "phone", "same buttons as on the desktop"); test.setTimeout(900_000);
   const dead: string[] = []; let n = 0; await page.setViewportSize({ width: 900, height: 520 });
   await page.goto("/"); await page.getByRole("button", { name: "Play as guest" }).click(); await page.getByRole("button", { name: "Settings" }).click(); await page.getByRole("button", { name: "Fastest" }).click(); await page.getByRole("dialog").getByRole("button", { name: "Close" }).click(); await page.locator(`.poster[data-world=${world}]`).click();
   await expect(page.locator(".newdoll")).toBeVisible(); await expect(page.locator(".loading")).toHaveCount(0); await create(page); await expect(page.locator(".busy")).toHaveCount(0);
-  await dock(page, "Wardrobe"); const drawers = page.locator(".panel .tabs button");
-  for (let i = 1; /* the first shows every drawer at once */ i < await drawers.count(); i++) { await drawers.nth(i).click(); n += await pressAll(page, `wardrobe ${await drawers.nth(i).innerText()}`, dead, STORY_PIECES); }
+  const drawers = page.locator(".panel .tabs button");
+  if (half === "wardrobe and look") {
+  await dock(page, "Wardrobe");
+  for (let i = 1; /* the first shows every drawer at once */ i < await drawers.count(); i++) { await drawers.nth(i).click(); n += await pressAll(page, `wardrobe ${await drawers.nth(i).innerText()}`, dead, [...STORY_PIECES, "All worlds"]); }
   await dock(page, "Look"); for (let i = 0; i < await drawers.count(); i++) { await drawers.nth(i).click(); n += await pressAll(page, `look ${await drawers.nth(i).innerText()}`, dead); }
+  } else {
   await dock(page, "Pose"); n += await pressAll(page, "pose", dead);
   await dock(page, "Rooms"); const doors = page.locator(".panel .doors button");
   for (let i = 0; i < await doors.count(); i++) { // every light and every plaything, in every room
@@ -55,7 +59,8 @@ for (const world of ["enchanted", "district", "glamour"]) test(`every button doe
   await page.getByRole("button", { name: "Account and settings" }).click(); await page.getByRole("button", { name: "Sound and picture settings" }).click(); await page.getByRole("button", { name: "Your account" }).click(); await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
   await page.locator(".tag").click(); await page.getByRole("button", { name: "Make a new doll" }).click(); await page.getByRole("button", { name: "Not now" }).click();
   await page.locator(".tag").click(); await page.getByRole("button", { name: /^Delete / }).click(); await page.getByRole("button", { name: "Delete forever" }).click(); await expect(page.locator(".newdoll")).toBeVisible();
-  console.log(`${world}: pressed ${n} drawer buttons`); expect(dead).toEqual([]); expect(n).toBeGreaterThan(100);
+  }
+  console.log(`${world}, ${half}: pressed ${n} drawer buttons`); expect(dead).toEqual([]); expect(n).toBeGreaterThan(half === "wardrobe and look" ? 100 : 40);
 });
 
 test("a doll can be made where form submission is blocked", async ({ page }) => {
@@ -134,9 +139,9 @@ test("search, hearts, colours, surprise and starting over", async ({ page }) => 
 test("a pet is chosen, named, dressed, saved with the outfit and still there after a reload", async ({ page }) => {
   const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message)); await start(page, "glamour"); await create(page); await dock(page, "Pets"); const panel = page.locator(".panel"), world = page.locator(".world");
   await expect(panel.locator(".rail .piece")).toHaveCount(25); await panel.getByRole("button", { name: "Ponies", exact: true }).click(); await panel.getByRole("button", { name: "Unicorn" }).click(); await expect(world).toHaveAttribute("data-pet", /unicorn/);
-  await panel.getByRole("textbox").fill("Comet"); await panel.getByRole("button", { name: "Tiny crown" }).click(); await panel.getByRole("button", { name: "Cuddle" }).click();
+  await panel.getByLabel(/is called/).fill("Comet"); await panel.getByRole("button", { name: "Tiny crown" }).click(); await panel.getByRole("button", { name: "Cuddle" }).click();
   await dock(page, "Outfits"); await panel.getByRole("button", { name: "Save this outfit" }).click(); await page.getByLabel("Give it a name").fill("Parade"); await page.getByLabel("Give it a name").press("Enter"); await expect(panel.getByText("Parade")).toBeVisible();
   await dock(page, "Pets"); await panel.getByRole("button", { name: "Send home" }).click(); await expect(panel.locator(".petcard")).toHaveCount(0); await dock(page, "Outfits"); await panel.getByText("Parade").click(); await expect(world).toHaveAttribute("data-pet", /unicorn/);
   await expect(page.locator(".tag small")).toHaveText("saved"); await page.reload(); await page.locator(".poster[data-world=glamour]").click(); await expect(page.locator(".loading")).toHaveCount(0); await expect(world).toHaveAttribute("data-pet", /unicorn/);
-  await dock(page, "Pets"); await expect(panel.getByRole("textbox")).toHaveValue("Comet"); await expect(panel.getByRole("button", { name: "Tiny crown" })).toHaveAttribute("aria-pressed", "true"); expect(errors).toEqual([]);
+  await dock(page, "Pets"); await expect(panel.getByLabel(/is called/)).toHaveValue("Comet"); await expect(panel.getByRole("button", { name: "Tiny crown" })).toHaveAttribute("aria-pressed", "true"); expect(errors).toEqual([]);
 });
