@@ -70,3 +70,18 @@ test("things in the room answer when touched", async ({ page }) => {
   }, { timeout: 90_000 }).toBe(true);
   await dock(page, "Rooms"); await panel(page).getByRole("button", { name: "Wind the music box" }).click(); await expect(v).toHaveAttribute("data-touched", /^musicbox/);
 });
+
+const room = (p: Page, id: string) => expect(p.locator(".world")).toHaveAttribute("data-room", id);
+
+test("walking between rooms, and coming back to the one you left", async ({ page }) => {
+  const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message));
+  await guest(page); await enter(page, "enchanted"); await make(page, "Fern"); await room(page, "ballroom");
+  await dock(page, "Rooms"); await panel(page).getByRole("button", { name: "Fairy forest" }).click(); await room(page, "forest"); await expect(page.locator(".travel[data-shut=true]")).toHaveCount(0);
+  await expect(panel(page).getByRole("button", { name: "Wind the music box" })).toHaveCount(0); await panel(page).getByRole("button", { name: "Play the singing toadstools" }).click(); await expect(page.locator(".world")).toHaveAttribute("data-touched", /^toadstools/);
+  // changing one's mind: the last door pressed is where the doll ends up
+  await panel(page).getByRole("button", { name: "Rose garden" }).click(); await panel(page).getByRole("button", { name: "Princess tower" }).click(); await room(page, "tower"); await expect(page.locator(".travel[data-shut=true]")).toHaveCount(0);
+  await panel(page).getByRole("button", { name: "Bedtime stars" }).click();
+  await saved(page); await page.reload(); await enter(page, "enchanted"); await expect(page.locator(".loading")).toHaveCount(0); await room(page, "tower");
+  await dock(page, "Rooms"); await expect(panel(page).getByRole("button", { name: "Bedtime stars" })).toHaveAttribute("aria-pressed", "true");
+  expect(errors).toEqual([]);
+});

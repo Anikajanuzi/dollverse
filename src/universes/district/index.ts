@@ -1,11 +1,12 @@
-import { THINGS } from "./things";
 import type { WornItem } from "@/core/types";
 import type { Universe } from "../types";
-import { FLOOR, MOODS, SET } from "./stage";
+import { tartan } from "../patterns";
+import { ROOMS } from "./rooms";
 import { collections, garments } from "./wardrobe";
 
 const w = (id: string, colors: string[], pattern: WornItem["pattern"] = "plain"): WornItem => ({ id, colors, pattern });
 
+const PLAID = { band: "#a99af5", thread: "#4cc3f0", line: "#ff8fcf" };
 export const district: Universe = {
   id: "district",
   name: "Fashion District",
@@ -15,10 +16,10 @@ export const district: Universe = {
   theme: {
     "--ink": "#3a1260", "--ink-soft": "#74479c", "--paper": "#fdf0ff", "--paper-2": "#dff3ff", "--frame": "#b9a8e8", "--frame-lo": "#5a3fa8", "--frame-hi": "#ffffff",
     "--gloss-a": "#7fe0ff", "--gloss-b": "#6a4be0", "--gloss-ink": "#ffffff", "--accent": "#e8359a", "--night": "#1a0f48", "--night-2": "#8a2fa0",
-    "--pattern": "radial-gradient(var(--paper-2) 18%, transparent 20%) 0 0 / 14px 14px",
     "--display": "'Bungee', sans-serif", "--radius": "12px",
+    "--pattern": tartan(48, { ...PLAID, star: "#ff8fcf" }, 0.22), "--pattern-soft": tartan(24, PLAID, 0.2), "--pattern-hot": tartan(24, { band: "#ffffff", thread: "#a8f4ff", line: "#ffd0f0" }, 0.2),
   },
-  rooms: [{ id: "loft", name: "Style loft", set: { file: SET, floor: FLOOR }, things: THINGS, backdrops: Object.entries(MOODS).map(([id, m]) => ({ id, ...m })) }],
+  rooms: ROOMS,
   collections,
   garments,
   hairStyles: ["sleek-long", "half-up", "box-braids", "space-buns", "cloud-puffs", "flick-bob", "pop-pigtails", "star-ponytail", "city-bob", "cloud-coils", "royal-ringlets", "storybook-waves", "prima-bun", "woodland-braid", "twin-plaits", "plaited-crown", "mermaid-waves"],

@@ -1,5 +1,6 @@
 import { THINGS } from "./things";
 import type { WornItem } from "@/core/types";
+import { dots } from "../patterns";
 import type { Universe } from "../types";
 import { BACKDROPS, FLOORS } from "./stage";
 import { collections, garments } from "./wardrobe";
@@ -16,6 +17,7 @@ export const glamour: Universe = {
     "--ink": "#7a1650", "--ink-soft": "#a84a80", "--paper": "#fff7fa", "--paper-2": "#ffdcea", "--frame": "#f0a8c4", "--frame-lo": "#c24f86", "--frame-hi": "#fffafc",
     "--gloss-a": "#ff9ccb", "--gloss-b": "#f0287f", "--gloss-ink": "#ffffff", "--accent": "#e0287e", "--night": "#8a1a5c", "--night-2": "#ff7ab8",
     "--pattern": "radial-gradient(circle, var(--paper-2) 24%, transparent 26%) 0 0 / 26px 26px, radial-gradient(circle, var(--paper-2) 24%, transparent 26%) 13px 13px / 26px 26px",
+    "--pattern-soft": dots(13, "#ff9cc6", 0.5), "--pattern-hot": dots(13, "#ffffff", 0.3),
     "--display": "'Pacifico', cursive", "--radius": "28px",
   },
   rooms: [

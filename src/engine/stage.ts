@@ -14,6 +14,7 @@ export interface Mood {
 }
 export interface FloorSpec { a: string; b: string; line: string; pattern: (typeof FLOORS)[number]; gloss: number; radius: number; dais: number; daisColor: string;
   /** How bright the floor's own colour is; matte floors such as grass need more. */ light?: number;
+  /** The same for the dais. */ daisLight?: number;
   /** What is drawn on the dais. */ mark?: (typeof MARKS)[number] }
 
 const FLOORS = ["medallion", "checker", "planks", "grass", "paving", "terrazzo"] as const, MARKS = ["star", "rings", "boards", "moss"] as const;
@@ -40,10 +41,12 @@ export class Stage {
   private fill = new THREE.DirectionalLight(); private rim = new THREE.DirectionalLight(); private rim2 = new THREE.DirectionalLight(); private hemi = new THREE.HemisphereLight();
   private mirror?: { rt: THREE.WebGLRenderTarget; cam: THREE.PerspectiveCamera; matrix: THREE.Matrix4 };
   private range = 1;
+  private daisLight = 1;
   private env?: THREE.Texture;
   loaded: Promise<void>;
 
   constructor(set: string, floor: FloorSpec, private low = false) {
+    this.daisLight = floor.daisLight ?? 1;
     this.sky = this.makeSky(); this.floor = this.makeFloor(floor); this.dais = this.makeDais(floor); this.parts = this.makeParticles(low ? 90 : 220);
     this.root.add(this.sky, this.floor, this.dais, this.parts, this.shafts, this.key, this.key.target, this.fill, this.rim, this.rim2, this.hemi);
     this.key.target.position.set(0, 0.95, 0);
@@ -74,7 +77,7 @@ export class Stage {
     l(this.key, m.key); l(this.fill, m.fill); l(this.rim, m.rim); l(this.rim2, m.rim2);
     this.hemi.color.set(m.hemi.sky); this.hemi.groundColor.set(m.hemi.ground); this.hemi.intensity = m.hemi.intensity;
     const f = this.floor.material.uniforms; f.uTint.value.set(m.setTint); f.uLevel.value = m.setLevel;
-    this.dais.material.color.set(m.setTint).multiplyScalar(0.42);
+    this.dais.material.color.set(m.setTint).multiplyScalar(0.42 * this.daisLight);
     const p = (this.parts.material as THREE.ShaderMaterial).uniforms; p.uColor.value.set(m.particleColor); p.uKind.value = ["fireflies", "snow", "petals", "confetti", "stars", "bubbles"].indexOf(m.particles);
     for (const c of this.shafts.children) { const q = ((c as THREE.Mesh).material as THREE.ShaderMaterial).uniforms; q.color.value.set(m.shafts); q.level.value = m.shaftLevel; }
     this.envLevel = m.env;
