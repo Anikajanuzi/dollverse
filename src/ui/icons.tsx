@@ -36,6 +36,7 @@ const P: Record<string, React.ReactNode> = {
   glasses: <><path className="l" d="M2 13 5 9M30 13l-3-4M13 16c1-2 5-2 6 0" /><rect className="a" x="2" y="12" width="11.500" height="9" rx="3" /><rect className="a" x="18.500" y="12" width="11.500" height="9" rx="3" /></>,
   piercings: <><path className="l" d="M12 11a8 8 0 1 0 8 0" /><circle className="b" cx="16" cy="9" r="4.500" /></>,
   all: <><rect className="a" x="4" y="4" width="10.500" height="10.500" rx="3" /><rect className="b" x="17.500" y="4" width="10.500" height="10.500" rx="3" /><rect className="b" x="4" y="17.500" width="10.500" height="10.500" rx="3" /><rect className="a" x="17.500" y="17.500" width="10.500" height="10.500" rx="3" /></>,
+  creature: <><path className="b" d="M8 14C3 11 3 6 5 2c1 4 4 6 8 7zM24 14c5-3 5-8 3-12-1 4-4 6-8 7z" /><circle className="a" cx="16" cy="18" r="10.500" /><path className="l" d="M11 16v1.500M21 16v1.500M11 22c3 2 7 2 10 0" /><path className="b" d="m12.500 22.800 1.300 3 1.300-2.500zM19.500 22.800l-1.300 3-1.300-2.500z" /></>,
   search: <><circle className="a" cx="13.500" cy="13.500" r="8.500" /><path className="l" d="m20 20 8 8" /></>,
   heart: <path className="a" d="M16 28C2 18 4 6 11 6c3 0 5 3 5 3s2-3 5-3c7 0 9 12-5 22z" />,
   loved: <path className="b" d="M16 28C2 18 4 6 11 6c3 0 5 3 5 3s2-3 5-3c7 0 9 12-5 22z" />,

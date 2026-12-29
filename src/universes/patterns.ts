@@ -23,3 +23,14 @@ export function tartan(w: number, ink: { band: string; thread: string; line: str
 export function dots(w: number, color: string, strength: number, r = w * 0.17) {
   const h = w / 2; return tile(w, w, `<g fill='${color}' fill-opacity='${strength}'>${[[h / 2, h / 2], [h * 1.5, h * 1.5]].map(([x, y]) => `<circle cx='${x}' cy='${y}' r='${r}'/>`).join("")}</g>`);
 }
+
+const BAT = "<path d='M0-2 .5-2.1 1.1-3.6 1.6-1.7 2.6-1.1 4-2 5.2-3.8 7.6-4 10-2.6 9.3-.8 8.7 1 7.4 0 6.2 1.8 4.7.5 3.2 2.4 1.7 1 .7 2.4 0 1.7-.7 2.4-1.7 1-3.2 2.4-4.7.5-6.2 1.8-7.4 0-8.7 1-9.3-.8-10-2.6-7.6-4-5.2-3.8-4-2-2.6-1.1-1.6-1.7-1.1-3.6-.5-2.1z'/>";
+const MOON = "<path d='M2.6-5.4A6 6 0 1 0 2.6 5.4 6.6 6.6 0 0 1 2.6-5.4z'/>";
+
+/** Cobwebs spun in the corners of every tile, with a bat and a crescent moon caught between them. */
+export function cobweb(w: number, ink: { thread: string; bat: string; moon: string }, strength: number, size = 1) {
+  const r = w * 0.34, rings = [0.4, 0.7, 1].map((k) => k * r), n = 8, p = (i: number, q: number) => `${(Math.cos((i * 2 * Math.PI) / n) * q).toFixed(1)} ${(Math.sin((i * 2 * Math.PI) / n) * q).toFixed(1)}`;
+  const spun = Array.from({ length: n }, (_, i) => `M0 0L${p(i, r * 1.12)}${rings.map((q) => `M${p(i, q)}Q${p(i + 0.5, q * 0.74)} ${p(i + 1, q)}`).join("")}`).join("");
+  const webs = [[0, 0], [w, 0], [0, w], [w, w]].map(([x, y]) => at(x, y, 1, `<path d='${spun}'/>`)).join("");
+  return tile(w, w, `<g opacity='${strength}'><g fill='none' stroke='${ink.thread}' stroke-width='1.1'>${webs}</g><g fill='${ink.bat}'>${at(w / 2, w / 2, 0.92 * size, BAT)}</g><g fill='${ink.moon}'>${at(w / 2, 1.5, 0.62 * size, MOON)}${at(0.5, w / 2, 0.45 * size, MOON)}${at(w + 0.5, w / 2, 0.45 * size, MOON)}${at(w / 2, w + 1.5, 0.62 * size, MOON)}</g></g>`);
+}

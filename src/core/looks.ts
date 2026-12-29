@@ -1,6 +1,6 @@
 import type { Look } from "./types";
 
-export const SKINS = ["#fde3d3", "#f6cfb4", "#eebd9a", "#e0a47c", "#c98a62", "#ad6f49", "#8d5636", "#6f4029", "#54301f", "#3d2217", "#c9b2e8", "#a8dcd0"];
+export const SKINS = ["#fde3d3", "#f6cfb4", "#eebd9a", "#e0a47c", "#c98a62", "#ad6f49", "#8d5636", "#6f4029", "#54301f", "#3d2217", "#c9b2e8", "#a8dcd0", "#a8c8f0", "#8fcf98", "#f4b0cc", "#dfe4f0", "#8f7ad0"];
 export const EYES: [string, string][] = [
   ["#2f6fbe", "#a9e0ff"], ["#2f8f6b", "#b8f2c4"], ["#5a3216", "#c98a4b"], ["#2b170d", "#7a4a2b"], ["#7a5bc9", "#dcc4ff"], ["#8a8f3c", "#e8e0a0"], ["#5d6f86", "#d6e6f2"], ["#c23a7c", "#ffc0e0"], ["#c98a1e", "#fff0a0"], ["#178a9c", "#a6fff0"],
   ["#1f3f8f", "#6fb4ff"], ["#8a2b3a", "#ffb09a"], ["#3f3f52", "#b8b8d8"], ["#6b8f2f", "#f0e08a"], ["#8a3fa8", "#ff9fe8"], ["#c0c8d8", "#ffffff"],
@@ -17,6 +17,7 @@ export const HAIR_NAMES: Record<string, string> = {
   "star-ponytail": "Star ponytail", "woodland-braid": "Woodland braid", "cloud-coils": "Cloud coils", "space-buns": "Space buns", "pop-pigtails": "Pop pigtails",
   "mermaid-waves": "Mermaid waves", "flick-bob": "Flicked lob", "half-up": "Half-up pony", "twin-plaits": "Twin plaits", "plaited-crown": "Plaited crown", "box-braids": "Box braids", "cloud-puffs": "Cloud puffs",
   "big-blowout": "Big blowout", "ribbon-ponytail": "Ribbon ponytail", "starlet-waves": "Starlet waves",
+  "snake-locks": "Snake locks", "midnight-beehive": "Midnight beehive", "batwing-buns": "Batwing buns", "moonlit-straight": "Moonlit straight", "wild-shag": "Wild shag",
 };
 export const SHAPES: { id: Look["shape"]; name: string }[] = [{ id: "classic", name: "Classic" }, { id: "curvy", name: "Curvy" }, { id: "slim", name: "Slender" }, { id: "straight", name: "Athletic" }];
 export const FACE_SLIDERS: { key: string; name: string; min: number }[] = [
