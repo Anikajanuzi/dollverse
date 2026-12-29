@@ -30,6 +30,15 @@ tests/               unit, e2e (browser), backend (real Supabase services)
 2. Create `src/universes/<id>/` exporting a `Universe`: doll style, theme colours, set, backdrops, collections, garments, starter dolls, poses, music.
 3. Add it to `UNIVERSES` in `registry.ts`. The engine, wardrobe, saving and interface need no changes. `tests/unit/game.test.ts` checks that no file is missing.
 
+## Adding a room
+A world lists its `rooms`; the first is where a doll starts. The Rooms panel, the curtains and saving need no changes.
+1. Write a builder in `pipeline/rooms.py`, add it to `ROOMS`, and run `python3 pipeline/rooms.py <room> 32` (about 3 minutes, on its own set of files). A plaything goes in `pipeline/room_props.py`.
+2. Run `node pipeline/compress.mjs`.
+3. Describe it in the world's `rooms.ts`: name, floor, things to touch, and one or more lights. Every light needs an id no other room in that world uses, because the saved game remembers only that id.
+4. Add its picture, `public/assets/ui/mood-<world>-<first light>.webp`. The unit tests fail while a file is missing.
+
+A room is downloaded only when somebody walks into it.
+
 ## Saving
 Every change is saved in the browser within half a second, then sent to the account if signed in. Each doll, outfit, photo and world is stored separately with its own time stamp, so two devices merge instead of overwriting each other. Clothes are stored per world on each doll. Deletions are remembered so they are not undone by an old device.
 

@@ -35,6 +35,6 @@ export const swan: Thing = {
   },
 };
 export const horse: Thing = {
-  id: "horse", name: "Rock the rocking horse", at: [1.72, FLOOR, -1.15], narrow: [0.46, FLOOR, -1.75], narrowScale: 0.78, yaw: -2.5, scale: 1.05, shadow: 0.42, lasts: 5, burst: { shape: "heart", color: "#d0a0ff", from: [0.1, 0.95, 0.1] }, onTap: () => sound.chime([10, 7, 10, 7, 12, 10, 7, 3], 0.3, 0.09),
+  id: "horse", name: "Rock the rocking horse", at: [1.72, FLOOR, -1.15], narrow: [0.74, FLOOR, -2.7], narrowScale: 0.95, yaw: -2.5, scale: 1.05, shadow: 0.42, lasts: 5, burst: { shape: "heart", color: "#d0a0ff", from: [0.1, 0.95, 0.1] }, onTap: () => sound.chime([10, 7, 10, 7, 12, 10, 7, 3], 0.3, 0.09),
   move: ({ part, since, t }) => { const k = since < 5 ? Math.exp(-since * 0.55) * Math.min(1, since * 4) : 0, a = 0.30 * k * Math.sin(since < 5 ? since * 5.2 : 0) + 0.02 * Math.sin(t * 1.1), h = part("horse"); h.rotation.z = -a; h.position.x = 0.54 * Math.sin(a); h.position.y = 0.54 * (1 - Math.cos(a)); },
 };

@@ -161,9 +161,18 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 
 /* Fashion District is chrome, glass and hard angles rather than gold scrollwork. */
 [data-world="district"] { --metal: linear-gradient(135deg, #fff, #c8b8f0 18%, #7a5ad0 34%, #e8f6ff 48%, #a89ae0 62%, #ffb8e4 80%, #fff); }
-[data-world="district"] .inner { background: radial-gradient(var(--paper-2) 18%, transparent 20%) 0 0 / 14px 14px, var(--paper); }
 [data-world="district"] h2, [data-world="district"] h3, [data-world="district"] .tag strong { letter-spacing: -.01em; font-weight: 400; }
 [data-world="district"] .round .orb { border-radius: 16px; } [data-world="district"] .round .orb::after { border-radius: 10px; }
+
+/* ---------- each world's printed pattern (its theme's --pattern values, see universes/patterns.ts) ---------- */
+.frame > .inner { background: var(--pattern, none), linear-gradient(180deg, var(--paper), var(--paper-2)); }
+/* the words always sit on a plain patch */
+.tabs button, .fabrics button, .switch button, .gloss.alt, .tag { background: radial-gradient(closest-side, #fff 45%, #ffffffb0 75%, transparent), var(--pattern-soft, none), linear-gradient(180deg, #fff, var(--paper-2)); }
+.gloss:not(.alt), .tabs [aria-pressed="true"], .fabrics [aria-pressed="true"], .switch [aria-pressed="true"], .plate b { background: var(--pattern-hot, none), linear-gradient(180deg, var(--gloss-a), var(--gloss-b)); }
+.round .orb { background: radial-gradient(circle, #fff 34%, #ffffffa0 58%, transparent 74%), var(--pattern-soft, none), radial-gradient(circle at 50% 115%, var(--gloss-a), #fff 72%); }
+.round[aria-pressed="true"] .orb { background: var(--pattern-hot, none), radial-gradient(circle at 50% 10%, var(--gloss-a), var(--gloss-b)); }
+.inner h2, .inner h3 { justify-self: start; width: fit-content; padding: 2px 12px 3px; margin-left: -4px; border-radius: 99px; background: color-mix(in srgb, var(--paper) 88%, transparent); }
+.inner p:not(.polaroid p) { width: fit-content; padding: 2px 9px; border-radius: 12px; background: color-mix(in srgb, var(--paper) 88%, transparent); }
 
 /* ---------- phones and small tablets ---------- */
 @media (max-width: 799px) {

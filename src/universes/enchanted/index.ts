@@ -1,10 +1,12 @@
 import type { WornItem } from "@/core/types";
 import type { Universe } from "../types";
+import { quilt } from "../patterns";
 import { ROOMS } from "./rooms";
 import { collections, garments } from "./wardrobe";
 
 const w = (id: string, colors: string[], pattern: WornItem["pattern"] = "plain"): WornItem => ({ id, colors, pattern });
 
+const SATIN = { line: "#f0a8d2", rose: "#f79ac8", heart: "#ffe08a", crown: "#e2b04a" };
 export const enchanted: Universe = {
   id: "enchanted",
   name: "Enchanted Kingdom",
@@ -15,6 +17,7 @@ export const enchanted: Universe = {
     "--ink": "#4a1f56", "--ink-soft": "#7d5189", "--paper": "#fff5fb", "--paper-2": "#fbdff0", "--frame": "#d9a441", "--frame-lo": "#8f5a17", "--frame-hi": "#fff0b8",
     "--gloss-a": "#ff9fd0", "--gloss-b": "#d23f92", "--gloss-ink": "#ffffff", "--accent": "#7a56c8", "--night": "#24114a", "--night-2": "#5a2f86",
     "--display": "'Cinzel Decorative', serif", "--radius": "22px",
+    "--pattern": quilt(52, 60, SATIN, 0.5), "--pattern-soft": quilt(26, 30, SATIN, 0.42, 0.55), "--pattern-hot": quilt(26, 30, { line: "#ffffff", rose: "#ffffff", heart: "#ffe08a", crown: "#fff0b8" }, 0.34, 0.55),
   },
   rooms: ROOMS,
   collections,

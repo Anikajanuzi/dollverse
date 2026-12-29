@@ -6,8 +6,9 @@ Last checked 28 December 2026.
 - World selection, two playable worlds, themed loading screens
 - Making, renaming, switching and deleting dolls; skin, face, eyes, make-up, hair, body shape, height, fairy ears, face paint
 - 122 pieces in 11 drawers, including 9 pairs of clear-lens glasses and 12 piercings that every world shares; several piercings can be worn together, layering rules, recolouring, 10 fabric patterns, undo and redo
-- Turn, zoom, 21 poses, 15 expressions, twirl, runway walk, transformation, backdrops
-- Things in the room that answer when touched: kitten, music box, harp and butterflies; puppy, boombox, gumball machine, disco ball and lava lamp
+- Turn, zoom, 21 poses, 15 expressions, twirl, runway walk, transformation
+- Five rooms in each of Enchanted Kingdom and Fashion District, each with its own set and at least two lights: Royal ballroom, Rose garden, Fairy forest, Swan theatre, Princess tower; Style loft, Mega mall, Rooftop party, Design studio, Roller arcade. The game remembers the room and the light
+- Things in the room that answer when touched: kitten, music box, harp and butterflies; puppy, boombox, gumball machine, disco ball and lava lamp; bluebird, singing toadstools, swan and rocking horse; photo booth, fireworks, sewing machine and jukebox
 - 17 hairstyles, 12 one-tap make-up looks, two-tone eyeshadow, highlighter, coloured lashes, 8 kinds of face paint, two different eyes
 - Blinking, breathing, gaze, moving hair and skirts
 - Saved outfits, photo album, two collections that unlock
@@ -24,6 +25,8 @@ Last checked 28 December 2026.
 - The castle outside the ballroom windows is flat up close
 - Tested only on a software renderer; speed on real computers and phones has not been measured
 - The hosted preview cannot reach Supabase, so accounts only work on a real web address
+- In the new rooms the furniture cannot be used by the doll, and the photo booth's strip shows drawn faces, not your doll
+- On a phone a wide gown hides some of the things to touch; the Rooms panel has a button for each
 
 ## Not built yet
 - Glamour World, Monster Academy, Ocean Kingdom, Galaxy World (shown locked)
