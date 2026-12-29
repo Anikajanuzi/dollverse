@@ -139,9 +139,9 @@ test("search, hearts, colours, surprise and starting over", async ({ page }) => 
 test("a pet is chosen, named, dressed, saved with the outfit and still there after a reload", async ({ page }) => {
   const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message)); await start(page, "glamour"); await create(page); await dock(page, "Pets"); const panel = page.locator(".panel"), world = page.locator(".world");
   await expect(panel.locator(".rail .piece")).toHaveCount(25); await panel.getByRole("button", { name: "Ponies", exact: true }).click(); await panel.getByRole("button", { name: "Unicorn" }).click(); await expect(world).toHaveAttribute("data-pet", /unicorn/);
-  await panel.getByLabel(/is called/).fill("Comet"); await panel.getByRole("button", { name: "Tiny crown" }).click(); await panel.getByRole("button", { name: "Cuddle" }).click();
+  await panel.getByLabel(/is called/).fill("Comet"); await panel.getByRole("button", { name: "Tiny crown", exact: true }).click(); await panel.getByRole("button", { name: "Cuddle" }).click();
   await dock(page, "Outfits"); await panel.getByRole("button", { name: "Save this outfit" }).click(); await page.getByLabel("Give it a name").fill("Parade"); await page.getByLabel("Give it a name").press("Enter"); await expect(panel.getByText("Parade")).toBeVisible();
   await dock(page, "Pets"); await panel.getByRole("button", { name: "Send home" }).click(); await expect(panel.locator(".petcard")).toHaveCount(0); await dock(page, "Outfits"); await panel.getByText("Parade").click(); await expect(world).toHaveAttribute("data-pet", /unicorn/);
   await expect(page.locator(".tag small")).toHaveText("saved"); await page.reload(); await page.locator(".poster[data-world=glamour]").click(); await expect(page.locator(".loading")).toHaveCount(0); await expect(world).toHaveAttribute("data-pet", /unicorn/);
-  await dock(page, "Pets"); await expect(panel.getByLabel(/is called/)).toHaveValue("Comet"); await expect(panel.getByRole("button", { name: "Tiny crown" })).toHaveAttribute("aria-pressed", "true"); expect(errors).toEqual([]);
+  await dock(page, "Pets"); await expect(panel.getByLabel(/is called/)).toHaveValue("Comet"); await expect(panel.getByRole("button", { name: "Tiny crown", exact: true })).toHaveAttribute("aria-pressed", "true"); expect(errors).toEqual([]);
 });
