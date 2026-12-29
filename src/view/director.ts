@@ -5,7 +5,7 @@ import { Doll, MissingPieces } from "@/engine/doll";
 import { Post } from "@/engine/post";
 import { Stage } from "@/engine/stage";
 import { Things } from "@/engine/things";
-import type { Universe } from "@/universes/types";
+import { placeOf, type Backdrop, type Room, type Universe } from "@/universes/types";
 
 const HEAD = 1.58, BODY = 0.88;
 /** The part of the screen the doll may use, as fractions, so panels never cover her. */
@@ -28,6 +28,10 @@ export class Director {
   private pointer = new THREE.Vector2();
   private stage: Stage;
   private things: Things;
+  private room: Room;
+  private backdrop: Backdrop;
+  /** Counts walks between rooms, so a change of mind on the way cancels the earlier one. */
+  private trip = 0;
   private post = new Post();
   private time = 0;
   private slow = 0;
@@ -42,25 +46,29 @@ export class Director {
   private arrival = 0;
   low: boolean;
 
-  constructor(private r: THREE.WebGLRenderer, private scene: THREE.Scene, private cam: THREE.PerspectiveCamera, private world: Universe, quality: "auto" | "high" | "low", private calm: boolean) {
+  constructor(private r: THREE.WebGLRenderer, private scene: THREE.Scene, private cam: THREE.PerspectiveCamera, private world: Universe, quality: "auto" | "high" | "low", private calm: boolean, backdrop?: string) {
     this.low = quality === "low"; this.auto = quality === "auto";
     this.ratio = Math.min(devicePixelRatio || 1, this.low ? 1 : this.auto ? 1.5 : 2);
     r.debug.onShaderError = (gl, program) => { const d = gl.getProgramInfoLog(program) || "unknown"; console.error("shader", d); this.onTrouble?.(d.slice(0, 160)); };
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping;
-    this.stage = new Stage(world.set.file, world.set.floor, this.low); world.set.dress?.(this.stage);
-    this.things = new Things(world.set.file, world.things, calm); this.things.root.visible = false;
+    ({ room: this.room, backdrop: this.backdrop } = placeOf(world, backdrop));
+    ({ stage: this.stage, things: this.things } = this.build(this.room));
     scene.background = null; scene.add(this.stage.root, this.things.root);
     this.arrival = calm ? 1 : 0;
   }
   private auto: boolean;
+  private build(room: Room) {
+    const stage = new Stage(room.set.file, room.set.floor, this.low), things = new Things(room.set.file, room.things, this.calm);
+    room.set.dress?.(stage); things.root.visible = false; return { stage, things };
+  }
 
   /** Compiles an object's materials off the main thread where the browser can. */
-  private async prepare(o: THREE.Object3D) {
-    if (this.dead) return;
+  private async prepare(o: THREE.Object3D, instead?: THREE.Object3D) {
+    if (this.dead) return; const was = instead?.visible; if (instead) instead.visible = false; // the lights of the room being left must not count
     const seen: [THREE.Object3D, boolean][] = []; o.traverse((q) => { seen.push([q, q.visible]); q.visible = true; });
     const old = this.r.getRenderTarget(); this.r.setRenderTarget(this.post.target);
     const done = this.r.compileAsync(o, this.cam, this.scene); this.r.setRenderTarget(old);
-    for (const [q, v] of seen) q.visible = v;
+    for (const [q, v] of seen) q.visible = v; if (instead) instead.visible = was!;
     await Promise.race([done, new Promise((ok) => setTimeout(ok, 90_000))]);
   }
   /** Fetches what a doll is about to wear while the player is still choosing. */
@@ -72,16 +80,30 @@ export class Director {
     if (this.dead) { doll.dispose(); return; }
     doll.revealColor.set(this.world.reveal); doll.setSlip(this.world.slip); doll.setStyle(this.world.artStyle, true);
     doll.root.visible = false; doll.prepare = (o) => this.prepare(o); this.scene.add(doll.root);
-    this.setBackdrop(undefined); await Promise.resolve();
+    this.light(this.backdrop); await Promise.resolve();
     await tick(this.prepare(this.stage.root)); await tick(this.prepare(doll.root)); if (this.dead) return;
     this.doll = doll; this.open = true;
-    // the room's playthings arrive after the doll, so a slow connection never waits for them
-    void this.things.loaded.then(() => this.prepare(this.things.root)).then(() => { this.things.root.visible = !this.dead; }).catch((e) => console.error("things", e));
+    this.unpack(this.things);
   }
+  /** The room's playthings arrive after the doll, so a slow connection never waits for them. */
+  private unpack(t: Things) { void t.loaded.then(() => (t === this.things ? this.prepare(t.root) : undefined)).then(() => { t.root.visible = !this.dead && t === this.things; if (t.root.visible && this.wish) this.touch(this.wish); }).catch((e) => console.error("things", e)); }
 
-  setBackdrop(id: string | undefined) {
-    const b = this.world.backdrops.find((q) => q.id === id) ?? this.world.backdrops[0];
-    this.stage.setMood(b.mood); this.stage.applyEnvironment(this.r, this.scene); this.post.set(b.grade);
+  private light(b: Backdrop) { this.backdrop = b; this.stage.setMood(b.mood); this.stage.applyEnvironment(this.r, this.scene); this.post.set(b.grade); }
+  /** The room she is standing in, and its light. */
+  get place() { return { room: this.room.id, backdrop: this.backdrop.id }; }
+
+  /** Changes the light, or walks to another room when the backdrop belongs to one. The old room stays until the new one is ready,
+   *  so when a download fails she is still somewhere. */
+  async setBackdrop(id: string | undefined) {
+    const { room, backdrop } = placeOf(this.world, id), mine = ++this.trip; this.wish = null;
+    if (room === this.room) { this.light(backdrop); return; }
+    const next = this.build(room), gone = () => this.dead || mine !== this.trip, drop = () => { next.stage.dispose(); next.things.dispose(); };
+    next.things.loaded.catch(() => {}); // reported when they are unpacked
+    try { await next.stage.loaded; if (!gone()) { next.stage.setMood(backdrop.mood); await Promise.resolve(); await this.prepare(next.stage.root, this.stage.root); } } catch (e) { drop(); throw e; }
+    if (gone()) { drop(); return; }
+    const old = { stage: this.stage, things: this.things };
+    this.scene.add(next.stage.root, next.things.root); next.stage.mirrored = old.stage.mirrored; this.stage = next.stage; this.things = next.things; this.room = room; this.light(backdrop);
+    old.stage.root.removeFromParent(); old.stage.dispose(); old.things.dispose(); this.unpack(this.things);
   }
 
   async show(c: Character | undefined, outfit: Outfit) {
@@ -116,10 +138,11 @@ export class Director {
   over(x: number, y: number) { return this.things.root.visible ? this.things.pick(x, y, this.cam, this.doll?.root.visible ? this.doll.root.position : undefined) : null; }
   tap(x: number, y: number) { const id = this.over(x, y); return id ? this.touch(id) : false; }
   touch(id: string) {
-    if (!this.things.root.visible || !this.things.touch(id)) return false;
+    if (!this.things.root.visible || !this.things.touch(id)) { this.wish = id; return false; } // still on its way: it plays as soon as it is there
+    this.wish = null;
     this.doll?.animator.smileAt("happy", 2.2); const tag = this.r.domElement.closest<HTMLElement>(".world")?.dataset; if (tag) tag.touched = `${id} ${++this.touches}`; return true;
   }
-  private touches = 0;
+  private touches = 0; private wish: string | null = null;
   look(x: number, y: number) { this.pointer.set(x, y); }
   resetView() { this.zoom = 0; this.lift = 0; const a = this.doll?.animator; if (a) { a.spin = 0; a.yaw = 0; } }
 
@@ -158,7 +181,7 @@ export class Director {
     const s = this.size;
     if (s.w !== w || s.h !== h || s.ratio !== this.ratio) { this.size = { w, h, ratio: this.ratio }; this.r.setPixelRatio(this.ratio); this.r.setSize(w, h, false); this.post.setSize(w, h, this.ratio, this.low ? 0 : 4); }
     const tag = this.r.domElement.closest<HTMLElement>(".world")?.dataset; // for tests and support
-    if (tag) { const on = this.doll?.root.visible ? "shown" : "none", act = this.doll?.animator.performing ?? "none"; if (tag.doll !== on) tag.doll = on; if (tag.act !== act) tag.act = act; }
+    if (tag) { const on = this.doll?.root.visible ? "shown" : "none", act = this.doll?.animator.performing ?? "none"; if (tag.doll !== on) tag.doll = on; if (tag.act !== act) tag.act = act; if (tag.room !== this.room.id) tag.room = this.room.id; }
     this.gaze(); this.doll?.update(Math.min(dt, 0.1)); this.aim(w, h, dt);
     this.things.setNarrow(w / h < 0.8); this.things.setPixels(h * this.ratio); if (this.things.root.visible) this.things.update(this.time, Math.min(dt, 0.1));
     this.stage.update(this.time, h * this.ratio); this.stage.reflect(this.r, this.scene, this.cam);

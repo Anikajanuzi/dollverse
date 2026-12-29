@@ -3,6 +3,7 @@ const P: Record<string, React.ReactNode> = {
   wardrobe: <><path className="a" d="M12 14c0-3 1-4 3-5M4 30c-2-2 0-4 3-6l9-7 9 7c3 2 5 4 3 6z" /><path className="l" d="M16 17v-3c0-2 4-2 4-5a4 4 0 0 0-8 0" /></>,
   creator: <><circle className="a" cx="16" cy="17" r="10" /><path className="b" d="M5 18C3 6 10 3 16 3s14 3 11 15c-1-5-4-7-6-8-4 3-10 3-13 3-2 1-3 3-3 5z" /><circle className="d" cx="12" cy="18" r="1.6" /><circle className="d" cx="20" cy="18" r="1.6" /><path className="l" d="M13 23c2 1.6 4 1.6 6 0" /></>,
   poses: <><circle className="a" cx="16" cy="6" r="4" /><path className="b" d="M16 11c-4 0-4 6-5 9h10c-1-3-1-9-5-9z" /><path className="a" d="M11 20h10l4 6H7z" /><path className="l" d="M12 13 5 9M20 13l7-5M13 26v5M19 26v5" /></>,
+  rooms: <><path className="a" d="M4 29V14C4 7 9 3 16 3s12 4 12 11v15z" /><path className="b" d="M10 29V16c0-4 2-7 6-7s6 3 6 7v13z" /><circle className="a" cx="19" cy="20" r="1.4" /><path className="l" d="M2 29h28" /></>,
   outfits: <><path className="a" d="M7 4h18v26l-9-6-9 6z" /><path className="b" d="m16 8 2 4 4 .5-3 3 .8 4.2L16 17.6l-3.8 2.1.8-4.2-3-3 4-.5z" /></>,
   gallery: <><rect className="b" x="8" y="4" width="20" height="22" rx="2" transform="rotate(8 18 15)" /><rect className="a" x="4" y="6" width="20" height="23" rx="2" /><rect className="b" x="7" y="9" width="14" height="13" /></>,
   worlds: <><circle className="a" cx="16" cy="16" r="9" /><path className="l" d="M3 21c4 3 24-6 26-12" /><path className="b" d="m26 20 1 3 3 1-3 1-1 3-1-3-3-1 3-1z" /></>,
@@ -36,14 +37,3 @@ const P: Record<string, React.ReactNode> = {
   fantasy: <><path className="a" d="M15 17C10 4 2 3 3 11c0 5 6 6 12 6zM17 17C22 4 30 3 29 11c0 5-6 6-12 6z" /><path className="b" d="M15 18c-6 0-9 4-7 8s7-1 7-8zM17 18c6 0 9 4 7 8s-7-1-7-8z" /></>,
 };
 export function Icon({ name, size = 26 }: { name: string; size?: number }) { return <svg className="icon" viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">{P[name]}</svg>; }
-
-export function Motif({ kind }: { kind: "heels" | "bat" | "shell" | "planet" }) {
-  return (
-    <svg viewBox="0 0 100 100" aria-hidden="true" className="motif">
-      {kind === "heels" && <path d="M14 28c16 4 20 30 44 40 14 6 28 4 30 12v8H42C28 78 22 58 18 48l4 40h-6z" />}
-      {kind === "bat" && <path d="M50 40c-4-8-8-10-10-16 0 8-4 12-8 12C22 30 10 32 4 42c10-2 14 4 14 14 8-6 16-2 20 8 4-4 8-2 12 10 4-12 8-14 12-10 4-10 12-14 20-8 0-10 4-16 14-14-6-10-18-12-28-6-4 0-8-4-8-12-2 6-6 8-10 16z" />}
-      {kind === "shell" && <path d="M50 84 40 92h20zM50 82C30 80 10 62 10 44c6 0 10 2 12 6-2-12 2-22 10-28 6 4 8 10 8 18 0-12 4-22 10-28 6 6 10 16 10 28 0-8 2-14 8-18 8 6 12 16 10 28 2-4 6-6 12-6 0 18-20 36-40 38z" />}
-      {kind === "planet" && <><circle cx="50" cy="50" r="24" /><path fill="none" stroke="currentColor" strokeWidth="5" d="M24 58C6 70 4 80 22 76c22-4 56-26 68-42 8-12-4-14-20-6" /></>}
-    </svg>
-  );
-}

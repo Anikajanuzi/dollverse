@@ -7,6 +7,7 @@ from scipy.spatial import ConvexHull
 from geom import (BODY_N, Shell, relax_open, beads, bone_mix, carry, finish, frames, gem, grid_tris, hem_ring, hull_ring, merge, piping, ray,
                   ruffle, skin_near, skirt, smooth, sphere, tube, _clip)
 from gltfio import Mesh, join, write_glb
+from shapes import rbox  # noqa: F401
 from hair import C as HEAD_C
 from hair import direction, scalp, SCALP
 from mhbase import BI, BONE_NAMES, EYE_C, HEAD_J, J, SKIN, V, VM, district
@@ -94,23 +95,65 @@ def armhole(s, neck):
     return f
 
 
-def puff(lo, hi, vol, kind, zone=0, base=0.006, relax=10, cuff=True, extra=0.36, pressure=8.0, trim="satin", neck=None, both=False):
-    """Gathered sleeve: cut much wider than the arm, sewn in at both ends, filled with air."""
+def puff(lo, hi, vol, kind, zone=0, base=0.006, trim="satin", neck=0.10, cuff=True, under=0.45, rows=22, n=112, gathers=19):
+    """Gathered puff sleeve, lofted from the armhole seam to a band round the arm. Every row blends
+    the seam's skinning into the band's, so the sleeve stays one smooth closed balloon in any pose."""
+    from geom import normals
     out = []
-    lo = max(lo, 0.03) if neck is None else lo
     for s in (1, -1):
-        def off(x, y, z, a):
-            t = np.clip((a - lo) / (hi - lo), 0, 1)
-            return base + vol * np.sin(np.pi * t) ** 0.7
-        start = armhole(s, neck) if neck is not None else lambda x, y, z, a: np.minimum(a - lo, s * x - 0.128)
-        sh = Shell(start, lambda x, y, z, a: hi - a, side(s), offset=off, relax=relax)
-        sh.patch().true_hems(4.0)
-        sh.drape(extra, refine=2, pressure=pressure, gravity=0.6, frames=26, bend=6.0, soft=5).true_hems(6.0)
-        sh.p = relax_open(sh.p, sh.T, 2)
-        out.append(sh.mesh("puff", kind, zone))
-        if cuff:
-            lp = sorted(sh.loops(), key=lambda l: -l["arm"].mean())
-            out += [piping("cuff", l, 0.0032, trim, 2) for l in (lp if both else lp[:1])]
+        side_ = "L" if s > 0 else "R"
+        c0, c1 = J("upperArm" + side_), J("foreArm" + side_)
+        ax = (c1 - c0) / np.linalg.norm(c1 - c0)
+        up = np.array([0, 1.0, 0]) - ax * ax[1]; up /= np.linalg.norm(up)
+        fw = np.cross(ax, up) * s
+        sh = Shell(armhole(s, neck), lambda x, y, z, a: hi - a, side(s), offset=base, relax=10)
+        lp = sorted((l for l in sh.loops() if len(l["p"]) > 20), key=lambda l: l["arm"].mean())
+        ang = np.linspace(-np.pi, np.pi, n, endpoint=False)
+
+        def ring(l):
+            q = l["p"] - c0
+            c = l["p"].mean(0) - c0
+            h = np.arctan2((q - c) @ fw, (q - c) @ up)
+            o = np.argsort(h)
+            def at(v):
+                v = v.reshape(len(h), -1)[o]
+                r = np.stack([np.interp(ang, h[o], v[:, k], period=2 * np.pi) for k in range(v.shape[1])], 1)
+                for _ in range(4):
+                    r = (np.roll(r, 1, 0) + 2 * r + np.roll(r, -1, 0)) / 4
+                return r
+            return at(l["p"]), at(l["w"]), {k: at(v) for k, v in l["m"].items()}
+        (p0, w0, m0), (p1, w1, m1) = ring(lp[0]), ring(lp[-1])
+        t = np.linspace(0, 1, rows)[None, :, None]
+        e = t * t * (3 - 2 * t)
+        mix = lambda a, b, k: a[:, None] * (1 - k) + b[:, None] * k
+        P = mix(p0, p1, t)
+        rad = np.cos(ang)[:, None] * up + np.sin(ang)[:, None] * fw
+        lift = under + (1 - under) * (0.5 + 0.5 * np.cos(ang)) ** 0.7
+        T_ = t[0, :, 0]
+        prof = np.sin(np.pi * T_ ** 0.86) ** 0.62
+        # little pleats pressed in at both seams, melting away over the fullest part
+        wob = np.sin(ang * gathers + 0.9 * np.sin(ang * 3 + s)) * 0.6 + np.sin(ang * (gathers // 2) + 1.3) * 0.4
+        pl = wob[:, None] * (0.0042 * np.sin(np.pi * T_) ** 0.5 * (1 - 0.72 * np.sin(np.pi * T_)))[None]
+        P = P + rad[:, None] * (vol * lift[:, None] * prof[None] + pl)[..., None]
+        W = mix(w0, w1, e); W /= W.sum(-1, keepdims=True)
+        M = {k: mix(m0[k], m1[k], e).reshape(n * rows, 3) for k in m0}
+        idx = np.arange(n * rows).reshape(n, rows)
+        a, b = idx[:, :-1], np.roll(idx, -1, 0)[:, :-1]
+        c, d = np.roll(idx, -1, 0)[:, 1:], idx[:, 1:]
+        T = np.concatenate([np.stack([a, b, c], -1).reshape(-1, 3), np.stack([a, c, d], -1).reshape(-1, 3)])
+        p = P.reshape(-1, 3)
+        nn = normals(p, T)
+        if (nn * np.repeat(rad, rows, 0)).sum() < 0:
+            T = T[:, ::-1]; nn = -nn
+        arm = np.repeat(np.linspace(lp[0]["arm"].mean(), hi, rows)[None], n, 0).ravel()
+        uv = np.stack([np.repeat(ang * 0.075, rows), arm * 0.28], 1)
+        out.append(finish("puff", p, T, kind, zone, w=W.reshape(n * rows, -1), uv=uv, morphs=M, arm=arm, n=nn))
+        for k, r in ((0, 0.0022), (rows - 1, 0.0036)):
+            if k and not cuff:
+                continue
+            q = idx[:, k]
+            loop = {"p": p[q], "n": nn[q], "w": W.reshape(n * rows, -1)[q], "m": {x: v[q] for x, v in M.items()}, "sway": np.zeros(n), "arm": arm[q]}
+            out.append(piping("cuff", loop, r, trim if k else kind, 2 if k else zone))
     return out
 
 
@@ -160,14 +203,16 @@ def ring_points(y_of, n=72, off=0.004, zc=0.0, torso_only=True):
 # ================================================================ ENCHANTED KINGDOM
 @garment("moonrise-ballgown")
 def _():
-    b = Shell(above(1.085, 0.045), sweetheart(1.305), no_arms(0.02), offset=0.0055, relax=14).drape(-0.03, gravity=0.2, frames=14, bend=2.0)
+    def neckline(x, y, z, a):  # a sweetheart front that climbs to the shoulder, so there is cloth for the sleeves to be sewn to
+        return np.maximum(sweetheart(1.305, back=-0.03)(x, y, z, a), np.minimum(np.abs(x) - 0.092, 1.47 - y))
+    b = Shell(above(1.085, 0.045), neckline, lambda *q: 0.022 - armhole(1, 0.106)(*q), lambda *q: 0.022 - armhole(-1, 0.106)(*q), offset=0.0060, relax=12, bridge=60).drape(-0.03, gravity=0.2, frames=14, bend=2.0)
     sk = skirt("skirt", "satin", 1.10, 0.03, 0.40, folds=11, fold=0.034, power=0.8, legs=0.35, rows=34, zone=0, clear=0.009, drape={"bend": 0.8})
     over = skirt("overskirt", "tulle", 1.105, 0.22, 0.375, folds=15, fold=0.03, power=0.74, legs=0.35, rows=24, zone=1, clear=0.020, seed=4, drape={"over": sk, "bend": 0.3, "extra": 0.05},
                  lift=lambda a, t: 0.16 * t * np.cos(a) ** 8 * (np.cos(a) > 0))
-    top = [l for l in b.loops() if l["p"][:, 1].mean() > 1.2][0]
+    top = min([l for l in b.loops() if l["p"][:, 1].mean() > 1.27], key=lambda l: np.abs(l["p"][:, 0]).mean())
     ms = [b.mesh("bodice", "brocade", 1), sk, over, piping("neck", top, 0.003, "gold", 2), beads("pearls", top, 0.0036, 0.013, "pearl", 2, out=0.004),
           piping("hem", hem_ring(sk), 0.006, "gold", 2), piping("overhem", hem_ring(over), 0.004, "gold", 2)]
-    ms += puff(-0.2, 0.46, 0.052, "satin", 0, trim="gold", extra=0.16, pressure=14, neck=0.128, base=0.0085, both=True)
+    ms += puff(-0.22, 0.50, 0.056, "satin", 0, trim="gold", neck=0.106, base=0.0095)
     P, T = [], []
     for i, y in enumerate((1.262, 1.225, 1.19, 1.155, 1.12)):
         t = ray(np.array([0, y, 0]), np.array([0, 0, 1.0]))
@@ -212,7 +257,7 @@ def _():
     neck = min([l for l in lp if l["arm"].mean() < 0 and l["p"][:, 1].mean() > 1.25] or lp, key=lambda l: np.abs(l["p"][:, 0]).mean())
     ms += [braid("neck", neck, 0.0038), ruffle("chemise", neck, 0.009, down=(0, 1, 0), kind="lace", zone=1, flare=-0.25, amp=0.0012, freq=1.2)]
     ms += [braid("belt", hem_ring(sk, 0), 0.0052), piping("hem", hem_ring(sk), 0.006, "gold", 2)]
-    ms += puff(-0.22, 0.78, 0.060, "satin", 0, trim="gold", extra=0.20, pressure=11, neck=0.094, base=0.0095)
+    ms += puff(-0.22, 0.78, 0.060, "satin", 0, trim="gold", neck=0.094, base=0.0095)
     for s in (1, -1):
         sl = Shell(lambda x, y, z, a: a - 0.70, lambda x, y, z, a: 1.93 - a, side(s), offset=0.006, relax=8).drape(0.07, gravity=0.5, frames=18, bend=1.5)
         ms.append(sl.mesh("sleeve", "velvet", 0))
@@ -751,14 +796,6 @@ def bag(point, build):
 BAG_AT = J("foreArmL") * 0.62 + J("handL") * 0.38
 
 
-def rbox(c, h, r=0.35, n=28, m=16, taper=0.0, exp=0.45):
-    a, b = np.meshgrid(np.linspace(0, 2 * np.pi, n, endpoint=False), np.linspace(-np.pi / 2, np.pi / 2, m), indexing="ij")
-    f = lambda v: np.sign(v) * np.abs(v) ** exp
-    p = np.stack([f(np.cos(b)) * f(np.cos(a)), f(np.sin(b)), f(np.cos(b)) * f(np.sin(a))], -1).reshape(-1, 3)
-    p[:, [0, 2]] *= (1 - taper * p[:, 1:2])
-    return p * np.array(h) + c, grid_tris(n, m, True)
-
-
 def handle(at, w, drop, r, kind, zone, flat=1.0):
     t = np.linspace(0, np.pi, 28)
     c = at + np.stack([0 * t, -drop + (drop + 0.03) * np.sin(t) ** 0.6, -np.cos(t) * w], 1)
@@ -1176,3 +1213,5 @@ def build(out, only=None):
 import jewels  # noqa: E402,F401  registers eyewear and piercings
 import trinkets  # noqa: E402,F401  registers accessories
 import couture  # noqa: E402,F401  registers the second season
+import glamour  # noqa: E402,F401  registers Glamour World's clothes and shoes
+import glitz  # noqa: E402,F401  registers Glamour World's accessories

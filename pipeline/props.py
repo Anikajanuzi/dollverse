@@ -10,8 +10,7 @@ import sys
 import bpy
 import numpy as np
 
-from geom import grid_tris, merge, smooth, sphere, tube
-from gltfio import normals
+from shapes import grid_tris, merge, normals, rbox, smooth, sphere, tube
 from sets import OUT, box, heart2d, inside_out, lathe, rgb, star2d
 
 THINGS = {}
@@ -251,7 +250,6 @@ def puppy():
 
 
 def boombox():
-    from garments import rbox
     T, PK, TQ, W = "boombox", "#ff5fa8", "#36d0d6", "#fff6fb"; part(T)
     put(lathe([(0, 0), (.20, 0), (.20, .03), (.05, .05), (.035, .10), (.035, .34), (.06, .37), (.21, .385), (.225, .41), (.225, .45), (.20, .475), (0, .48)], 40), W); put(ringy(.227, .43, .012), PK); put(ringy(.202, .015, .008), "#d9d6e6", "gold")
     Y = .48 + .135; P = rbox(np.array([0, Y, 0]), (.255, .130, .075), exp=.22); put(inside_out(P), PK)

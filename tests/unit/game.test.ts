@@ -4,6 +4,7 @@ import { emptySave } from "@/persistence/save";
 import type { Outfit } from "@/core/types";
 import { useGame } from "@/state/game";
 import { collection, garment, UNIVERSES, wardrobeOf } from "@/universes/registry";
+import { placeOf } from "@/universes/types";
 import { everywhereGarments } from "@/wardrobe/everywhere";
 import { defaultItem, wear } from "@/wardrobe/rules";
 import { POSES, EXPRESSIONS } from "@/engine/poses";
@@ -46,7 +47,14 @@ describe("every universe is complete", () => {
     for (const p of u.poses) expect(POSES[p], p).toBeDefined();
     const locked = new Set(u.collections.filter((c) => c.unlock).map((c) => c.id));
     for (const s of u.starters) { expect(EXPRESSIONS[s.expression]).toBeDefined(); for (const w of Object.values(s.outfit)) { const d = u.garments.find((x) => x.id === w!.id); expect(d, w!.id).toBeDefined(); expect(locked.has(d!.collection), w!.id).toBe(false); } }
-    expect(existsSync(`public/assets/sets/${u.set.file}.glb`)).toBe(true);
+    const lights = u.rooms.flatMap((r) => r.backdrops.map((b) => b.id)); expect(new Set(lights).size).toBe(lights.length);
+    expect(new Set(u.rooms.map((r) => r.id)).size).toBe(u.rooms.length);
+    for (const r of u.rooms) {
+      for (const f of [r.set.file, ...new Set(r.things.map((q) => `${q.from ?? r.set.file}-things`))]) expect(existsSync(`public/assets/sets/${f}.glb`), f).toBe(true);
+      for (const b of r.backdrops) expect(placeOf(u, b.id)).toEqual({ room: r, backdrop: b });
+      expect(existsSync(`public/assets/ui/mood-${u.id}-${r.backdrops[0].id}.webp`), r.id).toBe(true);
+    }
+    expect(placeOf(u, "a room that was taken away").room).toBe(u.rooms[0]);
   });
 });
 

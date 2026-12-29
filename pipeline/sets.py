@@ -9,7 +9,7 @@ import sys
 import bpy
 import numpy as np
 
-from geom import grid_tris, smooth, sphere, tube
+from shapes import grid_tris, rbox, smooth, sphere, tube
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "assets", "sets")
 PARTS = {"matte": [], "gold": [], "glow": [], "far": [], "glass": []}
@@ -264,7 +264,6 @@ def enchanted():
         put(tb(np.stack([np.sin(a_) * (.17 + .05 * np.sin(s * np.pi)), .40 * (1 - s), np.cos(a_) * (.17 + .05 * np.sin(s * np.pi))], 1), .02, 7), "#e8b64c", "gold", at=np.array(V_) + [.42, 0, .55])
     # chaise longue, right
     C_ = (2.45, -.14, -2.5); yc = -.62
-    from garments import rbox
     put(inside_out(rbox(np.array([0, .36, 0]), (.80, .11, .33), exp=.35)), "#c76aa8", at=C_, yaw=yc)
     s = np.linspace(0, 1, 24)
     back = np.stack([.78 - .55 * s ** 1.4 * 1.1, .50 + .50 * np.sin(np.clip(1 - s, 0, 1) * np.pi / 2) ** 1.3, 0 * s - .28], 1)
@@ -363,7 +362,6 @@ def enchanted():
 
 # ---------------------------------------------------------------- Fashion District: the after-hours boutique
 def district():
-    from garments import rbox
     W, Z, H = 9.2, -4.4, 3.9
     BL, PK, YL, PU, TQ = "#23202b", "#ff5fa8", "#ffc93c", "#8d5be0", "#27c4c9"
     # back wall with a wide loft window
@@ -526,14 +524,21 @@ def refine(p, t, c, longest=0.15):
     return p, t, c
 
 
-def main(which, samples=64):
+MOONLIT = {"toward": (-.62, .38, .69), "shade": (.42, .38, .66), "light": (1.05, .92, .80), "haze": (.36, .26, .62), "amount": .55, "below": 1.6}
+
+
+def main(which, samples=64, build=None, floor=None, world=None, far=MOONLIT):
+    """build() fills PARTS and returns (area lights, point lights). floor is the colour that bounces up from the
+    ground, world is ((r, g, b), strength) of the surrounding light, far shades the distant scenery (see MOONLIT)."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    lights, pts = {"enchanted": enchanted, "district": district}[which]()
+    for v in PARTS.values():
+        v.clear()
+    lights, pts = (build or {"enchanted": enchanted, "district": district})[which]()
     PARTS["matte"] = [refine(*q) for q in PARTS["matte"]]
     obs = {k: mesh_object(k, v) for k, v in PARTS.items() if v}
     print({k: len(o.data.polygons) for k, o in obs.items()})
     # the floor takes part in the bounce but the game draws its own
-    fl = mesh_object("floor", [(np.array([[-12, -.14, 12], [12, -.14, 12], [12, -.14, -7], [-12, -.14, -7]], float), np.array([[0, 1, 2], [0, 2, 3]]), np.tile(rgb("#e7cfe4" if which == "enchanted" else "#8a5aa8"), (4, 1)))])
+    fl = mesh_object("floor", [(np.array([[-12, -.14, 12], [12, -.14, 12], [12, -.14, -7], [-12, -.14, -7]], float), np.array([[0, 1, 2], [0, 2, 3]]), np.tile(rgb(floor or ("#e7cfe4" if which == "enchanted" else "#8a5aa8")), (4, 1)))])
     sc = bpy.context.scene
     for kind, loc, yaw, power, col, sz in lights:
         d = bpy.data.lights.new("a", "AREA"); d.energy, d.color, d.size = power, col, sz
@@ -548,7 +553,8 @@ def main(which, samples=64):
         w.use_nodes = True
     bg = next((n for n in w.node_tree.nodes if n.type == "BACKGROUND"), None)
     if bg:
-        bg.inputs[0].default_value = (.35, .28, .55, 1) if which == "enchanted" else (.28, .16, .42, 1); bg.inputs[1].default_value = .8
+        col, k = world or (((.35, .28, .55) if which == "enchanted" else (.28, .16, .42)), .8)
+        bg.inputs[0].default_value = (*col, 1); bg.inputs[1].default_value = k
     sc.render.engine = "CYCLES"; sc.cycles.samples = samples; sc.cycles.device = "CPU"; sc.cycles.max_bounces = 5
     ob = obs["matte"]
     bpy.context.view_layer.objects.active = ob
@@ -572,10 +578,10 @@ def main(which, samples=64):
             np.add.at(acc, e[:, x], lit[e[:, y]]); np.add.at(n, e[:, x], 1)
         lit = acc / n[:, None]
     k = float(np.percentile(lit.max(1), 99)); print("range", k)
-    export(which, obs, {"matte": np.clip(lit / k, 0, 1)}, k)
+    export(which, obs, {"matte": np.clip(lit / k, 0, 1)}, k, far)
 
 
-def export(which, obs, colors, scale):
+def export(which, obs, colors, scale, far=MOONLIT):
     """Lean GLB: float positions, byte normals, 16-bit linear colours."""
     import json
     import struct
@@ -598,12 +604,12 @@ def export(which, obs, colors, scale):
         yup = lambda q: np.stack([q[:, 0], q[:, 2], -q[:, 1]], 1)
         p, n, c = yup(p.reshape(-1, 3)), yup(n.reshape(-1, 3)), c.reshape(-1, 4)[:, :3]
         c = colors.get(name, c)
-        if name == "far":  # moonlit from the left, sinking into violet haze
+        if name == "far":  # lit from one side, sinking into haze
             y = p[:, 1:2]
-            lit = np.clip(n @ np.array([-.62, .38, .69]), 0, 1)[:, None]
-            c = c * (np.array([.42, .38, .66]) + lit * np.array([1.05, .92, .80]))
-            fog = np.clip((1.6 - y) / 5.0, 0, 1) * .55 * np.clip((-p[:, 2:3] - 9) / 9, 0, 1)
-            c = c * (1 - fog) + np.array([.36, .26, .62]) * fog
+            lit = np.clip(n @ np.array(far["toward"]), 0, 1)[:, None]
+            c = c * (np.array(far["shade"]) + lit * np.array(far["light"]))
+            fog = np.clip((far["below"] - y) / 5.0, 0, 1) * far["amount"] * np.clip((-p[:, 2:3] - 9) / 9, 0, 1)
+            c = c * (1 - fog) + np.array(far["haze"]) * fog
         n8 = np.c_[np.round(n * 127), np.zeros(nv)].astype(np.int8)
         c16 = np.c_[np.round(np.clip(c, 0, 1) * 65535), np.full(nv, 65535)].astype(np.uint16)
         at = {"POSITION": add(p.astype("<f4"), 5126, "VEC3", 34962, mm=True), "NORMAL": add(n8, 5120, "VEC4", 34962, True), "COLOR_0": add(c16, 5123, "VEC4", 34962, True)}
