@@ -593,8 +593,7 @@ def third_season(save):
 def fourth_season(save):
     """Monster Academy: hair with opinions."""
     from geom import sphere
-    from shapes import merge
-    s = Style(); s.add(cap(0.004)); H_, E_ = [], []  # every lock is a small sleepy snake
+    s = Style(); s.add(cap(0.004))  # every lock is a small sleepy snake
     for sd in (1, -1):
         for cnt, kw in ((7, dict(length=0.50, layer=0, seed=201, az=(100, 181), q0=0.10, spread=0.5, lift=0.024, lvar=0.24, clump=0.0)), (5, dict(length=0.34, layer=1, seed=204, az=(96, 181), q0=0.05, spread=0.4, lift=0.034, lvar=0.24, clump=0.0)),
                         (3, dict(length=0.30, layer=0, seed=208, q0=0.10, q1=0.44, az=(70, 112), leave=(-0.02, -0.14), back=False, forward=0.034, fan=(0.080, 0.165), lift=0.022, lvar=0.24, clump=0.0))):
@@ -604,8 +603,8 @@ def fourth_season(save):
                 q[:, 0] += 0.016 * np.sin(k * 15 + i * 1.7) * g; q[:, 2] += 0.010 * np.cos(k * 15 + i * 1.7) * g * (1 if kw["back"] is False else -1) if "back" in kw else -0.012 * (1 + np.cos(k * 15 + i * 1.7)) * g
                 r = 0.0165 * (0.75 + 0.35 * np.sin(np.pi * np.clip(k * 0.9 + 0.1, 0, 1))) * (1 - 0.30 * smooth(0.82, 1, k)); s.add(strands(tube(q, r, 9), 0.0165), np.repeat(smooth(0.35, 1.0, k), 9) * 0.55)
                 d = q[-1] - q[-5]; d /= np.linalg.norm(d); o = np.array([q[-1][0] * 0.4, 0, q[-1][2]]); o /= np.linalg.norm(o) + 1e-9; x = np.cross(d, o); x /= np.linalg.norm(x); p, t = sphere((0, 0, 0), 1, 14, 10); hd = q[-1] + d * 0.012; s.add((hd + p[:, :1] * x * 0.0225 + p[:, 1:2] * d * 0.0290 + p[:, 2:] * o * 0.0150, t, np.zeros((len(p), 2)), 0.6), 0.55)
-                for e in (1, -1): p, t = sphere((0, 0, 0), 0.0056, 8, 6); E_.append((hd + x * e * 0.0125 + d * 0.006 + o * 0.0125 + p, t))
-    p, t = merge(E_); eyes = finish_acc("eyes", p, t, "glow", 1); save(s, "snake-locks", [eyes])
+                for e in (1, -1): p, t = sphere((0, 0, 0), 0.0056, 8, 6); s.add((hd + x * e * 0.0125 + d * 0.006 + o * 0.0125 + p, t, np.zeros((len(p), 2)), -0.72), 0.55)  # dark little eyes, part of the hair so they always travel with it
+    save(s, "snake-locks")
 
     s = Style()  # a towering beehive with two long curls
     s.add(cap()); up = np.array([0, 0.90, -0.42]); gathered(s, up, off=0.018, lift=0.020, seed=61)
@@ -642,12 +641,6 @@ def fourth_season(save):
     for ln, sd_, li, en in ((0.30, 75, 0.012, -0.030), (0.22, 78, 0.026, -0.036), (0.145, 81, 0.036, -0.036)):
         loose(s, ln, seed=sd_, lvar=0.26, az=(74, 181), leave=(0.02, -0.28), end_in=en, spread=0.34, lift=li, layers=2, clump=0.0052, wave=0.009, wl=0.12, taper_out=0.3)
     fringe(s, seed=27, y_end=1.652, sweep=0.30); wisps(s, 29, 0.10); save(s, "wild-shag")
-
-
-def finish_acc(name, p, t, kind, zone):
-    """Small ornaments that ride along with a hairstyle."""
-    from geom import finish
-    return finish(name, p, t, kind, zone, w="head", torso=False)
 
 
 def loose_back(s):

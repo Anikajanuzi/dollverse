@@ -42,7 +42,7 @@ const EMBER: Mood = {
 /** The school after dark: six places, each in two lights. */
 export const BACKDROPS: Record<RoomId, Backdrop[]> = {
   hall: [backdrop("first-bell", "First bell at midnight", VIOLET), backdrop("detention-glow", "Detention glow", SLIME, { vignette: 0.4 })],
-  lab: [backdrop("bubbling-over", "Bubbling over", { ...SLIME, setTint: "#ffffff", setLevel: 1.0, particles: "bubbles", particleColor: "#a8ffc8" }), backdrop("lightning-hour", "Lightning hour", { ...VIOLET, setTint: "#c8c0ff", setLevel: 0.95 })],
+  lab: [backdrop("bubbling-over", "Bubbling over", { ...SLIME, sky: ["#0c1048", "#2a4a9a", "#70d8c8"], setTint: "#ffffff", setLevel: 1.0, particles: "bubbles", particleColor: "#a8ffc8" }), backdrop("lightning-hour", "Lightning hour", { ...VIOLET, setTint: "#c8c0ff", setLevel: 0.95 })],
   crypt: [backdrop("sweet-screams", "Sweet screams", { ...VIOLET, rim: { color: "#ffc0f0", intensity: 1.9, position: RIM } }), backdrop("pumpkin-light", "Pumpkin light", EMBER, { warmth: 0.3 })],
   yard: [backdrop("full-moon", "Full moon", { ...VIOLET, key: { color: "#eef0ff", intensity: 2.8, position: KEY }, setLevel: 1.1, shaftLevel: 0, particles: "fireflies", particleColor: "#b8ffc0" }), backdrop("pumpkin-dusk", "Pumpkin dusk", { ...EMBER, setLevel: 1.1, shaftLevel: 0 }, { warmth: 0.35 })],
   cafe: [backdrop("lunch-at-midnight", "Lunch at midnight", { ...VIOLET, shaftLevel: 0 }), backdrop("slime-special", "Slime special", { ...SLIME, shaftLevel: 0, setTint: "#c0ffe0" })],

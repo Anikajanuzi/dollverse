@@ -124,6 +124,9 @@ def _():
     return P, NO
 
 
+def big(q, p, d, k): return put([(np.asarray(g[0]) * k, g[1]) for g in q], p, d)
+
+
 def skin_line(pts, out=.0009): return [face_at(x, y)[0] + face_at(x, y)[1] * out for x, y in pts]
 
 
@@ -141,7 +144,7 @@ def _():
 
 @garment("neck-bolts")
 def _():
-    M, S = [], []; o = J("neck") * .45 + J("head") * .55
+    M, S = [], []; o = J("neck") * .60 + J("head") * .40; put = lambda q, p, d: big(q, p, d, 1.75)
     for s in (1, -1):
         d = np.array([s * 1.0, .02, .10]); d /= np.linalg.norm(d); p = o + d * ray(o, d, False, far=False); M += put([(np.asarray(q[0]), q[1]) for q in [tube(np.array([[0, 0, -.004], [0, 0, .016]]), .0052, 12)[:2], tube(np.array([[0, 0, .015], [0, 0, .0155], [0, 0, .0215], [0, 0, .022]]), np.array([.001, .0098, .0098, .001]), 6)[:2]]], p, d); S += put([tube(np.stack([np.cos(a) * .0090, np.sin(a) * .0090, 0 * a + .0010], 1), .0014, 5, closed=True)[:2] for a in [np.linspace(0, PI2, 22, endpoint=False)]] + [gem((0, 0, .0215), .0052, 8, .5)], p, d)
     return [finish("bolts", *merge(M), "silver", 0, w="neck", torso=False), finish("washers", *merge(S), "gem", 1, w="neck", torso=False)], NO
@@ -149,7 +152,7 @@ def _():
 
 @garment("third-eye")
 def _():
-    p, n = face_at(0, 1.7040); a = np.linspace(0, PI2, 40, endpoint=False); o = np.stack([.0125 * np.cos(a), .0066 * np.sin(a) * np.abs(np.sin(a)) ** .25], 1); L = [tube(np.c_[o, 0 * a + .0012], .0010, 6, closed=True)[:2]] + [tube(np.array([[x, y, .001], [x * 1.45, y * 1.9 * np.sign(y) * np.sign(y), .003]]), np.array([.0009, .0002]), 5)[:2] for x, y in [(.0105 * np.sin(q), .0062 * np.cos(q)) for q in np.linspace(-1.1, 1.1, 7)]]
+    put = lambda q, p, d: big(q, p, d, 1.65); p, n = face_at(0, 1.6980); a = np.linspace(0, PI2, 40, endpoint=False); o = np.stack([.0125 * np.cos(a), .0066 * np.sin(a) * np.abs(np.sin(a)) ** .25], 1); L = [tube(np.c_[o, 0 * a + .0012], .0010, 6, closed=True)[:2]] + [tube(np.array([[x, y, .001], [x * 1.45, y * 1.9 * np.sign(y) * np.sign(y), .003]]), np.array([.0009, .0002]), 5)[:2] for x, y in [(.0105 * np.sin(q), .0062 * np.cos(q)) for q in np.linspace(-1.1, 1.1, 7)]]
     return [through("lid", put(L, p, n), "satin", 0, p), through("white", put([sphere((0, 0, -.0006), .0060, 16, 10, (1.75, .95, .42))], p, n), "pearl", 1, p), through("iris", put([gem((0, 0, .0012), .0048, 12, .45), sphere((0, 0, .0030), .0019, 9, 7, (1, 1.3, .5))], p, n), "gem", 2, p)], NO
 
 

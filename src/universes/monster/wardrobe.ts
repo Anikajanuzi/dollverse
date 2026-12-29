@@ -1,7 +1,7 @@
 import type { Collection, GarmentDef } from "@/wardrobe/types";
 
 export const collections: Collection[] = [
-  { id: "after-dark", name: "After Dark", story: "Horns, ears, tails and one small pair of fangs. Mix as many as you like." },
+  { id: "creature-features", name: "Creature Features", story: "Horns, ears, tails and one small pair of fangs. Mix as many as you like." },
   { id: "fang-club", name: "Fang Club", story: "Tartan, tulle and a very firm no to garlic." },
   { id: "patchwork-lab", name: "Patchwork Lab", story: "Sewn together at midnight. Slightly electric." },
   { id: "howl-club", name: "Howl Club", story: "Meets on the hill, once a month, very loudly." },
@@ -17,19 +17,19 @@ const M = { patternable: false };
 
 export const garments: GarmentDef[] = [
   // After Dark
-  G("imp-horns", "Imp horns", "horns", "creature", "after-dark", "Polished every full moon.", ["Horns", "Tips", "Cuffs"], ["#5a2a8c", "#ff6fc0", "#e4e0f4"], M),
-  G("ram-horns", "Curled horns", "horns", "creature", "after-dark", "They took four hundred years to curl like that.", ["Horns", "Studs"], ["#e8dcc8", "#7dffb8"], M),
-  G("wolf-ears", "Wolf ears", "horns", "creature", "after-dark", "They hear the ice cream van three valleys away.", ["Fur", "Lining"], ["#8a5a3c", "#f0c0b0"], M),
-  G("bat-ears", "Bat ears", "horns", "creature", "after-dark", "Pierced twice, for luck.", ["Ears", "Lining", "Rings"], ["#4a2a78", "#ff8fd0", "#e4e0f4"], M),
-  G("moth-antennae", "Moth antennae", "horns", "creature", "after-dark", "They always point at the nearest lamp.", ["Feathers", "Tips"], ["#d8c8f4", "#a8ffd0"], M),
-  G("wolf-tail", "Wolf tail", "tail", "creature", "after-dark", "Wags when it should not.", ["Fur", "Tip"], ["#8a5a3c", "#fff0e0"], M),
-  G("heart-tail", "Heart tail", "tail", "creature", "after-dark", "Ends exactly the way it should.", ["Tail", "Heart", "Bow"], ["#5a2a8c", "#ff5fa8", "#2a1840"], M),
-  G("dragon-tail", "Dragon tail", "tail", "creature", "after-dark", "Mind the vases.", ["Scales", "Belly", "Spines"], ["#2f9d86", "#c8f8d8", "#ff7ac0"], M),
-  G("little-fangs", "Little fangs", "fangs", "creature", "after-dark", "Mostly for opening crisp packets.", ["Fangs"], ["#ffffff"], M),
-  G("cheek-stitches", "Stitches", "marks", "creature", "after-dark", "Her own handiwork, and very neat.", ["Thread"], ["#3a1a5c"], M),
-  G("neck-bolts", "Neck bolts", "marks", "creature", "after-dark", "Tighten once a year.", ["Bolts", "Washers"], ["#d8d4e8", "#7dffb8"], M),
-  G("third-eye", "Third eye", "marks", "creature", "after-dark", "It can see right through a bad excuse.", ["Lid", "White", "Iris"], ["#3a1a5c", "#ffffff", "#3fd08a"], M),
-  G("dragon-scales", "Dragon scales", "marks", "creature", "after-dark", "They sparkle when she is about to win.", ["Scales"], ["#5fe0b8"], M),
+  G("imp-horns", "Imp horns", "horns", "creature", "creature-features", "Polished every full moon.", ["Horns", "Tips", "Cuffs"], ["#5a2a8c", "#ff6fc0", "#e4e0f4"], M),
+  G("ram-horns", "Curled horns", "horns", "creature", "creature-features", "They took four hundred years to curl like that.", ["Horns", "Studs"], ["#e8dcc8", "#7dffb8"], M),
+  G("wolf-ears", "Wolf ears", "horns", "creature", "creature-features", "They hear the ice cream van three valleys away.", ["Fur", "Lining"], ["#8a5a3c", "#f0c0b0"], M),
+  G("bat-ears", "Bat ears", "horns", "creature", "creature-features", "Pierced twice, for luck.", ["Ears", "Lining", "Rings"], ["#4a2a78", "#ff8fd0", "#e4e0f4"], M),
+  G("moth-antennae", "Moth antennae", "horns", "creature", "creature-features", "They always point at the nearest lamp.", ["Feathers", "Tips"], ["#d8c8f4", "#a8ffd0"], M),
+  G("wolf-tail", "Wolf tail", "tail", "creature", "creature-features", "Wags when it should not.", ["Fur", "Tip"], ["#8a5a3c", "#fff0e0"], M),
+  G("heart-tail", "Heart tail", "tail", "creature", "creature-features", "Ends exactly the way it should.", ["Tail", "Heart", "Bow"], ["#5a2a8c", "#ff5fa8", "#2a1840"], M),
+  G("dragon-tail", "Dragon tail", "tail", "creature", "creature-features", "Mind the vases.", ["Scales", "Belly", "Spines"], ["#2f9d86", "#c8f8d8", "#ff7ac0"], M),
+  G("little-fangs", "Little fangs", "fangs", "creature", "creature-features", "Mostly for opening crisp packets.", ["Fangs"], ["#ffffff"], M),
+  G("cheek-stitches", "Stitches", "marks", "creature", "creature-features", "Her own handiwork, and very neat.", ["Thread"], ["#3a1a5c"], M),
+  G("neck-bolts", "Neck bolts", "marks", "creature", "creature-features", "Tighten once a year.", ["Bolts", "Washers"], ["#d8d4e8", "#7dffb8"], M),
+  G("third-eye", "Third eye", "marks", "creature", "creature-features", "It can see right through a bad excuse.", ["Lid", "White", "Iris"], ["#3a1a5c", "#ffffff", "#3fd08a"], M),
+  G("dragon-scales", "Dragon scales", "marks", "creature", "creature-features", "They sparkle when she is about to win.", ["Scales"], ["#5fe0b8"], M),
   // Fang Club
   G("vampire-prep-dress", "Midnight prep dress", "dress", "dresses", "fang-club", "Pleats, laces and a skyful of small bats.", ["Tartan", "Net and velvet", "Laces and bats"], ["#b01848", "#2a1430", "#f0e8ff"], { pattern: "plaid" }),
   G("bat-collar-blouse", "Bat collar blouse", "top", "tops", "fang-club", "The collar has a wingspan.", ["Satin", "Collar", "Bow and buttons"], ["#fff4fa", "#3a1a4c", "#d01850"]),
@@ -52,7 +52,7 @@ export const garments: GarmentDef[] = [
   G("bolt-boots", "Bolted boots", "shoes", "shoes", "patchwork-lab", "Held together with real hardware.", ["Leather", "Sole and cuff", "Laces and bolts"], ["#4a3a8c", "#241a40", "#c8f8d8"], M),
   G("odd-stockings", "Striped stockings", "legs", "accessories", "patchwork-lab", "Knitted by three different aunts.", ["Knit", "Stripes"], ["#3a2a5c", "#5fe0a0"]),
   G("mad-goggles", "Inventor's goggles", "head", "accessories", "patchwork-lab", "Pull down before anything goes bang.", ["Frames", "Strap", "Lenses"], ["#d8d4e8", "#4a2a6c", "#8fffc8"], M),
-  G("bolt-earrings", "Lightning earrings", "ears", "jewelry", "patchwork-lab", "Rubber soles recommended.", ["Bolts", "Studs"], ["#ffe060", "#8a5ae0"], M),
+  G("bolt-earrings", "Storm bolt earrings", "ears", "jewelry", "patchwork-lab", "Rubber soles recommended.", ["Bolts", "Studs"], ["#ffe060", "#8a5ae0"], M),
   G("voltage-belt", "Voltage belt", "waist", "accessories", "patchwork-lab", "Currently at eleven.", ["Leather", "Metal", "Lights"], ["#3a2a5c", "#d8d4e8", "#8fffb0"], { ...M, needs: "Shows over tops, trousers and narrow skirts." }),
   G("specimen-jar-bag", "Jar of Gerald", "bag", "bags", "patchwork-lab", "Gerald enjoys outings.", ["Glass", "Gerald", "Eye and lid"], ["#c8f8e8", "#ff7ac0", "#ffffff"], M),
   G("bubbling-flask", "Bubbling flask", "held", "accessories", "patchwork-lab", "Smells of pear drops. Probably fine.", ["Glass", "Brew", "Bubbles"], ["#ffffff", "#7dffa8", "#d8ffe8"], M),

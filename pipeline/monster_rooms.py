@@ -149,7 +149,7 @@ def castle(at, s, col="#4a3384", win="#ffe08a", cls="far", seed=0, roof="#2e1f60
 
 
 def crest(at, s, yaw=0.0):
-    q = local(at, yaw); o = np.array([[-.42, .5], [-.2, .43], [0, .52], [.2, .43], [.42, .5], [.44, .05], [.26, -.36], [0, -.58], [-.26, -.36], [-.44, .05]]) * s; q(cut(o * 1.10, .05 * s), SIL, "gold"); q(cut(o, .09 * s), PLUM); q(cut(o * [.48, .86] + [-.21 * s, 0], .10 * s) if False else cut(moon2d(.24 * s), .06 * s), "#fff0b0", "glow", off=(.03 * s, .08 * s, .05 * s)); q(cut(bat2d(.30 * s), .05 * s), PINK, off=(0, -.20 * s, .06 * s))
+    q = local(at, yaw); o = np.array([[-.42, .5], [-.2, .43], [0, .52], [.2, .43], [.42, .5], [.44, .05], [.26, -.36], [0, -.58], [-.26, -.36], [-.44, .05]]) * s; q(cut(o * 1.10, .05 * s), SIL, "gold"); q(cut(o, .09 * s), PLUM); q(cut(moon2d(.24 * s), .06 * s), "#fff0b0", "glow", off=(.03 * s, .08 * s, .05 * s)); q(cut(bat2d(.30 * s), .05 * s), PINK, off=(0, -.20 * s, .06 * s))
 
 
 def banner(at, w, h, col, mark=None, yaw=0.0):
@@ -231,7 +231,7 @@ def lab():
     q = local((0, cy, Z + .16)); c = np.c_[np.cos(a[:-1]) * R, np.sin(a[:-1]) * R, 0 * a[:-1]]; q(tb(c, .11, 10, True), "#b8a0e8"); q(tb(c * .90, .03, 6, True), SIL, "gold"); [q(sphere((np.cos(k * np.pi / 6) * R, np.sin(k * np.pi / 6) * R, .10), .045, 9, 7), SIL, "gold") for k in range(12)]
     for k in range(4): t = k * np.pi / 4 + .39; q(tb([[-np.cos(t) * R, -np.sin(t) * R, 0], [np.cos(t) * R, np.sin(t) * R, 0]], .026, 6), "#b8a0e8")
     q(tb(c * .42, .032, 7, True), "#b8a0e8"); q(cut(moon2d(.40), .05), "#fff0b0", "glow")
-    castle((1.6, -3.0, -15), .62, "#4a4a9c", seed=3)
+    castle((.5, -1.2, -12), .62, "#4a4a9c", seed=3)
     for k in range(16): add(sphere((rng.uniform(-9, 9), rng.uniform(4.2, 7), rng.uniform(-17, -13)), rng.uniform(1.0, 2.0), 12, 8, (1.7, .6, 1)), ("#4a5aa8", "#5c6cc0", "#6a58b0")[k % 3], "far"); add(sphere((rng.uniform(-9, 9), rng.uniform(-2.6, -1), rng.uniform(-13, -8)), rng.uniform(.8, 1.6), 11, 8, (1.6, .8, 1)), ("#2c6a78", "#35787c", "#284f70")[k % 3], "far")
     for x, y0 in ((-2.6, 6), (-.9, 6.6)): add(tb([[x, y0, -12.5], [x + .35, y0 - 1.3, -12.5], [x - .1, y0 - 1.5, -12.5], [x + .30, y0 - 3.4, -12.5]], np.array([.05, .04, .04, .008]), 5), "#e8e0ff", "glow")
     # shelves crammed with brews, books and jars
@@ -366,7 +366,7 @@ def cafe():
     add(box(10.4, .08, .10, (0, G + 1.20, Z + .18), .01), MINT); add(box(10.4, .05, .08, (0, G + 1.27, Z + .18), .01), SIL, "gold")
     for s in (1, -1): add(box(.3, H, 6, (s * 5.1, G + H / 2, -2.0)), WALL)
     # the sign
-    sign("SCREAM", .60, "#ff8ad0", (0, 3.88, Z + .32), back="#3a1a6c", font="chewy"); sign("& SUGAR", .42, MINT, (.12, 3.38, Z + .32), back="#1c4a4c", font="chewy"); o = bat2d(1.95) * [1, .92]; neon(np.c_[o, 0 * o[:, 0]], "#b48aff", (0, 3.60, Z + .24), .026); neon(np.c_[moon2d(.34), np.zeros(len(moon2d(.34)))], "#ffe08a", (-2.35, 4.15, Z + .24), .020); neon(np.c_[ghost2d(.27), np.zeros(54)], "#c8f8ff", (2.35, 4.05, Z + .24), .018); [add(sphere((2.35 + s * .09, 4.08, Z + .25), .035, 9, 7), "#c8f8ff", "glow") for s in (1, -1)]
+    sign("SCREAM", .54, "#ff8ad0", (0, 3.20, Z + .32), back="#3a1a6c", font="chewy"); sign("& SUGAR", .36, MINT, (.10, 2.76, Z + .32), back="#1c4a4c", font="chewy"); o = bat2d(1.80) * [1, .92]; neon(np.c_[o, 0 * o[:, 0]], "#b48aff", (0, 2.98, Z + .24), .026); neon(np.c_[moon2d(.34), np.zeros(len(moon2d(.34)))], "#ffe08a", (-2.15, 3.45, Z + .24), .020); neon(np.c_[ghost2d(.27), np.zeros(54)], "#c8f8ff", (2.15, 3.38, Z + .24), .018); [add(sphere((2.35 + s * .09, 4.08, Z + .25), .035, 9, 7), "#c8f8ff", "glow") for s in (1, -1)]
     # counter shaped like a long coffin
     q = local((0, G, -3.75)); q(box(3.9, .95, .62, (0, .48, 0), .02), "#8a4ad0"); q(box(4.1, .10, .78, (0, 1.0, 0), .03), "#ffc0e6"); q(tb([[-2.05, 1.0, .40], [2.05, 1.0, .40]], .024, 7), SIL, "gold"); [q(cut(coffin2d(.52, .74), .05), "#5a2aa0", off=(-1.6 + .64 * k, .12, .31)) for k in range(6)]; [q(cut((heart2d(.09)[::2, :2], bat2d(.17), star2d(.11)[::2, :2])[k % 3], .03), (PINK, "#ffe08a", MINT)[k % 3], "glow", off=(-1.6 + .64 * k, .56, .345)) for k in range(6)]
     for k in range(5):  # stools
@@ -391,7 +391,7 @@ def cafe():
         q(lathe([(0, 0), (.22, 0), (.22, .03), (.05, .07), (.04, .66), (.10, .70), (0, .70)], 20), SIL, "gold", off=(0, 0, .28)); P, t = cut(coffin2d(.72, 1.1) - [0, .55], .05); q((np.stack([P[:, 1], P[:, 2] + .73, P[:, 0]], 1), t), "#fff0fa"); q((np.stack([P[:, 1], P[:, 2] + .72, P[:, 0]], 1) * [1.03, .98, 1.04], t), "#3a2260"); q.__call__(sphere((-.25, .81, .28), .055, 12, 9), "#fffdf4", off=(0, 0, 0)); doughnut(q, (.18, .80, .22), .085, MINT if s < 0 else PINK)
         b = (s * 3.55, G + .76, -2.25); add(tb([[s * 3.7, 4.9, -2.3], [s * 3.7, 3.2, -2.3]], .010, 5), SIL, "gold"); add(lathe([(.30, 2.98), (.24, 3.10), (.08, 3.22), (0, 3.24)], 24), "#8a4ad0", at=(s * 3.7, 0, -2.3)); add(tb(ring(.30, 2.98, 24) + [s * 3.7, 0, -2.3], .016, 6, True), SIL, "gold"); add(sphere((s * 3.7, 2.97, -2.3), .12, 14, 9), "#ffe6b0", "glow")
         web(local((s * 4.85, 4.7, Z + .20)), 1.1, np.pi if s > 0 else -np.pi / 2, 1.5 * np.pi if s > 0 else 0, (0, 0, 0), 6, 6, w=.009)
-    for x in (-1.15, 0, 1.15): add(tb([[x, 5, -3.2], [x, 3.05, -3.2]], .010, 5), SIL, "gold"); pumpkin((x, 2.72, -3.2), .19, 0)
+    for x in (-2.35, 2.35): add(tb([[x, 5, -3.2], [x, 3.05, -3.2]], .010, 5), SIL, "gold"); pumpkin((x, 2.72, -3.2), .19, 0)
     return [("AREA", (-2.4, 4.3, 2.8), -.6, 225, (1, .92, .98), 2.0)], [((0, 3.1, -2.6), 36, (1, .74, .92), .5), ((-3.5, 2.6, -1.9), 28, (1, .84, .72), .4), ((3.5, 2.6, -1.9), 28, (.74, 1, .88), .4)]
 
 
