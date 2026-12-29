@@ -6,14 +6,7 @@ import struct
 import numpy as np
 
 from mhbase import BI, BONE_NAMES, BONES, JOINTS
-
-
-def normals(p, t):
-    n = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
-    out = np.zeros_like(p)
-    for k in range(3):
-        np.add.at(out, t[:, k], n)
-    return out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-12)
+from shapes import normals  # noqa: F401
 
 
 class Mesh:

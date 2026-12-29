@@ -7,6 +7,7 @@ from scipy.spatial import ConvexHull
 from geom import (BODY_N, Shell, relax_open, beads, bone_mix, carry, finish, frames, gem, grid_tris, hem_ring, hull_ring, merge, piping, ray,
                   ruffle, skin_near, skirt, smooth, sphere, tube, _clip)
 from gltfio import Mesh, join, write_glb
+from shapes import rbox  # noqa: F401
 from hair import C as HEAD_C
 from hair import direction, scalp, SCALP
 from mhbase import BI, BONE_NAMES, EYE_C, HEAD_J, J, SKIN, V, VM, district
@@ -749,14 +750,6 @@ def bag(point, build):
 
 
 BAG_AT = J("foreArmL") * 0.62 + J("handL") * 0.38
-
-
-def rbox(c, h, r=0.35, n=28, m=16, taper=0.0, exp=0.45):
-    a, b = np.meshgrid(np.linspace(0, 2 * np.pi, n, endpoint=False), np.linspace(-np.pi / 2, np.pi / 2, m), indexing="ij")
-    f = lambda v: np.sign(v) * np.abs(v) ** exp
-    p = np.stack([f(np.cos(b)) * f(np.cos(a)), f(np.sin(b)), f(np.cos(b)) * f(np.sin(a))], -1).reshape(-1, 3)
-    p[:, [0, 2]] *= (1 - taper * p[:, 1:2])
-    return p * np.array(h) + c, grid_tris(n, m, True)
 
 
 def handle(at, w, drop, r, kind, zone, flat=1.0):

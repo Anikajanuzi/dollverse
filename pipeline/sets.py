@@ -9,7 +9,7 @@ import sys
 import bpy
 import numpy as np
 
-from geom import grid_tris, smooth, sphere, tube
+from shapes import grid_tris, rbox, smooth, sphere, tube
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "assets", "sets")
 PARTS = {"matte": [], "gold": [], "glow": [], "far": [], "glass": []}
@@ -264,7 +264,6 @@ def enchanted():
         put(tb(np.stack([np.sin(a_) * (.17 + .05 * np.sin(s * np.pi)), .40 * (1 - s), np.cos(a_) * (.17 + .05 * np.sin(s * np.pi))], 1), .02, 7), "#e8b64c", "gold", at=np.array(V_) + [.42, 0, .55])
     # chaise longue, right
     C_ = (2.45, -.14, -2.5); yc = -.62
-    from garments import rbox
     put(inside_out(rbox(np.array([0, .36, 0]), (.80, .11, .33), exp=.35)), "#c76aa8", at=C_, yaw=yc)
     s = np.linspace(0, 1, 24)
     back = np.stack([.78 - .55 * s ** 1.4 * 1.1, .50 + .50 * np.sin(np.clip(1 - s, 0, 1) * np.pi / 2) ** 1.3, 0 * s - .28], 1)
@@ -363,7 +362,6 @@ def enchanted():
 
 # ---------------------------------------------------------------- Fashion District: the after-hours boutique
 def district():
-    from garments import rbox
     W, Z, H = 9.2, -4.4, 3.9
     BL, PK, YL, PU, TQ = "#23202b", "#ff5fa8", "#ffc93c", "#8d5be0", "#27c4c9"
     # back wall with a wide loft window
@@ -535,7 +533,7 @@ def main(which, samples=64, build=None, floor=None, world=None, far=MOONLIT):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     for v in PARTS.values():
         v.clear()
-    lights, pts = (build or {"enchanted": enchanted, "district": district}[which])()
+    lights, pts = (build or {"enchanted": enchanted, "district": district})[which]()
     PARTS["matte"] = [refine(*q) for q in PARTS["matte"]]
     obs = {k: mesh_object(k, v) for k, v in PARTS.items() if v}
     print({k: len(o.data.polygons) for k, o in obs.items()})
