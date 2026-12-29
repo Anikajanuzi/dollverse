@@ -27,7 +27,7 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
         varying vec3 vRestN; uniform sampler2D tA, tB, tC, tD, tE, tF; uniform vec4 uPaintSel2; uniform vec3 uShadow2, uMore; uniform vec3 uRect, uLips, uShadow, uBlush, uBrow, uPaint, uSlip, uWarm, uPaintSel; uniform vec4 uAmt, uAmt2; uniform vec2 uMouth; uniform float uGloss, uLiner, uCami, uMidriff; float slipM; float lipM; float wetM; float shim;`)
       .replace("#include <color_fragment>", /* glsl */ `
         if (hidden()) discard;
-        wetM = smoothstep(-.27, -.45, vCov.y) * smoothstep(.045, .035, length(vRest.xy - uMouth)); slipM = 0.; lipM = 0.; shim = 0.;
+        wetM = smoothstep(-.27, -.45, vCov.y) * smoothstep(.045, .035, length(vRest.xy - uMouth)) * step(.02, vRest.z); slipM = 0.; lipM = 0.; shim = 0.;
         vec3 sk = diffuseColor.rgb;
         sk = mix(sk, sk * uWarm * 1.6 + sk * .25, .10);
         vec2 fuv = vec2(vRest.x / uRect.x + .5, (vRest.y - uRect.y) / uRect.z);
@@ -45,7 +45,7 @@ export function makeSkin(masks: FaceMasks, shared: SharedUniforms) {
           float pt = clamp(dot(vec3(C3.g, C3.b, D.r), uPaintSel) + dot(vec4(E, D.b), uPaintSel2), 0., 1.); sk = mix(sk, uPaint, pt * face); shim += pt * .9;
           { float gl = F.g * uMore.y * face; sk = mix(sk, sk * 1.18 + vec3(.10, .085, .07), gl * .75); shim += gl * .30; }
         }
-        { float inside = smoothstep(-.28, -.55, vCov.y) * step(length(vRest.xy - uMouth), .045); sk = mix(sk, vec3(.10, .015, .025), inside); lipM *= 1. - inside; }
+        { float inside = smoothstep(-.28, -.55, vCov.y) * step(length(vRest.xy - uMouth), .045) * step(.02, vRest.z); sk = mix(sk, vec3(.10, .015, .025), inside); lipM *= 1. - inside; }
         { // built-in slip
           float ax = abs(vRest.x), k = smoothstep(-.03,.05,vRest.z);
           float top = 1.292 + .022 * exp(-pow((ax - .068) / .042, 2.)) * k - .03 * (1. - k);

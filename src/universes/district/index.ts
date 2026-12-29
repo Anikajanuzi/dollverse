@@ -15,6 +15,7 @@ export const district: Universe = {
   theme: {
     "--ink": "#3a1260", "--ink-soft": "#74479c", "--paper": "#fdf0ff", "--paper-2": "#dff3ff", "--frame": "#b9a8e8", "--frame-lo": "#5a3fa8", "--frame-hi": "#ffffff",
     "--gloss-a": "#7fe0ff", "--gloss-b": "#6a4be0", "--gloss-ink": "#ffffff", "--accent": "#e8359a", "--night": "#1a0f48", "--night-2": "#8a2fa0",
+    "--pattern": "radial-gradient(var(--paper-2) 18%, transparent 20%) 0 0 / 14px 14px",
     "--display": "'Bungee', sans-serif", "--radius": "12px",
   },
   rooms: [{ id: "loft", name: "Style loft", set: { file: SET, floor: FLOOR }, things: THINGS, backdrops: Object.entries(MOODS).map(([id, m]) => ({ id, ...m })) }],

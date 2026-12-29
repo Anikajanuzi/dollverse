@@ -30,7 +30,8 @@ export interface Universe {
   intro: string;
   /** Morph targets that give this world its own doll style, e.g. { district: 1 }. */
   artStyle: Record<string, number>;
-  /** CSS custom properties applied to the interface, and the lettering of its titles. */
+  /** CSS custom properties applied to the interface, and the lettering of its titles. `--pattern` is the
+   *  world's own menu wallpaper: one or more CSS background layers (dots, stripes, scales, a tiny SVG…). */
   theme: Record<`--${string}`, string>;
   /** The first room is where a new player starts. */
   rooms: Room[];
