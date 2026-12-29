@@ -1,4 +1,5 @@
 "use client";
+import { Things } from "@/engine/things";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -9,7 +10,7 @@ import { Post } from "@/engine/post";
 import { Stage } from "@/engine/stage";
 import { universe } from "@/universes/registry";
 
-export interface Shot { look?: LookPatch; outfit?: Outfit; pose?: string; expression?: string; style?: Record<string, number>; yaw?: number; at?: [number, number, number]; dist?: number; fov?: number; w: number; h: number; hideDoll?: boolean; bg?: string | null; settle?: number; look2?: [number, number]; set?: string; mood?: string; cam?: [number, number, number] }
+export interface Shot { touch?: string[]; after?: number; look?: LookPatch; outfit?: Outfit; pose?: string; expression?: string; style?: Record<string, number>; yaw?: number; at?: [number, number, number]; dist?: number; fov?: number; w: number; h: number; hideDoll?: boolean; bg?: string | null; settle?: number; look2?: [number, number]; set?: string; mood?: string; cam?: [number, number, number] }
 
 export default function Lab() {
   const host = useRef<HTMLDivElement>(null);
@@ -30,7 +31,7 @@ export default function Lab() {
       const cam = new THREE.PerspectiveCamera(26, 1, 0.05, 50);
       const doll = await Doll.create(); if (dead) return;
       scene.add(doll.root);
-      let stage: Stage | null = null, stageOf = ""; const post = new Post(); let clock = 12;
+      let stage: Stage | null = null, stageOf = ""; const post = new Post(); let clock = 12; let things: Things | null = null, thingsOf = "";
       const api = {
         async shot(s: Shot) {
           r.setSize(s.w, s.h, false); r.domElement.style.width = s.w + "px"; r.domElement.style.height = s.h + "px";
@@ -48,7 +49,9 @@ export default function Lab() {
             const un = universe(s.set);
             if (!stage || stageOf !== un.id) { stage?.root.removeFromParent(); stage = new Stage(un.set.file, un.set.floor); un.set.dress?.(stage); scene.add(stage.root); stageOf = un.id; }
             const m = un.backdrops.find((q) => q.id === s.mood) ?? un.backdrops[0]; stage.setMood(m.mood); await stage.loaded; await Promise.resolve(); stage.root.visible = true; for (const l of [key, rim, rim2, fill]) l.visible = false;
-            stage.applyEnvironment(r, scene); stage.update(clock, s.h); post.set(m.grade); post.setSize(s.w, s.h, 1); scene.background = null;
+            stage.applyEnvironment(r, scene);
+            if (thingsOf !== un.id) { things?.dispose(); things = new Things(un.set.file, un.things, false); scene.add(things.root); thingsOf = un.id; }
+            await things!.loaded; things!.setNarrow(s.w / s.h < 0.8); things!.setPixels(s.h); things!.update(3, 0.02); for (const id of s.touch ?? []) things!.touch(id); for (let q = 0; q < (s.after ?? 0.8) * 50; q++) things!.update(3 + q / 50, 0.02); stage.update(clock, s.h); post.set(m.grade); post.setSize(s.w, s.h, 1); scene.background = null;
             r.shadowMap.needsUpdate = true; stage.reflect(r, scene, cam); post.render(r, scene, cam, clock); clock += 1;
           } else { if (stage) stage.root.visible = false; for (const l of [key, rim, rim2, fill]) l.visible = true; r.render(scene, cam); }
           return r.domElement.toDataURL("image/webp", 0.9);

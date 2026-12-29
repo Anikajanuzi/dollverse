@@ -114,6 +114,7 @@ export function Poses({ world, director, onPhoto }: { world: Universe; director:
       <div className="acts"><Gloss icon="twirl" onClick={() => perform("twirl")}>Twirl</Gloss><Gloss icon="walk" onClick={() => perform("walk")}>Runway</Gloss><Gloss icon="magic" onClick={() => perform("transform")}>Transform</Gloss><Gloss icon="camera" tone="alt" onClick={onPhoto}>Photo</Gloss></div>
       <h3>Pose</h3><div className="fabrics">{world.poses.map((p) => <button type="button" key={p} aria-pressed={doll.pose === p} onClick={() => { sound.play("tap"); setPose(p); }}>{POSES[p].name}</button>)}</div>
       <h3>Expression</h3><div className="fabrics">{Object.entries(EXPRESSIONS).map(([id, e]) => <button type="button" key={id} aria-pressed={doll.expression === id} onClick={() => { sound.play("tap"); setExpression(id); }}>{e.name}</button>)}</div>
+      <h3>In this room</h3><div className="fabrics">{world.things.filter((q) => q.name).map((q) => <button type="button" key={q.id} onClick={() => { const d = director.current; if (d) { d.zoom = 0; d.touch(q.id); } }}>{q.name}</button>)}</div>
       <h3>Backdrop</h3><ul className="views">{world.backdrops.map((b) => <li key={b.id}><button type="button" aria-pressed={backdrop === b.id} onClick={() => { sound.play("whoosh"); setBackdrop(b.id); }}><img src={art(`mood-${world.id}-${b.id}`)} alt="" /><span>{b.name}</span></button></li>)}</ul>
     </div>
   );

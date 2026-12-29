@@ -54,3 +54,19 @@ test("creator, poses and turning the doll", async ({ page }, info) => {
   await page.waitForTimeout(2500); expect(Buffer.compare(before, await v.screenshot())).not.toBe(0);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("things in the room answer when touched", async ({ page }) => {
+  await guest(page); await enter(page, "enchanted"); await make(page, "Wren");
+  const v = page.locator(".world"), box = (await v.boundingBox())!;
+  // find the kitten beside the doll the way a player would: by pointing until the hand appears
+  await expect.poll(async () => {
+    for (let y = 0.62; y < 0.97; y += 0.05) for (let x = 0.52; x < 0.98; x += 0.04) {
+      const hit = await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest(".world") != null, [box.x + box.width * x, box.y + box.height * y]);
+      if (!hit) continue;
+      await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
+      if ((await v.getAttribute("data-touched"))?.startsWith("kitten")) return true;
+    }
+    return false;
+  }, { timeout: 90_000 }).toBe(true);
+  await dock(page, "Pose"); await panel(page).getByRole("button", { name: "Wind the music box" }).click(); await expect(v).toHaveAttribute("data-touched", /^musicbox/);
+});

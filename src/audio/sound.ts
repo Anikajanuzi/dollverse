@@ -64,6 +64,24 @@ class Sound {
     const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.grain; f.type = "bandpass"; f.Q.value = 0.9; f.frequency.setValueAtTime(freq, at); f.frequency.exponentialRampToValueAtTime(to, at + dur);
     g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0004, at + dur); s.connect(f).connect(g).connect(out); s.start(at, Math.random() * 0.5, dur + 0.02);
   }
+  /** Plays a run of notes, in semitones from A4, like a chime. */
+  chime(ns: number[], gap: number, vol: number) { if (!this.ctx || this.ctx.state !== "running") return; const t = this.ctx.currentTime; ns.forEach((n, i) => { this.note(hz(n), t + i * gap, 1.3, vol, "sine", this.fx!); this.note(hz(n + 12), t + i * gap, 0.5, vol * 0.3, "triangle", this.fx!); }); }
+  /** Two small animals, synthesised. */
+  voice(k: "meow" | "woof") {
+    if (!this.ctx || this.ctx.state !== "running") return; const c = this.ctx, t = c.currentTime;
+    const cry = (at: number, dur: number, path: [number, number, number], vol: number) => {
+      const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = "sawtooth"; f.type = "bandpass"; f.Q.value = 2.2;
+      o.frequency.setValueAtTime(path[0], at); o.frequency.linearRampToValueAtTime(path[1], at + dur * 0.35); o.frequency.linearRampToValueAtTime(path[2], at + dur);
+      f.frequency.setValueAtTime(path[0] * 1.6, at); f.frequency.linearRampToValueAtTime(path[1] * 2.6, at + dur * 0.4); f.frequency.linearRampToValueAtTime(path[2] * 1.5, at + dur);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + dur * 0.18); g.gain.exponentialRampToValueAtTime(0.0004, at + dur); o.connect(f).connect(g).connect(this.fx!); o.start(at); o.stop(at + dur + 0.02);
+    };
+    if (k === "meow") { cry(t, 0.42, [620, 880, 560], 0.32); } else for (const d of [0, 0.2]) { cry(t + d, 0.13, [420, 520, 210], 0.5); this.noise(t + d, 0.07, 0.12, 900, this.fx!, 400); }
+  }
+  /** Four bars of a dance beat. */
+  beat() {
+    if (!this.ctx || this.ctx.state !== "running") return; const t = this.ctx.currentTime, o = this.fx!, b = 0.45;
+    for (let i = 0; i < 16; i++) { this.note(130, t + i * b, 0.18, 0.42, "sine", o, 44); if (i % 2) this.noise(t + i * b, 0.12, 0.20, 1900, o); this.noise(t + (i + 0.5) * b, 0.04, 0.10, 8000, o); this.note(hz([3, 3, 6, 8, 10, 8, 6, 3][i % 8] - 12), t + (i + 0.5) * b, 0.2, 0.10, "square", o); }
+  }
   play(k: Fx) {
     if (!this.ctx || this.ctx.state !== "running") return; const t = this.ctx.currentTime, o = this.fx!;
     const run = (ns: number[], gap: number, dur: number, vol: number) => ns.forEach((n, i) => this.note(hz(n), t + i * gap, dur, vol, "sine", o));

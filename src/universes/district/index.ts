@@ -1,3 +1,4 @@
+import { THINGS } from "./things";
 import type { WornItem } from "@/core/types";
 import type { Universe } from "../types";
 import { FLOOR, MOODS, SET } from "./stage";
@@ -17,6 +18,7 @@ export const district: Universe = {
     "--display": "'Bungee', sans-serif", "--radius": "12px",
   },
   set: { file: SET, floor: FLOOR },
+  things: THINGS,
   backdrops: Object.entries(MOODS).map(([id, m]) => ({ id, ...m })),
   collections,
   garments,

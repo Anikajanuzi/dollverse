@@ -2,6 +2,7 @@ import type { Look, Outfit } from "@/core/types";
 import type { LookPatch } from "@/core/looks";
 import type { Grade } from "@/engine/post";
 import type { FloorSpec, Mood, Stage } from "@/engine/stage";
+import type { Thing } from "@/engine/things";
 import type { Collection, GarmentDef } from "@/wardrobe/types";
 
 export interface Backdrop { id: string; name: string; mood: Mood; grade: Grade }
@@ -20,6 +21,8 @@ export interface Universe {
   /** CSS custom properties applied to the interface, and the lettering of its titles. */
   theme: Record<`--${string}`, string>;
   set: { file: string; floor: FloorSpec; dress?: (s: Stage) => void };
+  /** Things in the room that answer when touched. */
+  things: Thing[];
   backdrops: Backdrop[];
   collections: Collection[];
   garments: GarmentDef[];

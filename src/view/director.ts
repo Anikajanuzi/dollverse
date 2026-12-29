@@ -4,6 +4,7 @@ import { garmentPath, hairPath, loadModel } from "@/engine/assets";
 import { Doll, MissingPieces } from "@/engine/doll";
 import { Post } from "@/engine/post";
 import { Stage } from "@/engine/stage";
+import { Things } from "@/engine/things";
 import type { Universe } from "@/universes/types";
 
 const HEAD = 1.58, BODY = 0.88;
@@ -26,6 +27,7 @@ export class Director {
   private pan = new THREE.Vector4();
   private pointer = new THREE.Vector2();
   private stage: Stage;
+  private things: Things;
   private post = new Post();
   private time = 0;
   private slow = 0;
@@ -46,7 +48,8 @@ export class Director {
     r.debug.onShaderError = (gl, program) => { const d = gl.getProgramInfoLog(program) || "unknown"; console.error("shader", d); this.onTrouble?.(d.slice(0, 160)); };
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping;
     this.stage = new Stage(world.set.file, world.set.floor, this.low); world.set.dress?.(this.stage);
-    scene.background = null; scene.add(this.stage.root);
+    this.things = new Things(world.set.file, world.things, calm); this.things.root.visible = false;
+    scene.background = null; scene.add(this.stage.root, this.things.root);
     this.arrival = calm ? 1 : 0;
   }
   private auto: boolean;
@@ -72,6 +75,8 @@ export class Director {
     this.setBackdrop(undefined); await Promise.resolve();
     await tick(this.prepare(this.stage.root)); await tick(this.prepare(doll.root)); if (this.dead) return;
     this.doll = doll; this.open = true;
+    // the room's playthings arrive after the doll, so a slow connection never waits for them
+    void this.things.loaded.then(() => this.prepare(this.things.root)).then(() => { this.things.root.visible = !this.dead; }).catch((e) => console.error("things", e));
   }
 
   setBackdrop(id: string | undefined) {
@@ -107,6 +112,14 @@ export class Director {
   fling(v: number) { if (this.doll) this.doll.animator.spin = THREE.MathUtils.clamp(v, -8, 8); }
   raise(dy: number) { this.lift = THREE.MathUtils.clamp(this.lift + dy, -1, 1); }
   zoomBy(d: number) { this.zoom = THREE.MathUtils.clamp(this.zoom + d, 0, 1); if (this.zoom === 0) this.lift = 0; }
+  /** What the pointer is over, if it answers to a touch. */
+  over(x: number, y: number) { return this.things.root.visible ? this.things.pick(x, y, this.cam, this.doll?.root.visible ? this.doll.root.position : undefined) : null; }
+  tap(x: number, y: number) { const id = this.over(x, y); return id ? this.touch(id) : false; }
+  touch(id: string) {
+    if (!this.things.root.visible || !this.things.touch(id)) return false;
+    this.doll?.animator.smileAt("happy", 2.2); const tag = this.r.domElement.closest<HTMLElement>(".world")?.dataset; if (tag) tag.touched = `${id} ${++this.touches}`; return true;
+  }
+  private touches = 0;
   look(x: number, y: number) { this.pointer.set(x, y); }
   resetView() { this.zoom = 0; this.lift = 0; const a = this.doll?.animator; if (a) { a.spin = 0; a.yaw = 0; } }
 
@@ -147,6 +160,7 @@ export class Director {
     const tag = this.r.domElement.closest<HTMLElement>(".world")?.dataset; // for tests and support
     if (tag) { const on = this.doll?.root.visible ? "shown" : "none", act = this.doll?.animator.performing ?? "none"; if (tag.doll !== on) tag.doll = on; if (tag.act !== act) tag.act = act; }
     this.gaze(); this.doll?.update(Math.min(dt, 0.1)); this.aim(w, h, dt);
+    this.things.setNarrow(w / h < 0.8); this.things.setPixels(h * this.ratio); if (this.things.root.visible) this.things.update(this.time, Math.min(dt, 0.1));
     this.stage.update(this.time, h * this.ratio); this.stage.reflect(this.r, this.scene, this.cam);
     this.post.render(this.r, this.scene, this.cam, this.time);
   }
@@ -171,5 +185,5 @@ export class Director {
     return url;
   }
 
-  dispose() { this.dead = true; this.doll?.root.removeFromParent(); this.doll?.dispose(); this.stage.root.removeFromParent(); this.stage.dispose(); this.post.dispose(); this.scene.environment = null; }
+  dispose() { this.dead = true; this.doll?.root.removeFromParent(); this.doll?.dispose(); this.stage.root.removeFromParent(); this.stage.dispose(); this.things.dispose(); this.post.dispose(); this.scene.environment = null; }
 }

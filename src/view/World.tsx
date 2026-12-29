@@ -59,14 +59,15 @@ export function World(p: Props) {
   const move = (e: PointerEvent) => {
     const g = gesture.current, last = touches.current.get(e.pointerId);
     const box = e.currentTarget.getBoundingClientRect(); d.current?.look(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2);
-    if (!last) return;
+    if (!last) { if (e.pointerType === "mouse") (e.currentTarget as HTMLElement).style.cursor = d.current?.over(...spot(e)) ? "pointer" : ""; return; }
     const dx = e.clientX - last.x, dy = e.clientY - last.y; touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (touches.current.size === 2) { const s = span(); if (g.span) d.current?.zoomBy((s - g.span) / 260); g.span = s; return; }
     if (touches.current.size > 2) return;
     const turn = dx * 0.0095; d.current?.turn(turn); d.current?.raise(dy * 0.006); g.moved += Math.abs(dx) + Math.abs(dy);
     const dt = Math.max(1, e.timeStamp - g.t) / 1000; g.v = g.v * 0.6 + (turn / dt) * 0.4; g.t = e.timeStamp;
   };
-  const up = (e: PointerEvent) => { const one = touches.current.size === 1; touches.current.delete(e.pointerId); if (one && e.timeStamp - gesture.current.t < 60) d.current?.fling(gesture.current.v); gesture.current.span = 0; };
+  const spot = (e: PointerEvent): [number, number] => { const b = e.currentTarget.getBoundingClientRect(); return [((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2]; };
+  const up = (e: PointerEvent) => { if (e.type === "pointerup" && touches.current.size === 1 && gesture.current.moved < 8) d.current?.tap(...spot(e)); const one = touches.current.size === 1; touches.current.delete(e.pointerId); if (one && e.timeStamp - gesture.current.t < 60) d.current?.fling(gesture.current.v); gesture.current.span = 0; };
   const twirl = () => { const a = d.current?.doll?.animator; if (a) { a.perform("twirl"); sound.play("whoosh"); } };
   return (
     <div className="world" role="img" tabIndex={0} aria-label="Your doll. Drag or use the left and right arrow keys to turn, plus and minus to zoom, Enter to twirl."

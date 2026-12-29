@@ -1,3 +1,4 @@
+import { THINGS } from "./things";
 import type { WornItem } from "@/core/types";
 import type { Universe } from "../types";
 import { dress, FLOOR, MOODS, SET } from "./stage";
@@ -17,6 +18,7 @@ export const enchanted: Universe = {
     "--display": "'Cinzel Decorative', serif", "--radius": "22px",
   },
   set: { file: SET, floor: FLOOR, dress },
+  things: THINGS,
   backdrops: Object.entries(MOODS).map(([id, m]) => ({ id, ...m })),
   collections,
   garments,
