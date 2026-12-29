@@ -86,7 +86,7 @@ export class Director {
     this.unpack(this.things);
   }
   /** The room's playthings arrive after the doll, so a slow connection never waits for them. */
-  private unpack(t: Things) { void t.loaded.then(() => (t === this.things ? this.prepare(t.root) : undefined)).then(() => { t.root.visible = !this.dead && t === this.things; }).catch((e) => console.error("things", e)); }
+  private unpack(t: Things) { void t.loaded.then(() => (t === this.things ? this.prepare(t.root) : undefined)).then(() => { t.root.visible = !this.dead && t === this.things; if (t.root.visible && this.wish) this.touch(this.wish); }).catch((e) => console.error("things", e)); }
 
   private light(b: Backdrop) { this.backdrop = b; this.stage.setMood(b.mood); this.stage.applyEnvironment(this.r, this.scene); this.post.set(b.grade); }
   /** The room she is standing in, and its light. */
@@ -95,7 +95,7 @@ export class Director {
   /** Changes the light, or walks to another room when the backdrop belongs to one. The old room stays until the new one is ready,
    *  so when a download fails she is still somewhere. */
   async setBackdrop(id: string | undefined) {
-    const { room, backdrop } = placeOf(this.world, id), mine = ++this.trip;
+    const { room, backdrop } = placeOf(this.world, id), mine = ++this.trip; this.wish = null;
     if (room === this.room) { this.light(backdrop); return; }
     const next = this.build(room), gone = () => this.dead || mine !== this.trip, drop = () => { next.stage.dispose(); next.things.dispose(); };
     next.things.loaded.catch(() => {}); // reported when they are unpacked
@@ -138,10 +138,11 @@ export class Director {
   over(x: number, y: number) { return this.things.root.visible ? this.things.pick(x, y, this.cam, this.doll?.root.visible ? this.doll.root.position : undefined) : null; }
   tap(x: number, y: number) { const id = this.over(x, y); return id ? this.touch(id) : false; }
   touch(id: string) {
-    if (!this.things.root.visible || !this.things.touch(id)) return false;
+    if (!this.things.root.visible || !this.things.touch(id)) { this.wish = id; return false; } // still on its way: it plays as soon as it is there
+    this.wish = null;
     this.doll?.animator.smileAt("happy", 2.2); const tag = this.r.domElement.closest<HTMLElement>(".world")?.dataset; if (tag) tag.touched = `${id} ${++this.touches}`; return true;
   }
-  private touches = 0;
+  private touches = 0; private wish: string | null = null;
   look(x: number, y: number) { this.pointer.set(x, y); }
   resetView() { this.zoom = 0; this.lift = 0; const a = this.doll?.animator; if (a) { a.spin = 0; a.yaw = 0; } }
 
