@@ -54,7 +54,7 @@ export function DressingRoom({ onLeave, onAccount, onSettings }: { onLeave: () =
       {flash && <div className="flash" aria-hidden="true" />}
       {unlocked && <div className="unlocked" role="status"><span>New collection</span><strong>{unlocked}</strong></div>}
       {busy && ready && doll && !error && <div className="busy" role="status"><i />Getting {doll.name} dressed…</div>}
-      {error && ready && <div className="toast" role="alert"><span>{error.message}{error.detail && <small>{error.detail}</small>}</span><button type="button" onClick={() => { if (error.slow) restart(true); else { setError(null); setRetry((n) => n + 1); } }}>{error.slow ? "Restart in Fastest mode" : "Try again"}</button><button type="button" onClick={() => setError(null)}>Close</button></div>}
+      {error && ready && <div className="toast" role="alert"><span>{error.message}{error.detail && <small>{error.detail}</small>}</span><button type="button" onClick={() => { if (error.slow) restart(true); else { setError(null); if (error.again) error.again(); else setRetry((n) => n + 1); } }}>{error.slow ? "Restart in Fastest mode" : "Try again"}</button><button type="button" onClick={() => setError(null)}>Close</button></div>}
       {snap && <PhotoCard src={snap} name={doll?.name ?? ""} onKeep={(c) => { addPhoto(snap, c); setSnap(null); }} onDrop={() => setSnap(null)} />}
       {naming !== null && <NameOutfit thumb={naming} onDone={(n) => { if (n !== null) { saveOutfit(n, naming || undefined); sound.play("sparkle"); } setNaming(null); }} />}
       {dolls && <DollPicker onClose={() => setDolls(false)} onNew={() => { setDolls(false); setMaking(true); }} />}
