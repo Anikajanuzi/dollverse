@@ -31,6 +31,7 @@ for (const world of ["enchanted", "district", "glamour"]) test(`every button doe
   for (let i = 0; i < await drawers.count(); i++) { await drawers.nth(i).click(); n += await pressAll(page, `wardrobe ${await drawers.nth(i).innerText()}`, dead); }
   await dock(page, "Look"); for (let i = 0; i < await drawers.count(); i++) { await drawers.nth(i).click(); n += await pressAll(page, `look ${await drawers.nth(i).innerText()}`, dead); }
   await dock(page, "Pose"); n += await pressAll(page, "pose", dead);
+  await dock(page, "Rooms"); n += await pressAll(page, "rooms", dead); await expect(page.locator(".travel")).toHaveAttribute("data-shut", "false"); await dock(page, "Pose");
   for (const a of ["Runway", "Twirl", "Transform"]) { await page.locator(".panel").getByRole("button", { name: a, exact: true }).click(); await expect(page.locator(".world")).toHaveAttribute("data-act", { Twirl: "twirl", Runway: "walk", Transform: "transform" }[a]!); n++; }
   await page.locator(".panel").getByRole("button", { name: "Photo", exact: true }).click(); await page.getByRole("button", { name: "Throw away" }).click(); await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Take a photo" }).first().click(); await page.getByLabel("Caption").press("Enter"); await expect(page.getByRole("dialog")).toHaveCount(0);

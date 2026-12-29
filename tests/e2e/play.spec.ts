@@ -44,7 +44,7 @@ test("creator, poses and turning the doll", async ({ page }, info) => {
   await guest(page); await enter(page, "district"); await make(page, "Cleo");
   await dock(page, "Look"); await piece(page, "Space buns").click(); await expect(piece(page, "Space buns")).toHaveAttribute("aria-pressed", "true");
   await panel(page).getByRole("button", { name: "Face", exact: true }).click(); await panel(page).getByLabel("Jaw").fill("0.6"); await panel(page).getByRole("button", { name: "Skin & shape" }).click(); await panel(page).getByRole("button", { name: "Skin #54301f" }).click();
-  await dock(page, "Pose"); await panel(page).getByRole("button", { name: "Joyful" }).click(); await panel(page).getByRole("button", { name: "Golden hour" }).click(); await panel(page).getByRole("button", { name: "Runway", exact: true }).click(); await panel(page).getByRole("button", { name: "Close" }).click();
+  await dock(page, "Pose"); await panel(page).getByRole("button", { name: "Joyful" }).click(); await dock(page, "Rooms"); await panel(page).getByRole("button", { name: "Golden hour" }).click(); await dock(page, "Pose"); await panel(page).getByRole("button", { name: "Runway", exact: true }).click(); await panel(page).getByRole("button", { name: "Close" }).click();
   const v = page.locator(".world"), before = await v.screenshot(), box = (await v.boundingBox())!, x = box.width / 2, y = box.height * 0.4;
   if (info.project.name === "phone") {
     const c = await page.context().newCDPSession(page), send = (type: "touchStart" | "touchMove" | "touchEnd", pts: number[][]) => c.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([px, py], id) => ({ x: px, y: py, id })) });
@@ -68,5 +68,5 @@ test("things in the room answer when touched", async ({ page }) => {
     }
     return false;
   }, { timeout: 90_000 }).toBe(true);
-  await dock(page, "Pose"); await panel(page).getByRole("button", { name: "Wind the music box" }).click(); await expect(v).toHaveAttribute("data-touched", /^musicbox/);
+  await dock(page, "Rooms"); await panel(page).getByRole("button", { name: "Wind the music box" }).click(); await expect(v).toHaveAttribute("data-touched", /^musicbox/);
 });
