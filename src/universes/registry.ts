@@ -3,17 +3,14 @@ import { storyCollections, storyGarments } from "@/wardrobe/stories";
 import type { Collection, GarmentDef } from "@/wardrobe/types";
 import { district } from "./district";
 import { enchanted } from "./enchanted";
+import { galaxy } from "./galaxy";
 import { glamour } from "./glamour";
 import { monster } from "./monster";
 import { ocean } from "./ocean";
-import type { Universe, UpcomingUniverse } from "./types";
+import type { Universe } from "./types";
 
 /** Add a finished world here; nothing else in the game needs to change. */
-export const UNIVERSES: Universe[] = [enchanted, district, glamour, monster, ocean];
-
-export const UPCOMING: UpcomingUniverse[] = [
-  { id: "galaxy", name: "Galaxy World", tagline: "Couture for zero gravity", colors: ["#1a1450", "#6a5be0", "#ff9ff0"], motif: "planet", promise: "Zero gravity gowns and a wardrobe among the stars." },
-];
+export const UNIVERSES: Universe[] = [enchanted, district, glamour, monster, ocean, galaxy];
 
 const byId = new Map(UNIVERSES.map((u) => [u.id, u]));
 export const universe = (id: string | undefined): Universe => byId.get(id ?? "") ?? UNIVERSES[0];

@@ -780,4 +780,5 @@ def build(out):
     third_season(save)
     fourth_season(save)
     from ocean_hair import ocean_season; ocean_season(save)
+    __import__("galaxy_hair").fifth_season(save)
     return sizes

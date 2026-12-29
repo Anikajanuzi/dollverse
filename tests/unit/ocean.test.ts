@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { emptySave } from "@/persistence/save";
 import { useGame } from "@/state/game";
-import { garment, universe, UPCOMING } from "@/universes/registry";
+import { garment, universe } from "@/universes/registry";
 import { defaultItem, wear } from "@/wardrobe/rules";
 import type { Outfit } from "@/core/types";
 
@@ -9,7 +9,7 @@ const g = () => useGame.getState(), ocean = universe("ocean");
 beforeEach(() => { useGame.setState({ world: null, characterId: null }); g().hydrate(emptySave()); });
 
 describe("Ocean Kingdom", () => {
-  it("is open", () => { expect(ocean.id).toBe("ocean"); expect(UPCOMING.map((u) => u.id)).not.toContain("ocean"); });
+  it("is open", () => { expect(ocean.id).toBe("ocean"); });
   it("lets a tail, fin ears, a sail fin and freckles be worn with a whole outfit", () => {
     let o: Outfit = {}; const ids = ["pearl-lattice-corset", "moonscale-tail", "fin-ears", "sail-fin", "starfish-freckles", "pearl-rope", "queen-conch-crown", "coral-sceptre"]; for (const id of ids) o = wear(o, garment(id)!, defaultItem(garment(id)!));
     expect(Object.values(o).map((x) => x!.id).sort()).toEqual([...ids].sort());

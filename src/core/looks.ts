@@ -19,6 +19,7 @@ export const HAIR_NAMES: Record<string, string> = {
   "big-blowout": "Big blowout", "ribbon-ponytail": "Ribbon ponytail", "starlet-waves": "Starlet waves",
   "snake-locks": "Snake locks", "midnight-beehive": "Midnight beehive", "batwing-buns": "Batwing buns", "moonlit-straight": "Moonlit straight", "wild-shag": "Wild shag",
   "siren-curls": "Siren curls", "seafoam-bob": "Seafoam bob", "tide-braid": "Pearl tide braid", "coral-updo": "Coral updo", "jellyfish-cut": "Jellyfish cut",
+  "saturn-buns": "Saturn buns", "comet-ponytail": "Comet ponytail", "zero-g-waves": "Zero gravity waves", "nova-bob": "Nova bob", "orbit-loops": "Orbit loops",
 };
 export const SHAPES: { id: Look["shape"]; name: string }[] = [{ id: "classic", name: "Classic" }, { id: "curvy", name: "Curvy" }, { id: "slim", name: "Slender" }, { id: "straight", name: "Athletic" }];
 export const FACE_SLIDERS: { key: string; name: string; min: number }[] = [

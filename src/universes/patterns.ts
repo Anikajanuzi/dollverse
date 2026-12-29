@@ -42,3 +42,12 @@ export function scales(w: number, ink: { line: string; fill: string; shell: stri
   const pearl = `<circle r='3' fill='${ink.pearl}' stroke='${ink.line}' stroke-width='.9'/>`, k = w / 46;
   return tile(w * 2, w, `<g opacity='${strength}'>${[[-1, 0], [0, 0], [1, 0], [2, 0], [0.5, -1], [1.5, -1], [-0.5, -1], [2.5, -1]].map(([i, j]) => scale(w * i + r, (j ? 0 : r))).join("")}${[[0, 0], [1, 0], [2, 0]].map(([i]) => scale(w * i, w)).join("")}${at(r, w * 0.72, k, shell)}${at(w * 1.5, w * 0.72, k, pearl)}${at(w, w * 0.22, k, pearl)}</g>`);
 }
+
+const RINGED = "<circle r='5.4'/><path d='M-5.3-1.2C-9.6 1.2-11.3 3.4-10 4.6-7.4 7 8-.2 10.6-3.6 11.7-5.2 9-5.7 5.1-4.7 8.8-4.9 8.6-3.8 6.6-2.4 2.2.7-6.4 4-8.4 3.3-9.4 2.9-7.6.8-5.3-1.2z'/>";
+
+/** A star chart: orbits crossing from tile to tile, ringed planets, little moons and stars. */
+export function orbits(w: number, ink: { line: string; planet: string; moon: string; star: string }, strength: number, size = 1) {
+  const h = w / 2, corners = [[0, 0], [w, 0], [0, w], [w, w]], rings = (x: number, y: number) => [0.27, 0.40].map((k) => `<circle cx='${x}' cy='${y}' r='${(k * w).toFixed(1)}'/>`).join("");
+  const moons = [[h + 0.27 * w * 0.8, h - 0.27 * w * 0.6, 2.2], [h - 0.40 * w * 0.6, h + 0.40 * w * 0.8, 2.8]], stars = [[h, 0, 4.4], [h, w, 4.4], [0, h, 3.4], [w, h, 3.4], [h * 0.42, h * 0.62, 2.4], [h * 1.6, h * 1.4, 2.4]];
+  return tile(w, w, `<g opacity='${strength}'><g fill='none' stroke='${ink.line}' stroke-width='1.1' stroke-dasharray='5 3'>${rings(h, h)}</g><g fill='${ink.planet}'>${at(h, h, size, RINGED)}${corners.map(([x, y]) => at(x, y, 0.78 * size, RINGED)).join("")}</g><g fill='${ink.moon}'>${moons.map(([x, y, r]) => `<circle cx='${x.toFixed(1)}' cy='${y.toFixed(1)}' r='${r * size}'/>`).join("")}</g><g fill='${ink.star}'>${stars.map(([x, y, s]) => at(x, y, s * size, STAR)).join("")}</g></g>`);
+}

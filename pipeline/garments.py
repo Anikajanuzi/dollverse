@@ -1224,3 +1224,5 @@ import monster_two  # noqa: E402,F401  registers Howl Club, Web Couture, Tomb Qu
 import ocean  # noqa: E402,F401  registers Ocean Kingdom: Sea Folk
 import ocean_two  # noqa: E402,F401  registers Pearl Court, Sunken Treasure, Glowing Deep
 import ocean_three  # noqa: E402,F401  registers Surf Club, Reef Parade, Moon Tide
+import galaxy  # noqa: E402,F401  registers Galaxy World: Star Signals, Cosmic Cadet, Hologram Pop, Orbit Couture
+import galaxy_two  # noqa: E402,F401  registers Meteor Rock, Aurora Royals, Little Green Friends
