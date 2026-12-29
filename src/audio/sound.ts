@@ -2,7 +2,7 @@
 type Fx = "tap" | "dress" | "sparkle" | "whoosh" | "shutter" | "unlock" | "undo" | "enter";
 type Tune = { bpm: number; steps: number; melody: (number | null)[]; bass: number[]; chords: number[][]; lead: OscillatorType; drums: boolean };
 
-export type TuneName = "waltz" | "bounce" | "shimmer" | "creep";
+export type TuneName = "waltz" | "bounce" | "shimmer" | "creep" | "orbit";
 
 const N = null;
 /** Notes are semitones from A4. All tunes were written for this game. */
@@ -26,6 +26,11 @@ const TUNES: Record<TuneName, Tune> = {
     bpm: 196, steps: 4, lead: "triangle", drums: true,
     melody: [0, N, 3, N, 2, 3, N, N, 0, N, -1, N, 0, N, N, N, 0, N, 3, N, 5, 6, N, 5, 3, N, 2, N, -1, N, N, N, 8, N, 7, N, 5, N, 3, N, 5, N, 3, N, 2, N, 0, N, -1, N, 2, N, 5, N, 4, 5, 3, 2, N, -1, 0, N, N, N],
     bass: [-24, -24, -24, -17, -24, -24, -19, -17, -16, -16, -19, -19, -17, -17, -24, -24], chords: [[-9, -5, 0], [-9, -5, 0], [-9, -5, 0], [-10, -5, -1], [-9, -5, 0], [-9, -6, 0], [-7, -4, 0], [-10, -5, -1], [-9, -4, 0], [-9, -4, 0], [-7, -4, 0], [-7, -4, 0], [-10, -7, -1], [-10, -7, -1], [-9, -5, 0], [-9, -5, 0]],
+  },
+  orbit: {
+    bpm: 224, steps: 4, lead: "sine", drums: true,
+    melody: [7, N, 14, 11, N, 7, N, 6, 4, N, 11, 7, N, 4, N, 2, 0, N, 7, 4, N, 0, N, 4, 6, N, 9, N, 14, N, N, N, 7, N, 14, 11, N, 7, N, 14, 16, N, 19, N, 14, N, 11, N, 12, N, 11, 7, N, 4, N, 6, 7, N, N, 2, 7, N, N, N],
+    bass: [-14, -14, -17, -17, -21, -21, -19, -19, -14, -14, -17, -17, -21, -19, -14, -14], chords: [[-2, 2, 6], [-2, 2, 6], [-5, -2, 2], [-5, -2, 2], [-9, -5, -2], [-9, -5, -2], [-7, -3, 0], [-7, -3, 2], [-2, 2, 6], [-2, 2, 6], [-5, -2, 2], [-5, -2, 2], [-9, -5, -2], [-7, -3, 0], [-2, 2, 5], [-2, 2, 5]],
   },
 };
 const hz = (n: number) => 440 * 2 ** (n / 12);

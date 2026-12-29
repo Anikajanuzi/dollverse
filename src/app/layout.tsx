@@ -5,6 +5,7 @@ import "@fontsource/chewy/latin-400.css";
 import "@fontsource/great-vibes/latin-400.css";
 import "@fontsource/griffy/latin-400.css";
 import "@fontsource/pacifico/latin-400.css";
+import "@fontsource/righteous/latin-400.css";
 import "@fontsource/quicksand/latin-500.css";
 import "@fontsource/quicksand/latin-700.css";
 import "./globals.css";

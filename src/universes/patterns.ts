@@ -34,3 +34,12 @@ export function cobweb(w: number, ink: { thread: string; bat: string; moon: stri
   const webs = [[0, 0], [w, 0], [0, w], [w, w]].map(([x, y]) => at(x, y, 1, `<path d='${spun}'/>`)).join("");
   return tile(w, w, `<g opacity='${strength}'><g fill='none' stroke='${ink.thread}' stroke-width='1.1'>${webs}</g><g fill='${ink.bat}'>${at(w / 2, w / 2, 0.92 * size, BAT)}</g><g fill='${ink.moon}'>${at(w / 2, 1.5, 0.62 * size, MOON)}${at(0.5, w / 2, 0.45 * size, MOON)}${at(w + 0.5, w / 2, 0.45 * size, MOON)}${at(w / 2, w + 1.5, 0.62 * size, MOON)}</g></g>`);
 }
+
+const RINGED = "<circle r='5.4'/><path d='M-5.3-1.2C-9.6 1.2-11.3 3.4-10 4.6-7.4 7 8-.2 10.6-3.6 11.7-5.2 9-5.7 5.1-4.7 8.8-4.9 8.6-3.8 6.6-2.4 2.2.7-6.4 4-8.4 3.3-9.4 2.9-7.6.8-5.3-1.2z'/>";
+
+/** A star chart: orbits crossing from tile to tile, ringed planets, little moons and stars. */
+export function orbits(w: number, ink: { line: string; planet: string; moon: string; star: string }, strength: number, size = 1) {
+  const h = w / 2, corners = [[0, 0], [w, 0], [0, w], [w, w]], rings = (x: number, y: number) => [0.27, 0.40].map((k) => `<circle cx='${x}' cy='${y}' r='${(k * w).toFixed(1)}'/>`).join("");
+  const moons = [[h + 0.27 * w * 0.8, h - 0.27 * w * 0.6, 2.2], [h - 0.40 * w * 0.6, h + 0.40 * w * 0.8, 2.8]], stars = [[h, 0, 4.4], [h, w, 4.4], [0, h, 3.4], [w, h, 3.4], [h * 0.42, h * 0.62, 2.4], [h * 1.6, h * 1.4, 2.4]];
+  return tile(w, w, `<g opacity='${strength}'><g fill='none' stroke='${ink.line}' stroke-width='1.1' stroke-dasharray='5 3'>${rings(h, h)}</g><g fill='${ink.planet}'>${at(h, h, size, RINGED)}${corners.map(([x, y]) => at(x, y, 0.78 * size, RINGED)).join("")}</g><g fill='${ink.moon}'>${moons.map(([x, y, r]) => `<circle cx='${x.toFixed(1)}' cy='${y.toFixed(1)}' r='${r * size}'/>`).join("")}</g><g fill='${ink.star}'>${stars.map(([x, y, s]) => at(x, y, s * size, STAR)).join("")}</g></g>`);
+}
