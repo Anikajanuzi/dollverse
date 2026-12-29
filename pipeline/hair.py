@@ -555,6 +555,61 @@ def second_season(save):
     wisps(s, 17, 0.05); save(s, "cloud-puffs", acc)
 
 
+def third_season(save):
+    """Glamour World: big, brushed and never flat."""
+    clasp = np.array([0, 0.46, -0.88])
+
+    s = Style()  # the doll-box blowout: lifted crown, heavy lengths with ends flicked outwards
+    loose(s, 0.50, seed=121, top=0.010, lvar=0.06, az=(92, 181), spread=0.62, lift=0.030, layers=3, wave=0.012, wl=0.24, end_in=-0.050, taper_out=0.05)
+    for sd in (1, -1):
+        swept_back(s, sd, clasp + [0.10 * sd, 0, 0], off=0.020, lift=0.034, seed=124 + sd)
+        for j in (0, 1, 2):
+            s.add(comb(sd, 0.40 - 0.04 * j, n=54, seed=130 + sd + 4 * j, layer=j, q0=0.04, q1=0.62, az=(72, 134), leave=(0.0, -0.20), back=False, forward=0.034, fan=(0.078, 0.172), lift=0.024,
+                       off=0.006, wave=0.014, wl=0.20, lvar=0.10, depth=0.015, end_in=-0.040, clump=0.0026))
+    fringe(s, seed=19, sweep=0.62, span=50, y_end=1.660); save(s, "big-blowout")
+
+    d = np.array([0, 0.88, -0.47])
+    s = Style(); gathered(s, d, off=0.013, lift=0.014, seed=22)  # high ponytail in barrel curls, tied with a satin bow
+    c = scalp(np.pi, np.arcsin(0.88), 0.014)
+    tail(s, c, d, 0.44, R=0.046, wave=0.022, wl=0.13, seed=23)
+    rng = np.random.default_rng(24)
+    for i, u in enumerate(np.linspace(-1, 1, 9)):
+        k = np.linspace(0, 1, 40)[:, None]
+        a = c + d * 0.030; out = np.array([0.105 * u, 0.045, -0.075 - 0.035 * (1 - abs(u))]); L = 0.40 * rng.uniform(0.85, 1.05)
+        q = a + out * np.sin(np.clip(k * 2.4, 0, np.pi / 2)) + np.array([0.012 * u, -L, -0.015]) * smooth(0.12, 1.0, k) ** 1.1
+        s.add(ringlet(q, rng.uniform(0.014, 0.018), 0.050, 0.0175, rng.uniform(0, 6), shade=rng.uniform(0.85, 1), dirn=1 if u > 0 else -1))
+    wisps(s, 25, 0.10); fringe(s, seed=26, span=40, sweep=0.22, y_end=1.664)
+    save(s, "ribbon-ponytail", [tie(c + d * 0.012, d, 0.0075, 0.021), *ribbon_bow(c + d * 0.020 + [0, 0.012, 0.020])])
+
+    s = Style()  # deep side parting, brushed into sculpted waves at the shoulder
+    for sd, q0 in ((1, 0.0), (-1, 0.0)):
+        for j in range(3):
+            s.add(comb(sd, 0.27 - 0.02 * j, n=70, seed=140 + sd + 4 * j, layer=j, q0=q0, q1=1.0, az=(64, 181), leave=(0.02, -0.34), lift=0.020, off=0.005, wave=0.021, wl=0.105, clump=0.0012, lvar=0.02,
+                       spread=0.24, depth=0.012, end_in=0.026, taper_out=0.0))
+    s.add(cap(0.004)); fringe(s, seed=29, span=60, sweep=0.95, y_end=1.652); save(s, "starlet-waves")
+
+
+def ribbon_bow(at, size=0.058):
+    """Two full loops, a knot and two short tails, facing forward."""
+    parts = []
+    def piece(q, w, t=0.0022):
+        p, tr, _ = tube(q, w, 10, flat=t / w.max())
+        parts.append((p, tr))
+    k = np.linspace(0, 1, 40)
+    for sd in (1, -1):
+        a = np.pi * 2 * k
+        q = np.stack([sd * size * (0.5 - 0.5 * np.cos(a)), 0.30 * size * (0.5 - 0.5 * np.cos(a)) + 0.18 * size * np.sin(a), 0.010 + 0.22 * size * np.sin(a)], 1)
+        piece(q, 0.006 + 0.017 * np.sin(np.pi * k) ** 0.7)
+        q = np.stack([sd * (0.004 + 0.045 * k), -0.085 * k, 0.012 - 0.010 * k + 0.006 * np.sin(k * 7)], 1)
+        piece(q, 0.005 + 0.009 * k)
+    q = np.stack([0 * k, 0.012 * np.cos(np.pi * k), 0.014 + 0.006 * np.sin(np.pi * k)], 1); piece(q, 0.009 + 0 * k, 0.006)
+    out = []
+    for p, tr in parts:
+        p = p + at
+        out.append(Mesh("tie", p, tr, "head", material="satin", morphs={"district": district(p)}, attrs={"sway": np.zeros(len(p)), "cov": np.stack([p[:, 1], np.full(len(p), -0.25)], 1)}, extras={"zone": 1, "tri": 1}))
+    return out
+
+
 # ---------------------------------------------------------------- the collection
 def build(out):
     sizes = {}
@@ -663,4 +718,5 @@ def build(out):
     fringe(s, span=46)
     save(s, "pop-pigtails", acc)
     second_season(save)
+    third_season(save)
     return sizes

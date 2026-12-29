@@ -22,7 +22,7 @@ async function pressAll(p: Page, where: string, dead: string[]) {
   dead.push(...r.dead.map((d) => `${where}: ${d}`)); return r.n;
 }
 
-for (const world of ["enchanted", "district"]) test(`every button does something: ${world}`, async ({ page }, info) => {
+for (const world of ["enchanted", "district", "glamour"]) test(`every button does something: ${world}`, async ({ page }, info) => {
   test.skip(info.project.name === "phone", "same buttons as on the desktop"); test.setTimeout(900_000);
   const dead: string[] = []; let n = 0; await page.setViewportSize({ width: 900, height: 520 });
   await page.goto("/"); await page.getByRole("button", { name: "Play as guest" }).click(); await page.getByRole("button", { name: "Settings" }).click(); await page.getByRole("button", { name: "Fastest" }).click(); await page.getByRole("dialog").getByRole("button", { name: "Close" }).click(); await page.locator(`.poster[data-world=${world}]`).click();
@@ -69,4 +69,18 @@ test("a browser without 3D is told why", async ({ page }) => {
   await page.addInitScript(() => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) { return kind.startsWith("webgl") ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest); } as typeof real; });
   await page.goto("/"); await page.getByRole("button", { name: "Play as guest" }).click(); await page.locator(".poster[data-world=enchanted]").click();
   await expect(page.locator(".loading")).toContainText("not letting the game use 3D"); await page.getByRole("button", { name: "Back to the worlds" }).click(); await expect(page.locator(".posters")).toBeVisible();
+});
+
+test("a world that is not built yet answers, and never lets anyone in", async ({ page }) => {
+  await page.goto("/"); await page.getByRole("button", { name: "Play as guest" }).click(); await expect(page.locator(".poster")).toHaveCount(6);
+  for (const w of ["monster", "ocean", "galaxy"]) { const card = page.locator(`.poster[data-world=${w}]`); await expect(card).toContainText("Not built yet"); await card.click(); await expect(card).toContainText("You can\u2019t go in yet"); await expect(page.locator(".hush")).toContainText("is not built yet"); await expect(page.locator(".posters")).toBeVisible(); }
+  expect(await page.evaluate(() => document.querySelector(".select")!.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("Glamour World: walk through every room, and find it again after a reload", async ({ page }) => {
+  const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && /missing thing/.test(m.text())) errors.push(m.text()); });
+  await start(page, "glamour"); await create(page); await dock(page, "Rooms");
+  for (const room of ["Walk-in closet", "Pool terrace", "Premiere night"]) { const b = page.locator(".panel").getByRole("button", { name: room }); await b.click(); await expect(b).toHaveAttribute("aria-pressed", "true"); await expect(page.locator(".travel")).toHaveAttribute("data-shut", "false", { timeout: 60_000 }); }
+  await expect(page.locator(".tag small")).toHaveText("saved"); await page.reload(); await page.locator(".poster[data-world=glamour]").click(); await expect(page.locator(".loading")).toHaveCount(0);
+  await dock(page, "Rooms"); await expect(page.locator(".panel").getByRole("button", { name: "Premiere night" })).toHaveAttribute("aria-pressed", "true"); expect(errors).toEqual([]);
 });

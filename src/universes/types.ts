@@ -43,11 +43,11 @@ export interface Universe {
   reveal: string;
   /** Colour of the doll's built-in slip. */
   slip: string;
-  music: "waltz" | "bounce";
+  music: "waltz" | "bounce" | "shimmer";
 }
 
-/** Worlds that are designed but not built. They are shown as sealed, never as playable. */
-export interface UpcomingUniverse { id: string; name: string; tagline: string; colors: [string, string, string]; motif: "heels" | "bat" | "shell" | "planet" }
+/** Worlds that are designed but not built. Their cards move and answer, but always say the world is not ready. */
+export interface UpcomingUniverse { id: string; name: string; tagline: string; colors: [string, string, string]; motif: "bat" | "shell" | "planet"; /** Said when its card is pressed. */ promise: string }
 
 /** Where a saved backdrop is: the room and the light. Unknown ids lead to the world's first room. */
 export function placeOf(u: Universe, backdrop: string | undefined): { room: Room; backdrop: Backdrop } {

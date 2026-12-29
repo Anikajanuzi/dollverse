@@ -37,14 +37,3 @@ const P: Record<string, React.ReactNode> = {
   fantasy: <><path className="a" d="M15 17C10 4 2 3 3 11c0 5 6 6 12 6zM17 17C22 4 30 3 29 11c0 5-6 6-12 6z" /><path className="b" d="M15 18c-6 0-9 4-7 8s7-1 7-8zM17 18c6 0 9 4 7 8s-7-1-7-8z" /></>,
 };
 export function Icon({ name, size = 26 }: { name: string; size?: number }) { return <svg className="icon" viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">{P[name]}</svg>; }
-
-export function Motif({ kind }: { kind: "heels" | "bat" | "shell" | "planet" }) {
-  return (
-    <svg viewBox="0 0 100 100" aria-hidden="true" className="motif">
-      {kind === "heels" && <path d="M14 28c16 4 20 30 44 40 14 6 28 4 30 12v8H42C28 78 22 58 18 48l4 40h-6z" />}
-      {kind === "bat" && <path d="M50 40c-4-8-8-10-10-16 0 8-4 12-8 12C22 30 10 32 4 42c10-2 14 4 14 14 8-6 16-2 20 8 4-4 8-2 12 10 4-12 8-14 12-10 4-10 12-14 20-8 0-10 4-16 14-14-6-10-18-12-28-6-4 0-8-4-8-12-2 6-6 8-10 16z" />}
-      {kind === "shell" && <path d="M50 84 40 92h20zM50 82C30 80 10 62 10 44c6 0 10 2 12 6-2-12 2-22 10-28 6 4 8 10 8 18 0-12 4-22 10-28 6 6 10 16 10 28 0-8 2-14 8-18 8 6 12 16 10 28 2-4 6-6 12-6 0 18-20 36-40 38z" />}
-      {kind === "planet" && <><circle cx="50" cy="50" r="24" /><path fill="none" stroke="currentColor" strokeWidth="5" d="M24 58C6 70 4 80 22 76c22-4 56-26 68-42 8-12-4-14-20-6" /></>}
-    </svg>
-  );
-}

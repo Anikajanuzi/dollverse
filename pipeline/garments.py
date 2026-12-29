@@ -1169,3 +1169,5 @@ def build(out, only=None):
 import jewels  # noqa: E402,F401  registers eyewear and piercings
 import trinkets  # noqa: E402,F401  registers accessories
 import couture  # noqa: E402,F401  registers the second season
+import glamour  # noqa: E402,F401  registers Glamour World's clothes and shoes
+import glitz  # noqa: E402,F401  registers Glamour World's accessories
