@@ -4,5 +4,5 @@ const F = { dress: [[0, .80, 0], 5.0], top: [[0, 1.22, 0], 1.75], bottom: [[0, .
   horns: [[0, 1.80, 0], 1.3], tail: [[0, .85, -.2], 2.6], fangs: [[0, 1.575, .12], .30], marks: [[0, 1.60, .1], .75] };
 const YAW = { ears: .75, shoes: .7, bag: 1.25, back: Math.PI + .35, clip: 2.6, wrist: .4, dress: .2, tail: Math.PI - .6, marks: .25 };
 // Pieces that are not worn where the rest of their slot is.
-const OWN = { "messenger-owl-pin": { at: [.05, 1.33, .06], dist: .6, yaw: .2 }, "headset-mic": { at: [0, 1.62, 0], dist: 1.0, yaw: .7 }, "single-sequin-glove": { at: [.2, 1.05, 0], dist: 1.4, yaw: .3 } };
+const OWN = { "messenger-owl-pin": { at: [.05, 1.33, .06], dist: .6, yaw: .2 }, "headset-mic": { at: [0, 1.62, 0], dist: 1.0, yaw: .7 }, "single-sequin-glove": { at: [.2, 1.05, 0], dist: 1.4, yaw: .3 }, "comet-ear-climber": { at: [.07, 1.66, 0], dist: .5, yaw: 1.2 }, "geode-clutch": { at: [.24, .98, 0], dist: 1.6, yaw: -1.25 }, "asteroid-bag": { at: [.24, .98, 0], dist: 1.6, yaw: -1.25 }, "zorp-plush-bag": { at: [.24, .98, 0], dist: 1.6, yaw: -1.25 }, "jelly-star-clips": { at: [0, 1.70, 0], dist: 1.0, yaw: 1.15 } };
 export function frame(slot, id) { const [at, dist] = F[slot] ?? F.dress; return OWN[id] ?? { at, dist, yaw: YAW[slot] ?? .15 }; }

@@ -1221,3 +1221,5 @@ import story_three  # noqa: E402,F401  registers story collections 11 to 15
 import story_four  # noqa: E402,F401  registers story collections 16 to 20
 import monster  # noqa: E402,F401  registers Monster Academy: features, Fang Club, Patchwork Lab
 import monster_two  # noqa: E402,F401  registers Howl Club, Web Couture, Tomb Queen, Phantom Prom
+import galaxy  # noqa: E402,F401  registers Galaxy World: Star Signals, Cosmic Cadet, Hologram Pop, Orbit Couture
+import galaxy_two  # noqa: E402,F401  registers Meteor Rock, Aurora Royals, Little Green Friends
